@@ -1,0 +1,132 @@
+Welcome back everyone.
+So this one, we're going to talk about
+the endpoints you don't know you have.
+Because the most dangerous API in
+your system is usually the one nobody remembers exists.
+So you can't secure which you can't see.
+Start with this single sentence,
+the whole lecture hangs on.
+If security doesn't know an endpoint exists,
+then none of the security controls apply to it.
+No auth check, no rate limit,
+no logging, no monitoring, none of it.
+Because all of that gets applied to things you know about.
+Every defense we built across this whole section,
+the authorization checks,
+the behavioral analysis we talked about,
+all of it assumes you know the doors there.
+An unknown endpoint isn't weakly defended,
+it's undefended by definition.
+This one risk quietly multiplies
+every other risk in the section.
+So how do endpoints go missing?
+Well, three ways, and it helps to see them as
+a set because they come from different directions.
+Shadow APIs, undocumented and unmanaged.
+Security doesn't know it's there at all.
+It was stood up outside the process.
+Then zombie APIs, deprecated, but still alive.
+The front end stopped calling it,
+but nobody ever turned the backend off.
+So it's sitting there answering.
+And then unknown parameters.
+This one's sneakier, an endpoint you do know about
+with undocumented fields you don't.
+You inventory the door, but not everything it accepts.
+And the worst case sits inside the zombie category,
+an old version, still running, no longer patched.
+Version one is up and answering months
+after everyone's moved to version three.
+But none of the controls you've added since.
+And here's why that's so hard to stay ahead.
+The deck is stacked towards sprawl.
+The endpoints ship continuously.
+Microservices, cloud functions, serverless,
+every CI CD run, that's the job working correctly.
+But old ones rarely get retired,
+because retiring an endpoint is nobody's default action.
+Shipping is what gets rewarded.
+Sunsetting is what gets skipped.
+So the two forces aren't symmetric.
+Growth happens on its own as a byproduct of building.
+Shrinking only happens when a human decides
+to make it happen, which means your inventory drifts
+out of date the moment you write it down.
+Not because anyone was careless, that's the natural slope.
+Now a lot of teams think they've got this covered
+because they have an API gateway
+and the gateway keeps a list.
+But the gateway only sees one direction of traffic.
+It helps to split the traffic in two.
+So north-south, that's client calling from outside.
+Your gateway and WAFs inspect that traffic, it's seen.
+But east-west, that's service to service behind the gateway
+on microservice calling another.
+That's often missed and in modern architecture,
+most of your calls live there.
+So gateway only inventory doesn't just have a few gaps,
+it misses the majority of the traffic.
+And before you reach for the fallback,
+you can't rely on spreadsheets or developer honesty either.
+Both drift the moment someone ships on a Friday.
+So if the gateway can't see it all and spreadsheets rot,
+how do you actually build a real inventory?
+Now there's four methods and they stack.
+Each one sees something the other misses.
+One, traffic analysis and mirroring.
+Watch what's actually being called, not what's documented.
+Two, gateway and access logs.
+That's what came through the front door,
+the north-south view.
+Three, spec-based discovery.
+Take your open API spec and reconcile them against reality
+so you find where the docs and the running system disagree.
+And four, continuous observability,
+watching at the kernel level for full visibility.
+That's how you catch the east-west traffic
+the gateway never saw.
+Notice these aren't alternatives to pick from,
+they're layers because no single vantage point
+sees every door.
+Which brings us to the real reframe of this lecture.
+If you treat the inventory as documentation,
+such as a Wiki page someone updates when they remember,
+you've already lost to the sprawl.
+Treat it as a control with four active verbs.
+Own it.
+Every API has an owner, a version
+and an environment on the record, no orphans.
+Sunset it, deprecate with a plan
+and then actually turn it off.
+A deprecation that never gets decommissioned
+is just a zombie with paperwork.
+Watch it.
+Documentation and monitoring are security controls,
+not filing.
+And build on it.
+A current inventory is the foundation,
+everything else in this section stands on.
+Every control we discussed only works
+on endpoints you know about.
+So the inventory isn't the boring prerequisite,
+it's the thing that makes the rest real.
+All right, it's time to test your knowledge.
+A pen tester finds API V1 users
+still live and returning data
+months after your app moved to API version three.
+V1 has none of your current auth or rate limit controls.
+What is this and what is the root cause?
+Take a moment to review the options and lock in your answer.
+The answer is D, a zombie API.
+And the root cause is improper inventory.
+Version one was never decommissioned.
+The failure wasn't in V1's code.
+V1's code is doing precisely what it's written to do.
+The failure was that nobody knew
+or nobody decided to turn it off.
+An uninventoried API is an unprotected API.
+And the fix isn't a better control
+on the forgotten endpoint,
+it's not forgetting the endpoint at all.
+Knowing what you run and turn off what you don't.
+All right, I'll see you in the next lecture.

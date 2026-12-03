@@ -1,0 +1,109 @@
+All right, let's pull this whole section together because it covered a lot of ground and it was all underneath one argument session management and identity.
+Let me show you the shape of what we built authentication is a moment, a single instant where you prove who you are.
+Everything after that moment is just a memory of it.
+The whole section was about that memory, how it gets carried from one request to the next, how an attacker steals it and how you revoke it when you need to.
+And underneath every topic we covered, there was one question driving all of it.
+The one we opened with.
+HTTP forgets you between every request.
+A server has no memory of that moment.
+You proved yourself.
+So something has to carry that memory forward.
+Everything else in this section, cookies, tokens, pass keys, federation, machine identity, revocation signals, every bit of it followed from that single fact.
+Keep that frame and the whole section hangs together.
+So two sentences got repeated more than any others in this section.
+And it's worth saying why.
+It's because neither of them has a protocol answer.
+No standard fixes them.
+They're yours.
+The first, bearer by default.
+Whoever holds the credential uses it.
+That was true of every credential we met.
+The cookie, the token, the assertion.
+Unless you did specific work to change it.
+And we did do that work.
+Binding a credential to a key.
+So a stolen copy is useless.
+But notice where it landed.
+We reached for the same fix in two different places.
+For human sessions and for machine ones.
+And both times we hit the same wall.
+Binding helps.
+And it still doesn't stop an attacker who's running inside the thing that holds the key.
+The second one.
+Identity is not authorization.
+Knowing who says nothing about what they may do.
+We said that outright over and over.
+In OAuth and OpenID Connect, in machine identity.
+And every single time the protocol answered who.
+Cleanly and then handed the what decision straight back to you.
+Those are the two most repeated sentences in the section.
+Bearer by default and identity is not authorization.
+Are the two things no protocol in here solve because they can't.
+They are design decisions you own every time.
+And then there was one problem that we didn't solve in a single lecture.
+You can revoke a key, but you cannot revoke a fact.
+A server held session you can delete.
+Assigned self-contained token is a fact that stands until it expires.
+We spent a lot of effort on the obvious workaround and watched it fall short.
+Short expiry isn't revocation.
+It's just a shorter wait.
+Narrow the window.
+All you like.
+There's still a window.
+Then we made a concrete.
+A picture where an account was disabled at the source and nothing present anywhere.
+Could reach out and revoke the token already issued.
+And then at the end, we reframed it into an answer.
+You still can't take the fact back, but you can tell the other party to stop trusting it.
+You send a second signed statement instead of canceling the first.
+So the answer to the unrevocable token was never a better token.
+It was a second message.
+When you can't take something back, sometimes the move is to send something new that changes what it means.
+So let me leave you with these two lists.
+Remember to carry these.
+First, assume every credential is a bearer token until you made it otherwise.
+Treat anyone holding this can use it as the default and bind it deliberately when it matters.
+Second, authorization is yours every time, no matter what sign the user in.
+A clean identity is a start of your access decision.
+Never the end of it.
+And third, design the recovery path first, not last, because the way a user gets back in when they've lost their credentials is in practice your real authentication mechanism.
+And it usually is the weakest one you have.
+Now what's still open and the things to watch?
+Nobody has solved a compromised client holding a valid credential.
+When the attacker is executing inside the legitimate thing, all your identity machinery works for them.
+Revocation across parties still depends on the receiver actually choosing to act on the signal.
+Delivery is in action.
+And account recovery is where every strong mechanism in this section gets quietly bypassed.
+You can deploy the most phishing-proof login in the world, and the help desk resetting a password routes right around it.
+The first list is what you do.
+The second is what you stay humble about.
+And here's the note to end the whole section on.
+Every mechanism we studied, all of them, ends at the same place, a session, on your side, that you own.
+Pass keys that can't be phished, federation that lets someone else vouch for the user, machine identity with no human in it at all.
+Every one of those is a different way to prove the moment.
+And every one of them, when it's done, hands you back the same ordinary thing, a session.
+You now have to carry and protect.
+The strongest login in the world still issues a ordinary session.
+That's not a disappointment, it's the point.
+The front door can be flawless and the hallway behind it is still your cigar.
+So prove that moment however you like.
+The memory of it is what you live with.
+And defending that memory is the job that never gets handed off.
+All right, let's test your knowledge.
+A team deploys phishing resistant authentication.
+Federates sign in through an identity provider and subscribes to revocation signals.
+Which of the earlier lecture's concerns have they addressed?
+Take a moment to review the options, lock in your answer.
+The answer is B, the moment of authentication.
+Phishing resistant auth makes the moment strong.
+Nobody's getting phished into signing in.
+Federation handles who vouches for that moment.
+And revocation signals handle being told later that something changed.
+Those are the two ends of the timeline, the start and the after.
+What sits between them, untouched by any of those, is the session itself.
+The carried memory, live on every request.
+Still a bare credential unless they bound it.
+Still hijackable.
+Still something an attacker executing inside the client can use.
+That's the session management and identity.
+I'll see you in the next section.

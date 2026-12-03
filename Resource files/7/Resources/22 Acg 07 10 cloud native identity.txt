@@ -1,0 +1,158 @@
+Welcome back. We've done identity, network, data, detection, and response.
+This lecture goes one level deeper on the very first of those, identity,
+and answers a question that sounds impossible when you first hear it.
+How does a machine prove who it is without holding a secret?
+Because the secret a machine holds is a secret an attacker can steal.
+The best credential is the one that was never there to take.
+So let's follow a modern workload credential through its whole lifecycle
+because it behaves nothing like the API key you're picturing.
+So we have six stages. Requested.
+That's when the workload asks its platform who it is.
+It doesn't present a stored secret.
+It asks the environment it's running in to vouch for it.
+And then we have issued. It gets back a short-lived credential.
+Scoped to just this workload.
+Then used. It calls an API which checks that credential like any other identity.
+Nothing special downstream.
+And then refresh. Automatically before it expires.
+The workload never manages this.
+Then expired. And here's the beautiful part.
+It stops working everywhere with no revocation step.
+Nobody has to notice. Nobody has to rush to disable it.
+It simply ages out.
+And never stored.
+There was no secret to leak at any point.
+Now compare that to a long-lived key.
+It has one stage. It exists.
+And it lasts until somebody notices it shouldn't.
+That's the whole difference.
+A long-lived secret is a standing liability that persists until a human intervenes.
+A workload credential is a liability that expires on its own in minutes,
+whether anyone's watching or not.
+You're trading a secret you have to protect forever for a request you make fresh every time.
+Now, this mechanism didn't arrive perfect.
+And the way it broke teaches you something.
+There's a service inside a cloud instance that hands a workload its identity.
+The workload asks it, who am I?
+And it answers.
+Here's a sentence to sit with.
+A server that can be told where to look is a server that can be told to look inward.
+So follow the failure.
+That metadata service originally answered any process on the instance that asked.
+Simple. Convenient.
+But remember server-side request forgery?
+An application tricked into fetching a URL it shouldn't.
+If you can trick an app into fetching a URL, you can trick it into fetching that one,
+the internal identity endpoint,
+and now the app is handing its own cloud credentials to an attacker.
+The very service that made identity effortless became a way to steal it.
+So the service had to stop answering simple requests.
+And now it demands proof that the request is deliberate,
+not a tricked application blindly fetching a URL.
+The fix was to make the easy thing slightly harder,
+because the easy thing was also easy to abuse.
+Workload identity shows up in three shapes,
+and here we tell you where to spend your attention.
+Read them as what's attached and where you meet it.
+First, an identity bound to the resource itself,
+a virtual machine or a function calling its own cloud.
+The platform knows what it is because it's running inside the platform.
+This one's easy.
+Second, a trust relationship with an outside issuer,
+a pipeline outside the cloud calling into it.
+And the cloud has to decide whether to believe an identity minted somewhere else.
+Third, a token bound to an audience, time, an object,
+a workload calling the cloud,
+or one workload calling another in a container platform.
+And here's a line to remember. The first is easy.
+The second is where the failures are.
+Trusting an identity minted outside your cloud, that's the hard problem.
+So we're going to spend our time exactly where the danger is.
+Let's look at that second shape, trusting an outside issuer,
+and read what the trust actually asserts field by field.
+We have three fields, issuer, which identity provider minted this token.
+It says the provider is who you expect,
+but notice, not which repository, not which specific source.
+Simply, this came from that provider.
+Next we have audience, which cloud this token was minted for.
+It says the token was meant for you,
+but every workload's token from that provider says the same thing.
+And then subject, which workload it belongs to.
+Read that carefully.
+The subject is the only field of the three that actually identifies the specific workload.
+Now here's the trap.
+Two of these three are true for every token that provider ever issues.
+Only the subject narrows it down to this workload.
+So if you build your trust on issuer and audience and forget this subject,
+you have written a policy that trusts everything that provider ever mints for you,
+which is a very different thing from trusting the one workload you meant to.
+So here's how that goes wrong in practice, and this isn't hypothetical.
+It was documented in the wild in the spring of 2025.
+Three wits, each broader than the last.
+So the first mistake, audience only.
+You check the token was minted for your cloud and nothing else.
+So you trust anything from this provider, any repository, any organization.
+The second, you add the organization, but too loosely.
+You trust every repository you own, including the one nobody maintains,
+like the abandoned one with a stale pipeline.
+And the third, the subtle one.
+You trust fields anyone can write.
+Branch names, workflow file names, environments.
+All of it is in the token, and all of it is writable by a pull request.
+You based your security decision on a value the attacker gets to fill in.
+And the incident that made this real, one poisoned pipeline,
+one trust boundary written too wide.
+An attacker opens a pull request in some unmaintained repository in the organization,
+a repo that has nothing to do with production.
+And because the trust policy validated only issuer and audience,
+that pull request could mint a token the cloud accepted.
+One forgotten repo became a door into the cloud account.
+The trust boundary was the whole ballgame,
+and it was drawn around the provider instead of around the workload.
+So let's step back and see what actually happened.
+We stopped storing secrets, a real genuine win.
+There's no key sitting in a config file to leak anymore.
+But look at what we started doing instead.
+We started writing down who we trust.
+The secret didn't disappear. It changed form.
+And here's what to carry forward out of this lecture.
+A trust policy is a credential. It's just one you could read.
+Think about what that means.
+That trust policy, the one that says accept tokens from this issuer
+for this audience from this subject,
+is exactly as powerful as the secret it replaced.
+Write it too wide, and you've done the moral equivalent
+of leaving an API key in a public repository.
+Except it doesn't look like a secret, so nobody guards it like one.
+The credential became a configuration file,
+and configuration files don't get the panorama that secrets get.
+That's the opportunity and the trap in one.
+You can finally read your credential, review it, reason about it.
+But only if you remember that's what it is.
+All right, last question.
+A pipeline federates into a cloud account.
+The trust policy requires the tokens issuer to be the expected identity provider
+and its audience to be that cloud account.
+Both checks are real, and both hold.
+An attacker opens a pull request in an unrelated repository,
+one nobody's thinking about, in the same organization.
+What can that reach?
+Take a moment to look at the options, lock in your answer.
+The answer is B, everything that trust policy grants,
+because neither field identifies a workload.
+And here's why.
+The trust policy checked two things, issuer and audience.
+Both are real checks, and in this scenario, both genuinely pass.
+The token was minted by the expected provider,
+and it was minted for this cloud account.
+And that's exactly the trap.
+Those two fields are true for every token that provider ever issues for you.
+And that closes out cloud.
+Step back and look at what the perimeter became.
+We started this section drawing a line between you and your provider,
+and the perimeter was no longer a place you could wall off.
+Here's where that landed.
+The perimeter is identity, human identity, workload identity,
+and the trust policies that decide which machines are allowed to be who they claim.
+Every domain we covered, network, data, detection, comes back to who is allowed.
+I'll see you there.

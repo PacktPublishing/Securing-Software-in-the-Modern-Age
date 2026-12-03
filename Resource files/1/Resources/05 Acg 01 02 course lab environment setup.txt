@@ -1,0 +1,137 @@
+All right, before we start this course properly, we need to get your machine ready.
+This is the only setup lecture in the whole course.
+There are two things to install, it'll take about an hour, and most of that is waiting
+for a download.
+I do this now rather than later, and I'll explain why when we get to the hardware slide.
+So let's start with what this costs you, because the answer is actually nothing.
+No cloud account, no license, no subscription, no API keys with a quota that runs out halfway
+through the lab.
+Every single lab in this course runs on hardware you already own.
+What you do need is a laptop you can install software on, about an hour, and enough memory
+and disk.
+That last one is the only real constraint, and we'll cover that here in a moment.
+So here's the entire install list.
+A container runtime, either Docker or Podman, whatever you prefer.
+The preference here would be to use Docker, because most of the instructions will guide
+you through the Docker install.
+That runs the vulnerable applications, the local Kubernetes cluster, and some of the
+build tooling.
+And then Olama, which runs a language model on your own machine.
+Between them, they cover most of the labs in this course.
+Now look at the bottom of this diagram, because I'm not going to over claim it here.
+Not every lab needs these.
+Some of the labs just add one small tool of their own, and they do that at the lab, so
+you don't need to install that ahead today.
+So that's the design decision worth explaining.
+I could have you install everything now.
+You'd be installing most of the labs worth of tooling, most of which you won't touch
+for weeks, and half of which will have updated by the time you need it.
+So two things today.
+Everything else arrives with the labs as they come in.
+So here's the hardware setup.
+Many of the labs run a language model on your machine, not in the cloud, but on your laptop.
+And that has a real memory requirement.
+So you want around eight gigabytes free of RAM for small models.
+16 gigabytes total is comfortable.
+And you'll want a few gigabytes of disk for model weights and container images.
+And here's why I'm making a point of it.
+If the memory isn't there, one of the two things happens.
+Either the model refuses to load, or it loads and responds about one word per second, which
+means the lab technically works and is completely usable.
+Neither of those failures announce itself as a memory problem.
+You just sit there wondering what you did wrong.
+So find out now, not later on.
+And that's why we want to try to install these ahead of time.
+And if your machine can't manage it, that's genuinely fine.
+You can still file along with the written walkthrough and what's expected output at
+every step.
+So reading one is worth value as well.
+It's obviously better to get your hands on these different tools and play around them.
+So almost everything in this course is cross-platform, but a few things aren't.
+So there's the threat modeling tool we use in the threat modeling section.
+That's Windows only.
+It's a desktop application.
+There's no Mac or Linux version.
+If you're not on Windows, you can file along with the lecture and use OWASP ThreatDragon,
+which is a cross-platform alternative.
+Going the other way, there is a threat modeling library we use later that doesn't run on Windows
+at all.
+So Linux and Mac only.
+If you're on Windows, you run in a container, which is one more reason a container
+runtime is on the required list.
+Everything else in the course generally doesn't care what you're actually running.
+All right.
+So first install.
+There's a good chance you already have this.
+So go to your command prompt and type in Docker version.
+And if it prints something, go ahead and skip this.
+If not, Docker desktop on Windows or Mac OS, Docker engine on or podman on Linux.
+Take the current stable release.
+I'm deliberately not putting a version number on the screen because that's wrong within
+months and the download page is always right.
+Start it and leave it running.
+The labs assume it's always up.
+On to step three.
+The Kubernetes lab builds a small cluster on your machine and that wants a couple of
+gigabytes of memory.
+Docker desktop's default allocation is sometimes lower than that.
+If you're on Docker desktop, go into settings, resources, memory, and if it's under four
+gigabytes, erase it now.
+On Linux, there's nothing to do.
+Containers use the host memory directly.
+And then check it.
+Run Docker version at a command prompt.
+If that prints a version for both client and server, you're done with the install for
+number one.
+All right, second install.
+And this one's a little bit slow.
+So go to Alama.com, download it for your platform, Windows, Mac, and Linux are all supported.
+Then you'll pull a model.
+I'm not going to tell you which one to pull yet because models get released and retired
+constantly.
+And whatever I named today will be wrong by the time you watch this.
+The first lab that uses Alama will tell you exactly what it wants.
+If you want to test the install today, pull any small general purpose model.
+The website lists what's available and how big each one is.
+A few gigabytes is normal.
+Expect that download to take a while.
+It happens once and then the model lives on your desk.
+And this is the reason I've put Alama in the first section of the course rather than later
+where it's actually initially used.
+You now have several sections worth of time to hit and problem and solve it.
+If the download stalls, if the model won't load, if you need to free up disk, you find
+that out now, not at the time when you're trying to actually run a lab.
+Last thing here, and this isn't marketing, nothing you type into this leaves your machine.
+So no API call, no account, no telemetry of your prompts.
+That matters for this course specifically because several labs involve feeding scanner
+output or threat models or application code into a language model.
+If you ever want to try those techniques on something from work, running it locally
+is frequently the difference between being allowed to and not.
+This is a reference, not a to do, showing it so you can see the shape of what's coming.
+So look at the top two rows between them.
+That's more than half the labs and they add nothing at all.
+They use what you've just installed.
+The rest each add one or two small things, a local cluster tool, a secret scanner, a
+signing tool, a policy engine.
+Install none of that now.
+The lab walkthrough has a prerequisite section with current install commands and those get
+kept up to date in a way a recorded video can't.
+So four things that can go wrong and what each one actually is.
+The runtime won't start, nearly always either memory allocation or virtualization disabled
+in the BIOS.
+So on Windows you can check both.
+The model download stalls, this one can surprise people.
+Networks frequently filter large downloads from unfamiliar domains and the symptom isn't
+an error message, it just stops.
+So if you're on a network and it's stalling, try a personal connection for the initial
+download.
+Once the model's on disk, the network doesn't matter anymore.
+The model loads but crawls, that's the memory slide arriving in practice.
+So close things down or use a smaller model, waiting won't fix it.
+And something's missing when a lab needs it, check the lab's walkthrough first.
+The lab walkthrough section has its own prerequisites and its own troubleshooting section and that's
+a better place to start than a general setup guide.
+So if those three commands work, you're ready.
+We'll move on to the next lecture.
+I'll explain how the labs themselves work and what to expect.
+I'll see you there.

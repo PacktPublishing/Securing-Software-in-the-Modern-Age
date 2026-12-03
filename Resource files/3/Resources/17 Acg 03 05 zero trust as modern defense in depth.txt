@@ -1,0 +1,255 @@
+Hey folks, welcome back.
+Several lectures ago, I showed you a castle and asked you to keep one question in your
+pocket.
+So we've carried that through the boundaries, through the control grid, through least privilege,
+and every lecture since has sharpened it without answering it.
+This lecture is about building that zero trust, so let's get into it.
+So think again about that castle.
+It's been a good analogy.
+It's taught us layers, taught us all three control types, gave us gates and checkpoints
+and boundaries.
+But here's the flaw.
+In full, the castle puts everything at the edge, strong boundaries at the perimeter
+and nothing inside.
+Once you're through the gates, you're trusted everywhere.
+The great hall, the armory, the treasury.
+Nobody asks who you are twice, which means lateral movement and attackers spreading sideways
+from wherever they landed.
+This isn't something the attacker earns.
+It's a reward the architecture hands them for one good breach.
+One gate, one trick, one stolen badge, and the whole interior is a buffet.
+So it comes back to that hard shell soft center.
+Well, what's the answer?
+Even if the castle model were good security, it stopped describing reality years ago.
+The model assumes there is an inside.
+While with cloud, your servers aren't in your building, they're in someone else's three
+regions away.
+Remote work, your people aren't in the building either.
+Your developer is on a hotel Wi-Fi, and that's normal.
+SAS, some of your critical data doesn't even touch your infrastructure at all.
+It lives inside other companies' applications.
+And mobile plus API, every phone, every integration, every partner connection is another door that
+ignores your wall entirely.
+So if you add this up, there is no inside left to trust.
+The perimeter didn't fall to an attacker.
+It dissolved on its own, one business decision at a time, while the security model kept assuming
+it was there.
+So the question isn't just how do we fix the soft center.
+It's what do you do when there's no shell left to be hard?
+So here's the answer.
+Never trust, always verify.
+Zero trust is what happens when you take everything this section taught you and applying it without
+the one exception every network has been quietly making since networking began, the exception
+for location.
+No implicit trust from network location.
+Being inside earns nothing.
+The request from the server rack next door and the request from the coffee shop in another
+country start from the exact same trust level, zero.
+What does every request get instead?
+Authenticated.
+Who are you?
+Proven.
+Are you authorized?
+Are you allowed to do this?
+Decided.
+Encrypted.
+Because internal wires are still wires.
+Every request.
+Every time.
+Cleanest way to hold the whole idea?
+Treat every request as if it arrived from the open internet.
+Because functionally, it did.
+The network location that used to vouch for it doesn't mean anything anymore.
+Zero trust.
+Just stop pretending it does.
+So let's eliminate some misunderstandings.
+One, zero trust is not a product.
+No vendor sells you zero trust in a box.
+In a moment a sales deck says otherwise, you're being sold a component and handed a philosophy
+for free.
+You can buy identity providers and segmentation tools.
+The architecture is something you do with them.
+Two, it's not trust nothing ever.
+A zero trust system is full of trust.
+Request flowing, services talking, work getting done.
+The zero applies to implicit trust.
+Trust granted for free by location, by history.
+Verified trust flows freely.
+One verified trust flows nowhere.
+Zero is the starting balance, not the permanent one.
+Start at zero, grant the minimum.
+Three, it's not a perimeter ripout.
+Your WAF stays.
+It's still in a useful layer doing useful preventative work.
+What changes is one thing.
+It stops vouching.
+Clearing the perimeter no longer counts as credentials anywhere behind it.
+Remember the boundary walk.
+Traffic that cleared the WAF is less dangerous, not safe.
+Zero trust is that sentence promoted to architecture, what it actually is.
+So what is zero trust?
+It's an architecture and a strategy, a way of deciding everywhere.
+So a quick history.
+In 2010, an analyst at Forrester coins the term zero trust and makes the argument that
+the trusted internal network model is a standing imitation.
+For years, it reads as radical.
+Then Google gets breached, a sophisticated intrusion at the end of 2009.
+And they do something almost nobody does after an incident.
+Instead of building thicker walls, they question the wall itself.
+The result is beyond core.
+Employees work from anywhere on any network, no VPN, because access decisions moved off.
+What network are you on and on to?
+Who are you on what device doing what?
+This became that radical idea running in production at scale.
+In 2020, NIST publishes special publication 800 207, zero trust architecture.
+The idea graduates from philosophy to standard.
+And in 2021, executive order 14 028 pushes US federal agencies towards zero trust.
+Remember, this is the same executive order that gave us the SSDF.
+It drove supply chain requirements and it mandated this architecture.
+One policy document, three threads.
+So what does the architecture actually commit you to?
+Six tenants and listen for how many you already know.
+Every resource requires verification, no exceptions for internal.
+The word internal stops being a security property.
+Access is granted per session, not forever.
+Trust expires.
+Yesterday's yes is not today's yes.
+Leads privilege per request, not per job title, not per department.
+This request, this resource, this moment.
+Privilege with a clock, wound all the way down.
+Many want to assume breached, design as if the attacker is already inside.
+Because the honest reading of 30 years of incident reports is that sometimes they are.
+This flips the design question from how do we keep them out to how little do they get
+when they get in.
+Blast radius thinking as the default posture.
+Then verify continuously.
+Identity plus device plus context, not once at login.
+The login from the right user on a compromised laptop at 3 a.m.
+from a new country is four facts and three of them matter more than the password.
+And then monitor everything because in this architecture, trust is a conclusion, not an assumption.
+You don't trust the request because of where it came from.
+You conclude trust from what you verified.
+So trust boundaries, you learn to draw them at the crossings.
+Zero trust draws one around every resource.
+Micro segmentation is nothing but a boundary discipline applied until it's everywhere.
+Fail safe defaults.
+The default answer is no.
+Zero trust makes the network itself default deny.
+Nothing moves until verification says so.
+Least privilege, minimum access, minimum time.
+Now per request, per session, with a clock.
+And assume compromise.
+Consider blast radius and design in at the starting point,
+not the nightmare scenario.
+Look at what just happened.
+Zero trust inverted almost nothing.
+It took the principle this section taught you,
+principles from 1975, some of them,
+and removed the one exception everyone had been making,
+except inside the network.
+Which lands the thesis.
+Defense and depth didn't get replaced.
+It got denser.
+The castle had a few thick layers at the edge.
+Zero trust has thin verified layers around everything.
+Same philosophy.
+More layers, smaller room, no free hallways.
+All right, lock for J is something we've been talking about
+throughout this section.
+The chain, the grid, the surface, the locked room.
+And here's the final scene.
+And it's the one we never fully resolved.
+The payload lands, stage five, then what?
+That then what is where zero trust comes in,
+because every earlier visit ended roughly there.
+On a flat network, then what is everywhere?
+The compromised server sits on trusted rails.
+Lateral movement rides implicit trust for free.
+One logging library and one forgotten service,
+and the attacker is opening doors across the whole interior.
+That's not the attacker being brilliant.
+That's the architecture keeping its promise
+to the wrong party.
+On a segmented verified network, then what hits a wall?
+The payload wakes up in the locked watched room.
+And under zero trust,
+the room doesn't just have thick walls.
+Every door out of it demands authentication.
+The payload doesn't have.
+The room it landed in is the whole prize.
+Same vulnerability, same exploit, same payload.
+Radically different bill.
+And the difference was decided years
+before the CVE existed by architecture.
+That's why stage six, impact,
+got cheap for prepared organizations.
+So what do you actually build?
+Well, identity is the new perimeter.
+Strong authentication, MFA, single sign-on.
+If location doesn't vouch anymore, identity has to.
+So identity gets the investment the firewall used to get.
+Device posture, a valid user on a compromised laptop
+is not a valid request.
+Who and what both checked.
+Micro segmentation, small network zones,
+each with a boundary check.
+The soft center diced into rooms with locked doors.
+And then continuous verification.
+Redecide, don't remember.
+Cash trust is implicit trust wearing a badge.
+And encrypt everywhere.
+Internal traffic is not exempt
+because internal stopped being a thing.
+Remember that zero trust is a decision
+to stop deploying them as exceptions
+and start deploying them as the rule.
+So zero trust is a roadmap, not a switch.
+Nobody flips their enterprise to this on any given day.
+And anyone who claims they did this
+is describing a purchase, not an architecture.
+So start with identity.
+It pays off first and everything else depends on it.
+MFA and SSO are the foundation the rest stands on.
+Then map your flows.
+You cannot verify traffic you don't understand.
+And most organizations discover
+they don't actually know who talks to what.
+Segment the crown jewels first.
+Remember, not everything is valued the same.
+Then expand onward.
+And look at the shape of the plan.
+Assess where you are, set a target, roadmap the gap.
+This is similar to the maturity model we've discussed before.
+And zero trust is exactly that kind of journey.
+A target state you measure toward, not a box you check.
+Remember, nobody is done.
+And that's the design, not the failure.
+A finished zero trust project is a contradiction.
+The verifying never stops because that's the point.
+All right, let's test your knowledge.
+A request arrives in an internal microservice
+from another service on the same private network.
+Under zero trust, what happens to it?
+Take a moment to review the options, lock in your answer.
+The answer is B, it gets authenticated
+and authorized like any other request.
+That's the entire model in one sentence.
+Internal and same private network appear in the question.
+And under zero trust, they contribute nothing to the decision.
+The service proves who it is.
+The request gets authorized for what it's asking.
+And only then does it proceed.
+Never trust, always verify.
+Verify being a thing that actually happens per request.
+Okay, that's the section on architecture.
+Layers, real ones that fail differently.
+Boundaries everywhere, each deciding for itself.
+Defaults, no, until verified.
+Privilege, minimal, with a clock.
+And trust, a conclusion, never an assumption.
+The attacker still has to survive every layer
+and the defender still only needs one to hold.
+There are just a lot more layers now
+and no free hallways between them.
+Hope you enjoyed this lecture.
+Look forward to seeing the next one.

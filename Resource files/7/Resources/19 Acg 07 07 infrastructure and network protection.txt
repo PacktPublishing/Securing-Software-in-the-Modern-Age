@@ -1,0 +1,187 @@
+Welcome back.
+Identity answered who is calling and whether they're allowed.
+Here we're going to answer a different question, and the two sit right next to each other.
+What may talk to what?
+Because even a perfectly authenticated request still has to reach the thing it's calling.
+And deciding which things can reach which other things is the whole job of the network
+layer.
+Everything in this lecture follows from that one question.
+So let's trace a single request from the outside all the way in, because the path it takes
+is the architecture.
+There's five stops, and it starts at the internet, anyone from anywhere.
+It hits the edge, a filter that inspects the request before it goes further.
+It reaches a public subnet where a load balancer sits, reachable on purpose, because something
+has to be.
+And then it passes to a private subnet, your application server, which have no route in
+from the outside.
+You can't reach them directly from the internet at all.
+And finally, a data subnet, the database, with no internet route whatsoever.
+Five stops, and here's the thing to see.
+Each one is a decision somebody made.
+The database being unreachable from the internet isn't a law of physics, it's a rule someone
+wrote.
+A load balancer being public is too.
+Every boundary in that path exists because a person decided what may talk to what.
+The architecture is just those decisions stacked.
+So there are two ways to say no.
+Identity asks, who is calling, and may they?
+That's answered by a policy.
+It's the question the identity lecture was about.
+Network asks, where is this coming from, and may it reach here?
+That's answered by a rule on a subnet or an interface, and that's this lecture.
+And the important part is the third column, both.
+A request has to pass both checks.
+Fail either one, and it stops.
+Identity is not a substitute for network, and network is not a substitute for identity.
+You heard defense in depth.
+This is defense in depth drawn as two questions instead of two products.
+Who are you and where are you coming from?
+A request has to answer both correctly to get through.
+So how do you decide where to draw those network boundaries?
+By sensitivity.
+You group things in the layers, and the rule is beautifully simple.
+Each layer talks only to the next one and never passed it.
+The public layer, things that must be reachable from the internet and nothing else lives there.
+The application layer, where the code that serves requests, reachable only from the layer
+above it, the public layer, never strayed from the internet.
+And then the data layer, your stores, reachable only from the application layer.
+Adjacent only.
+Each layer talks to the next and never reaches past it.
+The internet cannot talk to your database.
+Not because the database is hidden, but because there is simply no permitted path that skips
+the layers between.
+And that's segmentation.
+You're not hiding things, you're removing the routes.
+If the path doesn't exist, the request can't travel it.
+And here's what it looks like when segmentation breaks down.
+A single flat network, no layers at all.
+So every workload sits adjacent to every other one.
+Compromise anything and you're adjacent to everything.
+Overly permissive rules, where a rule that allows everything is the same as no rule.
+You just wrote the no rule down and called it security.
+An unprotected edge.
+Requests reach your application before anything inspects them.
+So the filter you're counting on never ran.
+And rules, nobody revisits.
+So something open to unblock a problem a while back, still wide open now, long after the
+reason's gone.
+And look at these last three.
+Each one was a real problem getting solved quickly.
+Allow everything to make the thing work.
+Open the edge to ship.
+And you'll hold to unblock a deadline.
+The expedient fix left in place became the vulnerability.
+Segmentation doesn't usually fail because someone was malicious.
+It fails because temporary is the most permanent thing in engineering.
+Every major cloud gives you this.
+And like identity, the concept is shared and only the mental model differs.
+There are two broad approaches.
+One approach.
+Attach a firewall to the workload itself.
+On AWS and on Microsoft's cloud, that's a security group or a network security group.
+Sitting on the resource.
+And a real difference worth knowing.
+The Azure version carries both allow and deny rules evaluated by priority.
+AWS security groups are allow only with no deny rules at all.
+The other approach.
+Put the rules on the network, not the machine.
+That's closer to Google Cloud's model.
+Rules live on the network and above it.
+Inherit it down the hierarchy and targeted by a tag or a service account rather than
+attached to a specific machine.
+Same objective.
+Decide what may talk to what.
+But genuinely, different mental models.
+One asks, what firewalls on this resource?
+The other asks, what rule does this resource inherit?
+Learn which question your platform asks because it changes where you go looking when something's
+blocked.
+To illustrate this a little better, let's head over to the board.
+Let's show some boundaries here.
+And so what we first start with in cloud environments is the account boundary.
+And the account boundary is basically the outer shell.
+And so what you then have outside of that account boundary or inside that account boundary
+is what's called a public subnet.
+And in this account boundary with the public subnet, you will likely have something like
+a load balancer and a NAT gateway.
+And the load balancer is for incoming requests, the NAT gateway is for outbound requests.
+And the most important part to keep in mind with this is that if you have a cloud, let's
+say the internet, this is the public subnet is the only place that the internet should
+be able to connect in this account.
+That's important to keep in mind here because what you then have underneath the public subnet
+inside that account boundary is a private subnet.
+And that private subnet, let's say, has two application servers, we'll say app01, app02.
+And traffic coming in from the internet, going to the load balancer can only go to these
+two app servers, and that's it.
+And so the good part here is that you have this segmentation, and we're going to talk
+about that here in a moment.
+But the important part that you're building here is that segmentation.
+And then let's say you have a data subnet below that.
+And in that data subnet, you're going to have your database.
+And the application, let's just make it simple here, both application servers can only talk
+to that one database.
+It doesn't matter whether each one has their own database.
+The most important part is that this internet connection cannot hit these servers directly.
+And it certainly can't get to this database directly.
+All traffic goes into the public subnet, which is what you would sort of think of as a DMZ.
+It's the only thing that's really exposed to the internet, to the broader public internet.
+And then everything behind that is further segmented so that only access through specific
+routes are allowed through this pathing.
+And so this gives you good segmentation from bad things happening.
+What sometimes you see in some organizations, and even this occurs in the cloud, is that
+you can have a flat network, which instead of having these vertical layers, you more
+have a horizontal layer.
+And let's say you have a load balancer and you have app servers.
+And you have a database server.
+And the thing about a flat network is that they're all together.
+Any of these on a flat network can talk to each other.
+So load balancer, yes, can talk to the app.
+The database can talk to the load balancer and vice versa.
+And the app can reach out, pass the load balancer and out, doesn't matter.
+The point being here that the load balancer can access everything, the app servers can
+access everything, database can access everything.
+Everything's on a flat network.
+The reason why that's important to understand is that in this scenario, this flat network
+scenario, should a bad actor gain access to that app server, they are then able to pivot
+to other parts of the network because they're all connected to the same flat network or
+flat subnet.
+And so, you know, having these separations in this way means that there's fewer pairs
+to get to, you know, if you land on load balancer as an attacker, you don't have direct access
+to the database.
+None of this has, the only thing that has access to the public internet is a load balancer.
+Everything else is, you know, confined.
+You know, if presumably, if this is all exposed to the internet in this flat subnet, an attacker
+may be able to access pretty much everything that exists within that flat subnet.
+So what, again, we're trying to do here is reduce that blast radius.
+So we just saw what segmentation buys you.
+The attacker boxed into one layer instead of adjacent to everything.
+That's real containment.
+But here's the turn and it's the sentence to carry out this lecture.
+Even boxed into that one layer, the attacker still has the paths that layer is permitted
+And every path that exists was permitted by somebody.
+A permitted path carries attacks exactly as willingly as it carries legitimate traffic.
+The path has no opinion about what travels in it.
+The route from your application to your database doesn't know the difference between your app
+reading a record and an attacker sitting on that same app doing the same thing.
+It's the same permitted path.
+So what watches the permitted paths?
+The edge.
+It inspects what actually travels the routes you meant to allow.
+Segmentation and inspection are two different jobs.
+Segmentation decides what is reachable.
+It does not decide what is sent.
+You need the first to remove the paths you never wanted.
+You need the second to watch the ones you did.
+Removing bad routes is necessary.
+It was never sufficient.
+All right, let's test your knowledge.
+A database sits in a private subnet with no internet route.
+An application server in the adjacent subnet gets compromised through a flaw in its code.
+What did the network layering actually achieve?
+Take a moment to review the options and pick your answer.
+The answer is B. It limited the attacker to one layer and it's the paths that layer is
+permitted.
+Next, we follow the thing riding those permitted paths to its destination, the data itself.
+We've decided who can reach it and what can reach it.
+Now we protect it directly with classification, encryption, and control of the keys.
+I'll see you there.

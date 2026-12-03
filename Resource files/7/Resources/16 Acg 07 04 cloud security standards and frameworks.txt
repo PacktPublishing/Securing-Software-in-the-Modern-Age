@@ -1,0 +1,77 @@
+Welcome back. We just met a neutral body that produces guidance, controls, and registry.
+But CSA is one voice in a crowded room. There's an alphabet soup of cloud security standards
+and frameworks out there, and people use the word framework for all of them interchangeably.
+This lecture untangles that, because they are not the same thing, and the differences
+decide which document actually answers the question in front of you.
+So here's the untangling, and it comes down to four kinds of document, each answering
+a genuinely different question. Watch the question, not the names.
+A governance framework answers, what outcomes should we achieve? It's about intent at the
+top level. A standard answers, what controls must we be able to evidence? Now we're naming
+specific controls. A benchmark answers, what value should go in this setting? That's concrete,
+an actual configuration. And an attestation answers, what did somebody independent verify?
+That's proof. Outcomes, controls, settings, proof. People often say framework for all
+four, and then they're surprised when their governance framework doesn't tell them what
+to type into a config file. Well, of course it doesn't. That was never its job. The difference
+matters. Now you're not starting from nothing here. We've already met two of these. So let's
+place them. You have a governance spine, six functions running from govern all the way
+through recover. That's your outcomes layer. What should we achieve? And you have your
+cloud control matrix mapped across the other standards. That's your controls layer, what
+we must evidence. But here's the gap. Neither one of those tells you what to configure.
+The spine says protect your data. The matrix says access must be controlled. Great. Now
+an engineer asks you what setting to flip on an actual storage bucket, and neither document
+has an answer. The spine is not the detail. That gap between the outcome and the actual
+setting is what we're going to talk about here. So let's fill the shelf with the specific
+documents you actually encounter, and I'll group them by that four job idea rather than
+making you memorize six acronyms. On the standard side, there's a cloud controls standard that
+extends a general information security standard into cloud, a companion one specifically for
+personal data and public cloud and access controlled guidance for cloud systems. On
+the benchmark side, prescriptive configuration baselines published per platform, the actual
+settings. On the attestation side, a US federal authorization for cloud services and an independent
+assurance report you can hand a customer. We're not going to deliberately make you memorize
+these numbers. You can look those up. What matters is which job each one does. And here's
+the reality of it. Most regulated organizations run several of these at once. It's never
+one document. It's a stack, and knowing which layer each one sits on is the skill. So let
+me isolate the one kind that's different from all the others, because it's the one people
+most often go looking for and can't find, the benchmark. Every other document we've
+talked about says what to achieve or what to evidence. The benchmark is the only one
+that says what to type. It's prescriptive. It's per platform. It's per version. And
+it's the closest thing to an actual checklist you'll find in this whole space. When your
+engineer asks what setting for public access on this bucket, the benchmark is the document
+with the literal answer. Governance tells you where to go. The benchmark is the turn
+by turn directions. You need both, but never confuse one for the other. Now let's assemble
+all four into the shape they actually form, because they're not four competing options.
+They're four layers of one staircase. Govern. A framework organizes the ownership and the
+Specify. A standard names the controls you must evidence. Configure. A benchmark fixes the actual
+setting. Improve. An attestation says somebody independent checked. So read left to right,
+and you get the whole arc. The first two, govern and specify, are what we intend. The last two,
+configure and prove, are what we can demonstrate. Intent on the left, demonstration on the right.
+And the benchmark is the hinge in the middle, where an intention finally becomes a concrete
+checkable setting. That staircase, govern, specify, configure, prove, is the mental model
+to carry out of this lecture. So one more distinction, and it's the sharp end of that
+prove step. Because there are two very different ways to claim you're secure, and confusing them
+costs money. You can insert it, a self-assessment against a framework or matrix, fast, cheap,
+and entirely your own word. It's genuinely useful for finding your own gaps. Or somebody
+can verify it, an independent audit or authorization. Slow, expensive, and worth something to a third
+party. That's the one that's useful for closing a deal. You've seen this shape before. The
+difference between here is what we do and somebody checked. Both are real, both have a place, but
+confusing them is what gets a deal delayed. You show up to a security review, waiving a
+self-assessment where the customer needed an independent audit, and now you're weeks behind
+while you scramble for the real thing. Know which one the situation demands before you're in the
+room. So how do you actually pick out of all this? Well, four rules. Start with your data, your
+customers, and your contracts. Not with the framework. The framework is the last thing you
+choose, not the first. What you're protecting and what you've promised decides everything upstream
+of it. Then layer them, a governance spine, cloud controls, a hardening baseline, an attestation.
+One from each job we covered. Then map once. Most of these overlap heavily, so evidence you collect
+once serves several of them at the same time. Do the work once, satisfy many. And finally,
+expect to run more than one. Nobody mature picks a single framework. That's not how this works.
+So this whole lecture in one sentence, these aren't rivals you choose between. They're jobs
+you assign, starting from what you actually have to protect. All right, let's test your knowledge.
+A team has adopted a cybersecurity governance framework and mapped their controls to it. An
+engineer asks, which setting to use for public access on a new storage bucket? Where does that
+answer come from? Take a moment to review the options, lock in your answer. The answer is A,
+a benchmark for that specific platform. It's the only document in the room whose job it is to say
+what value to type. So the lesson here lands on the staircase. Govern, specify, configure,
+prove. The engineer's question lives on the configuration step, and only a benchmark stands
+there. Next, we take everything we built, the line, the problem types, the standards,
+and turn it into a design practice. How you actually build when the boundary keeps moving.
+I'll see you in the next lecture.

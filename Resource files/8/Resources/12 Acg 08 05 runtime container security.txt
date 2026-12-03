@@ -1,0 +1,109 @@
+Last time, admission gave us a gate that refuses a bag configuration before it runs.
+So remember, admission checks what you asked for, not what the workload actually does.
+Here in this lecture is what the other half of that is.
+Watching what a container does once it's running.
+Because a container's evidence doesn't wait around for you.
+Let me start with a situation that defines this whole lecture.
+An alert fires. Read what it says.
+A shell was spawned inside a container at 2 14 on node 7.
+It's specific, it's actionable, and it's real.
+Now it's 9. And an analyst opens that alert to investigate.
+What's there? No container, no file system, no process to inspect.
+The thing the alert is about is simply gone.
+So here's the paradox. Both are true and nothing was deleted. And nothing was hidden.
+The alert was accurate. The shell really did spawn at 2 14.
+And the emptiness at 9 is also accurate.
+That container legitimately stopped and was replaced hours ago.
+No attacker cleaned up. No evidence was tampered with.
+The container just ended, the way containers do, and took everything with it.
+That's not a failure of your tools. That's the nature of the thing you're securing.
+And every technique in this lecture is a response to it.
+So when that container ends, what specifically did you lose?
+Four things. The file system, those written layers discarded the moment the container stopped.
+The process and everything about what they were doing.
+The memory, including anything that was decrypted while it ran.
+Which is often the most valuable evidence there is.
+And then the name. A new instance gets a different one.
+So read that last line because it names the one that actually breaks investigation.
+Losing the file system and the memory, that hurts. But you expect those to be volatile.
+The name is subtler and worse.
+When the replacement container comes up with a different identity, your history doesn't join up.
+The events from 2 14 are attached to a name that no longer exists.
+And the container running at 9 has a new name with no link back.
+Even the evidence you did capture is now scattered across identities that don't connect.
+So if the container won't wait for you, the answer is to watch it while it's alive.
+And there are four signals worth watching. Running from what it did to where it went.
+System calls. What the process asked the kernel to do.
+The most fundamental record of behavior there is.
+And then process spawn. Something started that the image does not contain.
+So a process that isn't from the image is a bright red flag.
+And then file writes. To pass a workload should never write to.
+And then network. A connection to somewhere this workload has no business reaching.
+So notice the spectrum underneath. It runs from what it did on the left to where it went on the right.
+And notice what makes these detectable at all. Each one is a deviation from a known baseline.
+You know what the image contains. So an unexpected process stands out.
+You know where a workload should write. So an unexpected file write stands out.
+The container being declarative. Built from a manifest and an image you can read.
+Is what makes that's not supposed to happen. A statement you can actually make.
+The same thing that makes containers ephemeral also makes them legible.
+Let's compare this to watching a traditional host.
+When watching a host, the subject persists for years. Its name is stable.
+Normal is learned over time. You watch a server for weeks and build a picture of its baseline.
+And you investigate the machine itself. Watching a container, the subject may persist for minutes.
+It's the name changes on every replacement. There may not be enough time to learn normal at all.
+And take a look at that last line. You investigate what the machine was told to run.
+Every problem on the container side is gone in minutes. The name won't hold still.
+There's no time to learn its baseline. Every one of those is solved by the same move.
+Stop investigating the instance and investigate the declaration.
+The manifest, the image, the recorded events. Those don't vanish in minutes.
+Don't change names. Don't need weeks of baseline.
+When the things you're watching won't sit still, you stop watching the things and start watching the description of the things.
+And that's the whole shift.
+So there is time pressure here because it changes what kind of detection even works.
+The lifetime of most containers in production, under a minute.
+And for contrast, the time of cloud posture checks can take to produce findings could be hours.
+So think about those two numbers. The evidence exists for under a minute.
+The tool from the cloud would take hours to speak.
+By the time it has an opinion, the thing it's describing ended hours ago and was replaced hundreds of times over.
+So three consequences fall out. Detection that batches aggregates or weights will miss it.
+Anything that collects events to analyze later is analyzing a ghost.
+An alert queued behind 4,000 others will be read too late.
+And this is the alert fatigue problem that we spoke about before.
+Except here, too late means the evidence is physically gone, not just stale.
+And remember, the window is not the incident. The window is how long the evidence actually exists.
+In a normal investigation, you're racing the attacker.
+Here, you're racing the container's lifespan.
+And it does not care about your ticket queue.
+So here's the resolution. And it's a shift in what you point the alert at.
+The container is gone. But the thing that created it is not.
+Alert on the workload, not the instance that happened to be running.
+The image, the manifest, and the namespace all outlive any single container.
+Third, the declaration. And the declaration persists even as instances churn underneath of it.
+And the sharp consequences?
+An alert that names only a container names something that no longer exists.
+It's a pointer to a ghost.
+So when your detection fires, it should not say suspicious shell in container ABC123,
+because ABC123 is gone by the time anyone reads it.
+It should say suspicious shell in this workload from this image in this namespace.
+All things that can still exist at 9. All things that join up across every instance that ran.
+You can't make the container last longer.
+You can attach your evidence to the things that outlive it.
+Alert on what persists. And the ghost problem dissolves.
+Because you were never really investigating the container,
+you were investigating the workload that keeps producing them.
+Alright, let's test your knowledge.
+An alert fires at 2.14 for a shell spawned inside a container.
+At 9, an analyst opens it.
+The container is gone, replaced during an overnight deployment.
+What is still investigatable?
+Take a look at the options, lock in your answer.
+The answer is B, the workload's definition, its image, and the recorded events, not the container itself.
+And here's why.
+The container, that specific instance, ABC123 or whatever it was, is genuinely, permanently gone.
+Its file system was discarded when it stopped.
+Its processes and memory ended with it.
+And the replacement that came up overnight has a different name.
+So anything that lived inside that instance is unrecoverable and no tool will bring it back.
+But that's not the same thing as nothing.
+The things that created and describe that container all persist.
+Alright, I'll see you in the next lecture.

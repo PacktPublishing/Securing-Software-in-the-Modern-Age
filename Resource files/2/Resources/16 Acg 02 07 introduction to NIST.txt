@@ -1,0 +1,148 @@
+Hey folks, welcome back. And in this lecture, we're going to meet NIST. And more importantly,
+three frameworks NIST publishes that you're going to run into over and over in your career.
+The SSDF, the cybersecurity framework, and the risk management framework. Three frameworks,
+three different jobs. By the end of this lecture, you'll know which one is which and which one
+to reach for. Let's get into it.
+So who is NIST? The National Institute of Standards and Technology, a US federal agency
+whose whole job is measurement, science and standards. These are the folks who keep the
+official atomic clocks. When your phone knows what time it is, thank NIST. But the part
+we care about is your cybersecurity program. NIST publishes security guidance that's practical,
+free and vendor neutral. And even though it's a US government agency, this guidance gets
+used by private companies all over the world. It's become a kind of shared reference point
+for the whole industry. And that's the thread through everything in this lecture. NIST gives
+us a common language.
+Okay, framework number one, and the one closest to home for this course, the secure software
+development framework. The secure software development framework, NIST special publication
+800-218, that's a mouthful, so everyone just says SSDF. Here's what it is, a set of fundamental
+sound practices for developing software securely. And I want you to notice, NIST didn't invent
+these from scratch. They pull from sources that already existed. BSA, OWASP, ISO, PCI,
+BSIM, SafeCode. The SSDF is a consolidation. It takes what the industry already agreed
+on and puts it in one place, in one vocabulary. That's its real value, a common language for
+secure development. When a customer asks a vendor, how do you build software securely,
+the SSDF gives both sides the same words for the answer. That's why you see it show up
+in procurement and management conversations, not just engineering ones. Now, where did it come
+from? In 2021, Executive Order 14-028, Improving the Nation Cybersecurity, directed NIST to
+create secure software development guidelines for the federal government. NIST's answer was
+the SSDF. So this isn't just a nice to have publication. It exists because software security
+became a matter of national policy. Keep that casual chain in your head. An executive order
+said we need this and this document is the response. We'll see that same order again in
+a few minutes. The links on the slide here if you want to go straight to the source. So the
+SSDF organizes its practices into four groups and we're going to build them up one at a time. First,
+prepare the organization or PO. Before anybody writes a line of code, is the organization actually
+ready to do this securely? That means people are trained, security requirements are defined, tool
+chains are set up, roles are assigned, security readiness at the organization level and at the
+project level. Most companies skip straight past this one and then wonder why the later steps don't
+stick. Second quadrant, protect the software. PS. This is about protecting the software itself
+from tampering and unauthorized access. Think about your source code, your build pipeline,
+the artifacts you ship. If an attacker can modify your code or your releases, it doesn't matter how
+securely you wrote them. PS is about making sure the thing you build is the thing that ships,
+integrity of the code and everything around it. Third, produce well-secured software, PW. This is
+the one everybody pictures when they hear secure development, writing software with minimal
+vulnerabilities. Secure design, secure coding, reviewing and testing your work. It's the biggest
+group of practices in the SSDF and honestly most of the rest of this course lives inside this
+quadrant. Fourth, respond to vulnerabilities, RV. So the SSDF plans for reality. Identify vulnerabilities
+and release software, assess them, fix them and, this is the part people skip, figure out the root
+cause so the same class of bugs stop showing up. And here's the thing, you already know what this
+quadrant looks like in practice. Remember CVE, CVSS, Kev from a couple lectures back? Finding out
+a vulnerability exists, sorting it, deciding whether it's actually being exploited, prioritizing the
+fix. That whole machinery is RV. We taught you the tools first, now you're seeing the framework box
+they live in. All right, that's the full wheel. Prepare, protect, produce, respond. Four letters,
+P-O-P-S-P-W-R-V. And you now speak SSDF. So what do you actually do with it? Four moves. One, align
+it. The SSDF is written to be adapted to your business, your mission, your risk tolerance. Two,
+find the gaps. Compare what your organization does today against the SSDF's practices
+and the deltas become your action plan. That gap assessment move, by the way, is how almost every
+framework in this lecture gets used. Watch for it to repeat. Three, customize. It's a starting point,
+not a rigid checklist. Nobody implements every practice on day one. And four, automate. In any
+environment of real size, checking these practices by hand doesn't scale. So you wire them into your
+pipeline and tooling. All right, great. That's the SSDF, the developer-facing framework.
+Let's zoom out a bit. Framework number two, the NIST cybersecurity framework, the CSF. And notice
+this one isn't about software development. It's about your entire security program.
+The CSF helps organizations understand and improve how they manage cybersecurity risks.
+The whole organization, not just the dev team. A few things make it useful. It works whether
+you're starting a security program from zero or maturing one that already exists. It gives
+you specific outcomes to aim for. Not step-by-step instructions, but here's what good looks like.
+Plus resources to help you get there. And just like the SSDF, it's a shared language.
+When your security lead talks to your board or your company talks to a partner,
+the CSF gives everybody the same vocabulary. You're seeing the pattern. That's NIST move
+every time. The CSF organizes everything into functions. And here's how the whole framework
+works in one picture. First, identify. Develop an understanding of your system, assets, data,
+and capabilities that need protecting. This should start sounding familiar.
+Figure out your assets, how they interact, and where the value is. Identify as that path
+as an organizational discipline. Protect. Implement safeguards to make sure critical
+services keep getting delivered. And you already know what protect is protecting,
+confidentiality, integrity, availability. The CIA triad is the what. The function is the doing.
+Detect. Activities to spot a cybersecurity event when it happens.
+Respond. Take action on what you detected. And then recover. Restore whatever was impaired
+and get back to normal. Now the middle of the wheel, those five outer functions,
+were the original CSF. Govern is what version 2.0 of the framework added,
+and look where they put it, in the center. That placement is deliberate.
+Govern is establishing and monitoring your cybersecurity strategy,
+expectations, and policy. And notice it's phrased differently from the other five.
+It's not one more activity in the loop. It's the foundation that informs all five of the others.
+What NIST is telling you with that picture is that cybersecurity isn't a side activity
+you bolt on. It's a governance responsibility that shapes everything else the organization does.
+Making the CSF real looks like this. Adopt the six functions as the shape of your program.
+Use NIST guidance to map roles and responsibilities. Who owns what? Set the
+framework's outcomes as your benchmarks. Assess where you are today against them.
+There's that gap assessment move again. Same as the SSDF. Use it to communicate both internally,
+up to leadership, and externally to partners and auditors. And integrate it into your broader risk
+management, because security risk is business risk. All right, great. Program level framework done.
+One more to go. And this one's about decisions. Framework number three, the NIST risk management
+framework, or the RMF. The RMF comes from NIST special publication 837, revision two. And here's
+the biggest takeaway in one sentence. It integrates security, privacy, and supply chain risk management
+into the SDLC. This whole course is about building security into the development life cycle instead of
+bolting it on after. The RMF is NIST saying the same thing at the level of risk decisions.
+Don't run risk management as a separate ceremony off to the side. Run it inside the life cycle of
+the system itself. Why does that matter now more than ever? Because systems keep getting more
+complex and more interconnected. And every connection is more risk. The RMF gives you a
+structured, repeatable way to handle that. It protects the integrity of systems and data.
+It's used across both public and private sectors. And it builds resilience and trust throughout the
+life cycle, not just at launch. Before we walk the RMF steps, it's worth asking why frameworks like
+this exist at all. Why the government cares so much. The attack surface keeps growing.
+More complex hardware, more complex software, more of it sitting in critical infrastructure.
+Power, water, healthcare, finance. And adversaries figured out something efficient. Instead of
+attacking 100 targets at one time, attack the supply chain they all depend on. Compromise one
+supplier, reach everyone downstream. That's why supply chain risk management, SCRM, shows up as
+its own discipline. And that's the environment that produced Executive Order 14.028 in 2021.
+That's the same order from the SSDF. Policy pressure at the top becomes frameworks,
+and frameworks become the practices you'll use at work. All right, let's put it all together.
+The RMF runs as a cycle, seven stages. We'll walk it all at once. Prepare. Before anything else,
+who's involved? What's your risk strategy? How much risk is the organization willing to tolerate?
+Notice the RMF and the SSDF both start the same way. Get the organization ready first.
+That repetition is not a coincidence. It's the industry telling you where projects actually fail.
+Categorize. Document the system and classify its security impact. If this system is compromised,
+how bad is it? And you already have the mental model from this one. Not everything is valued
+the same. We made that point about assets several lectures ago. And categorize is that exact idea
+turned into a formal step. A system holding patient records does not get categorized like
+the cafeteria menu app. Select. Based on that categorization, choose your security controls
+and tailor them. Higher impact, stronger controls. The categorization you just did is what makes this
+step rational instead of arbitrary. Implement. Apply the controls you selected and document how
+they're deployed. Decisions become reality. Assess. Are the controls in place, working,
+and producing the outcome you wanted? Not, did we install it? It should be, is it actually doing the
+job? Authorize. This one's interesting. A senior official looks at the assessed risk and formally
+decides we accept this risk, this system may operate. So sit with that for a second because
+it's a big idea. Risk acceptance is a decision made by a named human with authority, not something
+that just quietly happens because nobody said no. Monitor. The system's authorized if you're live.
+Now you watch it continuously because risk doesn't hold still. New vulnerabilities, new threats,
+system changes. Monitoring feeds right back into the cycle and around you go again.
+Prepare. Categorize. Select. Implement. Assess. Authorize. Monitor. That's the RMF.
+So three frameworks. What do they actually change about your day-to-day in cybersecurity?
+The RMF shows up as structure around risk. Security awareness is how systems get approved,
+a defined process for risk decisions, and yes compliance work. If you build for government
+or regulated industries, you will live inside this cycle. The CSF shows up as the shape of
+your security program. Security baked in daily operations instead of bolted on. Threats handled
+earlier and a culture of continuous improvement because that wheel never stops turning. And the
+SSDF shows up closest to your keyboard. Secure coding practices, regular testing, and documented
+decisions about how your software gets built. Here's the one sentence version to keep. RMF is
+how you manage risk decisions. CSF is how you run a security program. SSDF is how you build
+software securely. Three frameworks. Three altitudes. Decisions. Program. Code.
+Okay, let's test your knowledge. A critical new vulnerability is announced that affects a system
+your organization runs in production, fully authorized and live for two years. Which RMF
+stage is responsible for catching this and setting the response in motion?
+Take a moment to review the options and lock in your answer. The answer is C, monitor. And here's
+the reasoning. The system is live. It already went around the wheel, categorized, control selected,
+and implemented, assessed, authorized. Once the system is operating, monitor is the stage you're
+standing in. Its whole job is maintaining ongoing awareness, watching for exactly this. New
+vulnerabilities, new threats, changes that shift the risk picture. Risk doesn't hold still after
+lunch and monitors how the RMF admits that. Okay, I hope you enjoyed this lecture. Look
+forward to seeing the next one.

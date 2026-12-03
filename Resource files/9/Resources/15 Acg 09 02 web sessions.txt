@@ -1,0 +1,194 @@
+Previously, we said that one value has to travel with every request so the server can
+recognize you.
+In this lecture, we're going to make that concrete.
+On the web, that value almost always lives in a cookie.
+So here is the cookie.
+One header that sets it, five attributes that decide whether it's safe, and a decade of
+hard-won reasons behind each one.
+So let's get into it.
+Start with a single behavior that makes cookies work and makes them dangerous in the same
+breath.
+Here's what you get.
+The browser stores the cookie and then it attaches it automatically on every matching
+request.
+You don't write code to send it.
+You don't think about it.
+It just rides along.
+That's exactly the send every time without the user doing anything property that we said
+a session value needs.
+Cookies give it to you for free.
+Now here's what that costs.
+It attaches automatically, including on requests you didn't mean to make, and for anyone who
+can reach the domain.
+The browser doesn't ask whether you wanted to send it.
+It sends it because the destination matched.
+The convenience and the vulnerability are the same sentence.
+Every attack in this lecture is that one behavior turned against you.
+So how does a cookie actually get set?
+One response header.
+Set cookie a name, a value.
+Here sid equals some random string.
+That name and value pair is the session.
+Everything else is metadata around it.
+There are two more fields you'll see right away.
+Domain, who receives the cookie and it's wider than you think, which is going to matter a
+lot in a minute.
+And then path, which route it applies to, which is rarely useful on its own.
+And the thing to notice about all three of these fields, not one of them is a security
+control.
+The bare header sets a session and it protects nothing.
+If you stop here, you've got a working session and zero defense.
+The controls are the attributes we haven't added yet.
+So here's the first attack that the auto attach behavior enables and it runs as a sequence.
+Four steps and the catch is that every single one of them is normal on its own.
+It's called cross site request forgery or CSRF.
+One you're logged in.
+The browser is holding a valid session cookie for your application.
+Nothing's wrong with that.
+Two, you visit somewhere else, a different page.
+One that isn't yours in that same browser.
+Also normal.
+People keep a lot of tabs open.
+Three, that other page makes a request to your application, a form post, an image tag,
+a fetch running in the background.
+You didn't click anything meaningful.
+The page did it for you.
+Four, the browser attaches your cookie to that request because that's what cookies do.
+It has no idea the request was the other page's idea.
+It's all a match on your domain, so it sent your session along.
+And that's the whole attack.
+Your application receives a request that is valid and authenticated.
+The cookie is real.
+The session is real.
+But it is not a request you made.
+The forgery isn't in the cookie.
+The cookie is genuine.
+The forgery is in who decided to send it.
+That gap, a real credential riding on a request the user never intended, is CSRF.
+And one of the five attributes we're about to cover exists specifically to close it.
+So here are the five attributes that turn a bare cookie into a defended one.
+And there's a nice asymmetry.
+Four of them you set, and one you get right by leaving it out.
+I'll frame each by what goes wrong if you skip it because that's how you remember them.
+First, secure.
+Leave it off.
+And one plain text request puts the whole session on the wire for anyone listening.
+Here says only send this over HTTPS.
+HTTP only.
+Leave it off.
+And one injected script can read the cookie straight out of the page.
+HTTP only hides it from JavaScript.
+So a script that gets onto your page still can't grab it.
+Same site.
+If you leave it off, the browser attaches the cookie to cross site request two.
+That's exactly the CSRF hole we just drew.
+Same site tells the browser to stop sending it from other sites.
+Next, a narrow domain.
+And this is the one you get right by not widening it.
+Set a broad parent domain and every subdomain receives the cookie, including a forgotten
+compromised one.
+Keep the domain tight and you shrink whoever sees it.
+An expiry.
+No max age and no expires means that the cookie is written to disk and still valid tomorrow
+and the day after.
+Sending a lifetime is what makes it end.
+Five attributes, five failures, they each prevent.
+None of them is optional in a real application.
+There's a sharper way to enforce two of those and it's worth knowing because it changes
+the guarantee from something you configure to something the browser refuses to break.
+Cookie prefixes.
+Name a cookie starting with underscore underscore secure and the browser will reject it unless
+it was set with the secure attribute over HTTPS.
+The name itself carries the rule.
+Name it starting with underscore underscore host and you get that same guarantee plus
+two more.
+Path must be slash and there can be no domain attributes at all, which means an underscore
+underscore host cookie can never reach a subdomain.
+The browser simply won't allow it.
+That's the shift worth sitting with.
+Without a prefix, a tight cookie is a promise you have to keep in your configuration every
+deploy forever.
+With the prefix you stop configuring the guarantee and start declaring it and the browser enforces
+it for you.
+The name is the control.
+Now let's step off the cookie for a moment and ask a different question.
+When the server gets that identifier back, what does it point to?
+Where does the actual session state live?
+Four answers, each a trade.
+First in the application's memory.
+It's fastest there and lost the instant the process restarts or you scale out to a second
+that doesn't share it.
+In a shared store, something like a cache, all your servers talk to.
+It survives scale out, but now it's one more service you have to secure and keep running.
+In a database, durable, and it gives you something powerful.
+You can list every active session and end any of them on demand or nowhere at all.
+The value carries its own state and there's nothing on the server to look up.
+Say the session store goes down.
+Now every request arrives with a session the server can't look up.
+What do you do?
+Two choices and neither is comfortable.
+Fail open, treat the session as valid.
+Nobody gets logged out and nobody gets checked.
+The application keeps running and it's trusting values it can no longer verify.
+Fail closed, treat them as invalid.
+Everybody gets logged out at once.
+The application stays honest and it just knocked all your users offline.
+There's no free answer here.
+It's a decision about which failure you can live with, but notice the direction it should
+lean.
+An application that fails open is an application that trusts the session it cannot verify.
+And trusting what you can't verify is something that we're trying to stop.
+So when in doubt, closed is a safer failure.
+So let's circle on a common theme.
+It comes down to whether the server holds the state or the value carries it.
+With a server held state, the cookie is just a key.
+It points to a session the server is keeping.
+And because the server keeps it, the server can throw it away.
+You want someone logged out, you delete their state and the key they're holding now points
+to nothing.
+Self-contained value, nothing to look up because the value carries its own state inside.
+There's nothing on the server to throw away, which is exactly the problem when you want
+to end it early.
+Remember, you can revoke a key, but you can't revoke a fact.
+A server held session is a key, cancel at any time.
+A self-contained value is a signed fact about the user, true until it expires, whether you
+like it or not.
+Both are running in production right now and the choice between them reaches a lot further
+than it looks.
+So let's talk about a couple different terms that often get treated as competing options,
+but they're not.
+They're different kinds of things operating at different layers.
+So let's sort them out.
+A cookie is a transport.
+It's how something travels, nothing more.
+A session ID is a reference, a key into state the server holds.
+A jot, or JWT, is a format, a value that describes itself.
+OAuth is a delegation protocol.
+It's about who may act for whom.
+OpenID Connect is an identity layer.
+It sits on top of OAuth to answer who the user actually is.
+And then SAML is a federation protocol and an insertion format both, an older way to
+carry the same kind of trust between parties.
+The point of laying them side by side is that they are not alternatives you pick among.
+A real system uses several at once at different layers.
+Notice the last three specifically, OAuth, OpenID Connect, SAML.
+Every one of them involves more than one party.
+Something issues a trust and something else relies on it.
+We hit on that theme earlier.
+The party checking isn't always the party that issued and it's the thread we pull hard
+when we take each of these apart in its own right.
+OK, let's test your knowledge.
+A session cookie is set with secure and HTTP only on a wide parent domain with a 30-day
+max age.
+An attacker compromises an unmaintained marketing subdomain.
+What do they get?
+Take a moment to review the options and pick your answer.
+The answer is B, they get the session cookie because the browser sends it to every subdomain
+under that wide parent domain.
+That's the option naming the cookie because it goes to every subdomain.
+So here's the takeaway.
+You can do two of the five attributes perfectly and still lose the session because the third
+one, the domain you didn't tighten, is the one that decides who gets the cookie.
+The attributes aren't a menu you pick your favorite from.
+Skip any one and it's the one that gets you.
+Alright, I'll see you in the next lecture.

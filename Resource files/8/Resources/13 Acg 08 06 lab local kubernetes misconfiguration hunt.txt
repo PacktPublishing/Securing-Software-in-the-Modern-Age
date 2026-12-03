@@ -1,0 +1,103 @@
+All right, this is a hands-on lab,
+a Kubernetes misconfiguration hunt.
+You're going to build a small cluster on your own machine,
+deliberately break it, and then use
+a benchmark tool to find what you broke.
+Here's the shape of it, three moves.
+Build a cluster, break it,
+find what you broke with the tool.
+That's the entire lab.
+You'll build a real working Kubernetes cluster,
+small but genuine.
+You'll break it in specific ways,
+ways you'll recognize from everything we just covered,
+and then you'll run a benchmark scanner and go hunting
+through its output for the damage you did.
+This will be entirely on your own machine,
+so nothing to pay for.
+No cloud account, no credit card, no shared environment.
+This all runs locally, and when you're done,
+you tear it down and it's gone.
+Four tools, and you'll likely have the first one already,
+a container runtime on your machine,
+the three things that run containers.
+If you've done anything with containers, it's already there.
+A local cluster tool, this is a clever piece.
+It runs an entire Kubernetes cluster inside containers
+on your one machine.
+No fleet of servers required.
+The cluster client, the command line tool
+for talking to the cluster once it's up,
+and a benchmark scanner, and note how it runs.
+As a job, inside the cluster it's checking,
+which is gonna matter in a minute.
+So all of these are free,
+and three of them are a single command to install.
+Purpose here is not to have a deliberately heavy setup
+because the learning isn't in the installation,
+it's in the hunt.
+We'll have a guide that shows the exact commands
+for your operating system.
+So get these four in place before you start,
+and the lab itself moves fast.
+To illustrate what you're looking for,
+let's head over to the board.
+Before you run it, let me teach you to read the output
+because the benchmark doesn't just say pass or fail,
+it says four things.
+Pass, the check ran, and the setting is as recommended.
+That's good.
+Fail, the check ran, and the setting is not as recommended.
+That's a real gap.
+And then warn, the check ran,
+and the answer depends on your situation.
+The tool can't decide for you.
+And last, info.
+Nobody can check this automatically.
+A human has to look.
+And then there's another detail.
+The scanner itself trips the checks.
+It runs privileged and it sees host processes
+because it needs exactly what the benchmark warns about
+to do its job.
+The tool is guilty of the thing it's checking for.
+So remember, warn and info are most of the value
+and most of the work.
+It's tempting to fix every fail and declare victory.
+Fails are easy.
+They're unambiguous.
+But the warn and infos are where the actual thinking lives.
+So don't skip them.
+They're the reason a person runs this
+and not just a script.
+And here's what you'll walk away with having felt
+rather than been told.
+First, the cluster you built with defaults
+already fails checks you did not cause.
+Local clusters trade hardening for speed and they say so.
+That's not a bug.
+It's a documented trade-off.
+And seeing it firsthand changes how you read
+any benchmark report.
+Second, the two findings you introduce will look exactly
+like the for you did not.
+Same format, same severity language, no asterisks, no label.
+The tool cannot tell you which mess is yours.
+And third, a finding does not tell you
+who is responsible for it.
+It tells you what is wrong, never who did it or why.
+So that's your hunt.
+Go build the cluster, break it, run the scanner,
+and then do the genuinely hard part.
+Look at the other findings and figure out which are yours.
+And while you're at it, which of them you inherited
+you'd actually care about and which you'd waved through.
+The scanner finds the findings.
+You supply the judgment about what they mean.
+Everything about this section, that the boundary
+is settings, that the image is inherited,
+that a tool gives you findings and not decisions.
+You're about to feel all of it
+on a cluster you built yourself.
+All right, go break something
+and I'll see you on the other side.

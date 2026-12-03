@@ -1,0 +1,141 @@
+Alright folks, welcome back. Let's talk about cryptographic failures, which is down to number
+four. I want to set an expectation before we start because this lecture probably isn't the
+one you're expecting. If you came in ready to argue about algorithms and key lengths,
+we're going to spend almost no time there. Let's talk about why.
+So keep in mind that nobody breaks the algorithm. They find the key.
+Cryptographic failures are almost never failures in cryptography. The math is fine.
+The math is honestly the strongest part of your entire system. It's been reviewed by more people
+than any code you'll ever write. Nobody is factoring your RSA keys. Nobody is brute forcing AES.
+They're finding the key sitting in a config file. Or the internal network hop nobody thought to
+encrypt because it's behind the firewall. Or the password hash that's been MD5 hash since 2009
+because it worked and nobody looked at it again. And there's a bit of history in the category name
+that makes this point better than I can. In 2017, this was called sensitive data exposure,
+which describes what you lose. In 2021, it got renamed to cryptographic failures,
+which describes why you lost it. That rename is the exact root cause not symptom move we talked
+about in the first lecture of this section. OWASP uses this category as their own worked example of
+it. So everything around the cryptography is where things break. That's what we're covering.
+So we have four failure modes and they cover almost everything you'll see in the wild. First
+one, no encryption at all. Usually an internal hop nobody remembered. This is the most common
+and the least dramatic. A team encrypts the public facing connection, feels they finished,
+and every hop behind the load balancer isn't clear. Service to service, app to database,
+app to cache because it's internal and internal felt safe. Number two, old algorithms still in
+place. They work so nobody replaced them. There's no error. Nothing fails. MD5 will happily hash
+your password forever and never complain. Three, keys in the wrong place. Source config files,
+container images. And let's flag that last one because people forget images. Every layer is
+preserved. So a key you added in layer three and deleted in layer five is still sitting there in
+layer three permanently for anyone who pulls the image. Four, fast hashes for passwords. Build for
+speed, which is exactly wrong here. A fourth one is counterintuitive. So let me say it plainly.
+A general purpose hash function is designed to be fast. That's a feature. You want to hash a large
+file quickly, but when someone steals your password database, speed is now working entirely for them.
+Fast hash means billions of guesses per second. What you want for passwords is a function that's
+deliberately painfully slow. We go deep on that in the encryption section later on. For now,
+general purpose hash, wrong tool. So to illustrate this a little better, let's head over to the board.
+All right. Let's talk about the three different ways that encryption
+really manifests itself in three different types of scenarios. So the first one is at rest.
+And at rest is where most people think about encryption because it's sort of like the obvious
+area. The next one, emotions, sort of an obvious one. But when we talk about encryption at rest,
+we're really thinking about, you know, the data that sits on a disk and on the database or within
+the database. So again, those are sort of easy to think about because that's where data sits,
+right? It sits on a disk. It sits in a database. And we normally try to encrypt full disk
+encryption within a database. We encrypt the database. We do row level encryption,
+column level encryption, property level encryption, and so forth. And so that's sort
+of easy to get our minds around because that's where the data sort of sits. And when we think
+about it at rest, we're thinking about data as it sits. And so encrypting there sort of makes sense.
+But, you know, one of the things to consider there is the keys that are associated with that
+encryption. And it's important to remember not to have those keys exposed because obviously,
+if you have the keys, you're able to decrypt the data that those keys are used to encrypt. So you
+want to make sure that they're not in a config file, checked into GitHub or, you know, your
+repository. You want to make sure those keys are hopefully within like a hardware security module
+or something like that. But the idea there is that those keys obviously provide access to the
+data that's encrypted. And you want to make sure that that is well protected. And then for
+passwords, you know, you're using hashes, which is not encryption, but hashes are used to store
+passwords. And you want to make sure that you're using hashes that are what we would consider slow,
+meaning that it's difficult to brute force those, you know, brute force values to create hashes
+because you want a slow algorithm so that it's harder for attackers to try to find collisions
+with hash values. And of course, you know, make sure you're using assault as well. And so that's,
+you know, from a high level, we consider keeping data at rest protected. So then we go into motion.
+And data that's in motion is data that's moving from two systems. And the most common way to
+think about this is HTTPS, where your browser encrypts a your browser and the server that
+you're connecting to the web server you're connecting to encrypts that traffic to make
+sure that nobody can eavesdrop on that connection and try to view the data that's being passed.
+And so in that sense, we're thinking about putting TLS on every hop.
+And it's important to call that out because not very long ago, and even today,
+in some cases, we don't always encrypt everything once it's behind certain firewalls. And so like
+within an organization, you know, encryption does does have some processing latency associated with
+so a lot of organizations may opt to not encrypt once they're inside of their
+once they're inside of their network. And so, you know, nowadays, things are a little bit
+different in terms of being able to encrypt things with with lower latency. And so that
+sort of issue goes away. So now, today, we encourage everyone to encrypt using TLS on
+every single hop within the network. And, you know, it's similar to with the keys issue,
+you want to make sure that every certificate is validated. And so certificates and PKI are really
+the framework that is used for encryption of data in motion. And so you want to make sure that the
+certificates that are being used to create that encrypted tunnel that are associated with a
+private key and have public key exposed for encrypting traffic, you want to make sure all
+those certificates are from reputable sources, that they are not expired, that you have a proper
+certificate chain associated with it. And we'll talk more about that in the future. But, you know,
+the bottom line is that you want to make sure that the certificates that are being used to enable
+that TLS connection are in good standing. And then, of course, you want to make sure
+that within the URL, you have nothing sensitive data, no sensitive data. And, you know, that could
+be, you know, any of the specific data around user credentials or user session identifiers,
+things like that, you want to make sure that that stuff is out of the URLs, you're not using them
+in parameters and so forth. And because, you know, the TLS encryption will encrypt the traffic from
+point A to point B, but the URL could be exposed within the browser, obviously, as well as in the
+logs. And so you want to ensure that there's no sensitive data that's within that URL.
+And so the last one that's a little less known and not as frequently thought of when it comes
+to encryption is data in use. And what that really means is that, you know, data gets loaded into
+memory. So the data that's in the database or on the disk or being transmitted between point A and
+point B, that gets processed in memory. And when it's in memory, it's not encrypted, because it's
+been decrypted, you know, it may have been sitting on the database encrypted, it gets passed on
+within an HTTP response, gets received at the other end. You know, once it's decrypted
+in the receiving end, you know, the receiving end needs a process over whatever data was being sent.
+So at some point, that data has to be in the clear. And that typically is in memory. And so what that
+means is that, you know, encryption essentially stops here, it has to be exposed to the system
+that's processing it. So, you know, you want to make sure that when that data is being
+decrypted and in use, that you're doing that in an enclave.
+And the enclave just means a partitioned area of the system where there's very strict controls on
+how that hardware has been brought up. And there's a chain of trust. And that when that data is
+actually being processed in that memory, that there's a high level of confidence that it's not
+compromised and that the system can actually work over that data. But again, the in-memory
+portion of data encryption and decryption is often, I don't want to say it's overlooked,
+but it's often not thought of in the same ways that in motion and at rest are, but it's still
+a very serious concern. Now I want to talk about the one case where the algorithm genuinely is
+the failure, just on a delay. Let's follow these four steps. First, we start with traffic encrypted
+with today's public key algorithms. Next, they could be intercepted and stored by somebody who
+is patient. Later, a machine capable of breaking those algorithms arrives and the stored traffic
+is eventually read. Look at where the highlight is. It's on step two, not step three, and that's
+the part people miss. Everyone files quantum computing as a future problem, something to
+worry about when the machine exists. But look at the timeline. Two of these four steps are
+happening in the present tense. The collection is happening now. Storage is cheap and patience is
+free. And this has a name, harvest now, decrypt later. An adversary who can intercept traffic
+doesn't need to break anything today. They copy the stream and wait, which means the real question
+isn't when does the machine arrive. It's how long does this data need to be secret? If the answer is
+10 years, medical records, legal files, government material, long-lived credentials, then the
+encryption you choose today has to survive that machine because your traffic is being collected
+today. Two things to be precise about here. This is about public key cryptography, key exchange,
+and signatures. Symmetric encryption, AES, is far less affected. Don't leave here thinking all
+encryption is suddenly suspect. And the replacements are standardized and shipping.
+Migration, inventory, crypto agility, hybrid deployment is a real project and it belongs to
+the encryption section. Today I just want you to understand why the deadline is behind you
+rather than ahead of you. So how do we get this right? First, standardize. Use established
+algorithms. Never write your own. And I mean that literally. This is the one very few areas of
+engineering where I've built something clever is almost always bad news. Two, manage. Keys belong
+in a vault, never in the repository. Three, encrypt. In transit and at rest. On every hop
+and every store. And in the line at the bottom, which is the one I'd actually put on a poster,
+choose boring cryptography, then guard the keys. Boring is the operative word.
+Pick the least interesting available option. Change it as rarely as you can.
+Novelty and cryptography is almost always somebody's mistake and usually it's a mistake
+that looks clever right up until it doesn't. And the second half is where your effort actually
+goes. The algorithm choice is a five minute decision you make once. Key management is a
+permanent operational discipline. That's where this category lives. So let's test your knowledge.
+An application encrypts customer records with AES 256 before writing them to the database.
+The key is read from an environment variable set in a deployment file that is committed to the
+team's repository. Is the data protected? Take a moment to think about that and choose your answer.
+The answer is B, no. Anyone with repository access can decrypt every record. Notice that the
+encryption here is flawless. AES 256 correctly applied at rest exactly as you want. It's also
+completely beside the point. The key is sitting next to the lock. Nobody has to break anything.
+That's the opening line of this lecture made concrete. Now, anyone with repository access
+is a much bigger group than people picture. Every current engineer, every former engineer
+whose access was never revoked, every build system with a deploy key, every CI runner,
+anyone who ever cloned it to a laptop, including laptops that have since been lost, sold, or stolen,
+and the full Git history. So deleting the file now changes nothing. Next up is injection. I'll
+see you in the next lecture.

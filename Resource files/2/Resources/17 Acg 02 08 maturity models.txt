@@ -1,0 +1,122 @@
+Hey folks, welcome back. Last lecture, we met three frameworks that tell you what good
+security looks like. This lecture answers the question that comes right behind it. How
+do you know how well you're actually doing? That's what maturity models are for. And we're
+going to meet the two that matter, SAM and BSAM. So let's get into it.
+Think about what we covered last time. The SSDF, the CSF, the RMF. Every one of them describes
+what good looks like. Practices, outcomes, process. What none of them gives you is a score. If your
+CSO asks, how good is our secure development program? We use SSDF is not the answer. How much
+of it? How well? Compared to what? And here's the thing. You already know the move that answers
+that question. Remember, find gaps from the SSDF lecture. Compare your current practices against
+the framework and the deltas become your action plan. A maturity model is that exact move,
+formalized. Turn from a one-time exercise into a discipline with levels, scores, and a way to
+track progress over time. Two models to know, OWASP-SAM and BSAM. We'll take them in that order,
+and by the end, you'll see their mirror images of each other. Hold that thought. First, the general
+idea. Because maturity model sounds like consultant speak, and it's actually simple. A maturity model
+takes a set of practices and organizes them into levels. Crawl, walk, run. At level one,
+you're doing something ad hoc. At level two, it's consistent. At level three, it's measured and
+optimized. That's the whole trick. It converts do security from a yes-no question into a how-well
+question. Using one is three steps. Assess where you are today, decide where you should be, and
+roadmap the gap between them. And that middle step matters more than people think. Where you should
+be is a business decision. It is not max everything. A three-person startup in a bank should not have
+the same maturity targets, and the model won't tell you which one you are. Sound familiar? That's
+the same idea as risk tolerance from the RMF's prepare stage. The organization decides how much
+is enough. Chasing top scores everywhere isn't rigor. It's spending money on maturity you don't
+need. All right, model number one, OWASP SAM, the software assurance maturity model.
+SAM is an OWASP flagship project, same organization that gave us the top 10.
+This is a reoccurring theme. When you need something free and community-built in application
+security, OWASP usually has it. The one word I want you to attach to SAM is prescriptive.
+SAM defines what good looks like at every level of every practice. It says,
+here's what level one secure build is. Here's level two. Here's level three. It hands you the
+ladder and describes each rung. That word, prescriptive, is going to matter here in a
+little bit, so keep it loaded. And everything is open and free. The model itself, an assessment
+toolkit, the guidance for improving. And you can go to owaspsam.org, current version two,
+to take a look at it. Let's draw out OWASP SAM over on the board.
+Okay, so let's talk a little bit about OWASP SAM.
+And SAM has five overall business functions. So we start out with governance. Then we have design.
+Then we have implementation.
+Just going to shorthand that. We have verification.
+And we have operations. And so you have these five broad business functions. And underneath
+each one of those functions, we have three security practices for each.
+And each security practice, you know, is part of that overall function. So if we look at governance,
+you know, the first thing we'll start out with here is a strategy and metrics.
+Then we have policy
+and compliance.
+And then we have education and guidance.
+And the goal of these practices here is to roll up into that overall function of governance.
+So you have your, you know, your strategy and metrics that help understand how you're going
+to do things. And then we have the policy and compliance. And then we have education
+and your strategy and metrics that help understand how you govern your overall security practice,
+the policies and compliance and education and guidance. All of these are sort of,
+I don't want to say documentation efforts, but a lot of them are sort of this structure,
+the architecture that helps govern the overall practice, security practice within an organization.
+And we get into the design. So we have things like threat assessments.
+We have security requirements that are built.
+And we have secure architecture.
+And of course, these are going to help you design better security
+practices or a better security program or have security better built into your program in an
+organization because you're doing those threat assessments. Based on those threat assessments,
+you're building security requirements and security architecture that helps you build better products.
+And then we move into the implementation phase where we're actually doing, you know, secure builds,
+secure deployments,
+and defect management or, you know, bug and vulnerability management.
+And so, you know, for those that are familiar with developing software,
+this should be pretty familiar. You know, you're building, deploy your CI, CD and how you manage
+vulnerabilities or defects that come out of that process and be able to implement the controls and
+be able to, when you're deploying and integrating, make sure that you're building security in during
+that time. And then we have, you know, verification, which is, you know, doing things like threat
+modeling or architecture assessments. And we're doing things like requirements-driven testing.
+I'll just, we'll just do testing. And then security testing.
+The goal here is to say, like, hey, is the stuff that we're building actually
+proving, are we able to prove that what we're building is secure through, you know,
+requirements testing, security testing, we're doing architectural assessments,
+things like threat modeling, which we're going to talk about later on. And then, of course, in Ops,
+you know, that's where we get into, you know, things, your product is actually running,
+it's in, you know, production. And we're doing things like incident management.
+We're managing the environment. And we have operational management.
+You know, each one of these is management.
+So when we have Ops, when we look at Ops, we have, you know, our incident management,
+our environment management, operational management. Our whole goal here is to make sure that,
+you know, what we have deployed out into the environment is sustainable. It's being well
+managed. And we have visibility into, like, things like the incidents and the way the
+environment's deployed and the different assets that we have out there. So that we can, when we
+find out that there's vulnerabilities or things like that, that we can actually apply fixes and
+so forth to that operational environment. So how do you actually run SAM? Four steps,
+and notice it's a cycle, not a project. One, assess. You score your current maturity,
+usually through interviews with teams plus OWASP toolkit. Two, target. Set a goal per practice,
+and per practice is the point. Risk driven, not uniform. Maybe defect management needs to
+hit level three, but incident management is fine at one. That's the not max everything rule from
+earlier. Three, roadmap the gap and improve in phases. Nobody jumps two levels in a quarter.
+And four, re-measure. Because the score is a trend line, not a trophy. The value isn't the
+number you got once, it's the direction it moves over time. The moment a maturity score becomes
+something you frame and hang in the lobby, it stops being useful. All right, model number two,
+BSIM. Building security in maturity model. And before we go anywhere, look at this chart,
+because it tells you everything about how BSIM is different. The green shape is the average of
+every firm they measured. The blue shape is one company laid on top of it. That comparison,
+you versus everybody, is the entire idea. If SAM's word was prescriptive, BSIM's word is
+descriptive. BSIM doesn't tell you what you should do. It observes what real firms actually do.
+Researchers started it back in 2008 by going into companies and cataloging their software
+security activities. And it's been a running census of the industry ever since. It's data
+driven in the most literal way. Every activity in the model is in there because real organizations
+were observed doing it. The current edition, the 16th, published in 2026, measured over 100 firms
+across finance, healthcare, and tech, cataloging well over 100 distinct activities. So when BSIM
+says firms at this maturity level typically do X, that's not opinion, that's measurement.
+Two practical notes. The report is free to read, and it's genuinely interesting read,
+because it's a snapshot of where the whole industry actually is, not where it claims to be.
+But the assessments themselves are commercial. BSIM is managed by a company called Black Duck,
+and getting your firm formally measured is a paid engagement. So free census, paid checkup.
+All right, let's put it together. SAM is prescriptive, what you should do. BSIM is
+descriptive, what firms actually do. SAM is open, you self-assess for free. BSIM assessments are
+commercial, but they buy you something SAM can't, benchmarks against your actual peers.
+SAM helps you set targets. BSIM shows you where everyone else already is. Bottom line,
+SAM is a map. BSIM is a census. A map helps you plan your own route. A census tells you
+where everybody else lives. Those aren't competing answers, they're answers to different questions,
+and plenty of mature organizations use both. BSIM to see where they stand against the industry,
+SAM to plan where they go next. If you can keep map versus census straight,
+you've got this lecture. All right, let's test your knowledge. Your CSO asks, how does our
+AppSec program compare to other companies in our industry? Which is the best fit for answering
+that question? Take a look at the options and lock in your answer. The answer is B, BSIM. The
+key word in the question is compared to other companies. That's pure data, and pure data is
+exactly what a census has and a map doesn't. BSIM's whole model is built from measuring real firms,
+so it can put your blue shape on top of the industry's green shape. Remember that radar
+chart. And show you precisely where you lead and where you lag. All right, hope you enjoyed this
+lecture. Look forward to seeing you next one.

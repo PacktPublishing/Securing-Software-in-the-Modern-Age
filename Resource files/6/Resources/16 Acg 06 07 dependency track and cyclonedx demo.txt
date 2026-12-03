@@ -1,0 +1,184 @@
+Hey, welcome back. Last lecture, we learned what a Nestbomb is.
+This one's about putting it to work.
+The format you actually produce,
+the platform that consumes it,
+and what happens after you ship.
+We'll close with a live demo,
+so this one is short on talk and long on watching.
+First, the format, Cyclone DX,
+and we've already talked about this.
+It's an OWASP build materials format
+built specifically for security use cases.
+It records your components, their versions,
+the package identifiers, and the hashes.
+And the phrase to hold onto, machine readable by design,
+so tools can act on it without guessing.
+Remember the SCA lecture where identity was a guess
+and two tools could disagree?
+This is the other end of that,
+a format built to remove that guessing.
+Here's the mental model for where it comes from.
+Your builder already knew what went into your software.
+It had to, it just assembled it.
+Cyclone DX is simply the build writing that knowledge down
+in a form something else can read.
+It's not new information, it's captured information.
+So now the platform that consumes it, dependency track,
+also from OWASP.
+And the clearest way to understand it is by what it does
+and what it deliberately does not.
+So what it does, it ingests build materials
+from your builds.
+It holds them across an entire portfolio,
+not just one app, all of them.
+And it matches every component
+against vulnerability intelligence continuously.
+What it does not do, and this may surprise some people,
+it never sees your binaries.
+It knows exactly and only what your SBOM told it,
+which leads to a line that matters most here.
+The quality of the answers is the quality of the inventory.
+Feed it a partial SBOM and you get partial answers.
+This platform is a force multiplier on your inventory
+and a multiplier works in both directions,
+garbage in, confident garbage out.
+So here's the idea I want you to leave with.
+Think about what happens the day after you ship.
+Your software stopped changing,
+but what's known about it didn't.
+That vulnerability announced next Tuesday.
+It's in the code you shipped last month,
+code you already scanned that came back clean.
+And this is the trap from the SCA lecture.
+A clean scan only meant nobody had reported a problem yet.
+A scan answers for the day it ran.
+That's a photograph, a platform keeps answering.
+It's still holding your inventory
+when a new vulnerability drops.
+And it tells you you're affected
+without anyone rescanning anything.
+That's the whole reason this category tool exists.
+Not to scan once and file a report,
+to keep watching an inventory that stopped changing
+in a world that didn't.
+You can't demo that because it happens over weeks.
+All right, so let's jump over and show how this works.
+All right, so for the sake of time,
+I uploaded a Cyclone DX bill of materials
+into dependency track.
+And it takes some time to scan once you upload.
+So just for the sake of time here, I've already done that.
+So the sample project that I brought in
+shows a list of vulnerabilities here that were identified.
+15 critical, 42 high, and so forth.
+It provides an inherent risk here of 476.
+We'll talk a little bit about that here in a moment.
+And shows what type of classifier it is.
+It's an application.
+I uploaded this previously.
+Like I said, it's in a Cyclone DX 1.2 format.
+And so let's jump into it.
+So here you'll see a couple of different tabs
+worth knowing here.
+You have your list of components,
+which are all the components that are in the bill of material.
+You also have the list of vulnerabilities
+that have been identified.
+And you can sort based on criticality and so forth.
+The other thing we have here is the EPSS score.
+And the EPSS score or the exploit prediction scoring
+tells us what we, based on factors, external factors,
+it will determine what the exploitability is
+of a given vulnerability.
+And the reason we wanna know that is that
+if we have a critical vulnerability
+but it's not likely to be exploited,
+then maybe that's something
+that we're not too concerned about.
+So if you see here, there's a CVSS score
+of about four and a half-ish or four and a third.
+And the EPSS score is very low.
+So we're not terribly concerned about that.
+But here we have a list of CVSS between nine and 10.
+So these are gonna be critical vulnerabilities
+that have been found.
+However, a few of them are low on the exploitability
+or EPSS score.
+And so we may not be as concerned about those.
+They're still critical.
+So we have some concern,
+but this one here stands as an outlier.
+And it's a EPSS score of 0.26, which is good.
+Anything between good and a bad sense,
+meaning anything close to one is considered concerning.
+And so you have,
+basically, if you're looking at the way
+that this is outlined and you're trying to figure out
+which vulnerability should I tackle,
+well, maybe it's this one here, this one here,
+and then start moving down the list
+until you get past the exploitability
+and CVSS type of matrix.
+So just as an example,
+let's see if we can dig into this one here a little bit.
+Because it's at the top, we'll take a look.
+And so this allows us to take a look at the vulnerability.
+It's a CVE of 2020 7774.
+It was published in November of 2020.
+It's critical severity.
+It's an improperly controlled modification
+of an object prototype attribute.
+We can, again, dig in a little bit more here
+to find out more information.
+Here's some references that can help.
+Now, if I had multiple projects here,
+you'd be able to see additional projects
+that this one is listed under.
+But we can dig in a little bit more here
+on this particular vulnerability,
+take us right to the CWE from MITRE
+that's gonna give us more information
+about this vulnerability,
+and more importantly, what the mitigations could be.
+And one other thing I want to point out here
+from dependency track is if you want to look
+at the list of vulnerabilities just in general,
+you can see here, you can look at published date
+for some of these that have been published.
+And we have some recent ones here,
+and actually yesterday at the time of this recording,
+you can see new ones listed.
+New ones listed.
+So this is useful to see the latest vulnerabilities
+that have been published.
+As usual, you can jump into here,
+see the CVE or CWE of this,
+and additional information, additional references as well.
+So one good thing that we can do with this
+is if we go back to our projects here,
+we can take a look at the vulnerabilities
+and actually begin to audit them.
+So let's say we want to take a look at this one,
+this critical vulnerability
+that had the high EPSS score.
+We may be able to go in here,
+do a little bit of analysis
+on whether this is exploitable, it's in triage,
+it's been resolved, it's false positive,
+or we're not affected.
+Let's say at this point it's in triage,
+and we're gonna state here
+that ticket has been opened to development.
+To triage and review the security team.
+There we go.
+So if I come back into this and look at it again,
+it's gonna have my notes.
+Now, one of the nice things is that dependency track
+does have integration with CICD tools,
+like Jenkins or your other favorite CI type of tools
+to import, build materials,
+or manifest as well as add comments.
+There's a lot of different API integrations
+that allow you to really extend
+what's available here in dependency track.
+So I hope this helps and talk to you later.

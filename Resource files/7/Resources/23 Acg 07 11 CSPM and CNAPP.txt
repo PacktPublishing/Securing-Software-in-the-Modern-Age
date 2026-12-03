@@ -1,0 +1,83 @@
+Welcome back. The control you set correctly in one place, on one day, is not the same
+as knowing your whole cloud is configured the way you think. Here we're going to talk
+about that gap. And this is about checking the configuration you've already stopped looking
+at, not the thing you just deployed and are watching. It's the thousand things you deployed
+months ago and forgot. That's where cloud security posture lives. At its core, posture
+management is a loop of four steps, and the last one is the whole reason this category
+exists. First, inventory. Every resource across every account. In that word, every is doing
+a lot of work here because you can't assess what you do not know you have. Next, assess
+against benchmarks, against regulations, and against your own policy. Then report what
+does not match and repeat continuously. Now consider this. The inventory step answers
+what exists and the repeat step answers what is still true. That second one is the point.
+You didn't build this estate in one day and you don't stop changing it. So posture assessment
+isn't a report you run once and file. It's a question you have to keep asking because
+the answer decays. Benefit holds still. The configuration that was correct this morning
+drifts by tonight, and posture is the thing that keeps checking after you moved on. So
+let's take a look at a single finding, field by field, because the finding says both more
+and less than it looks like. Three parts. First, resource. A storage bucket in a production
+account. One thing named exactly. Then control. Public access should be blocked. And note
+that it came from a benchmark. Somebody else decided this is the rule. Then status. Failed.
+And read this carefully. Failed at the moment it was checked. Not since, not necessarily
+now. So a finding is one named thing measured against a rule someone else wrote at a single
+instant. That's genuinely useful. But look at the line at the bottom. Rated medium. And
+there are 4,000 of these. And that's the problem we're trying to solve. A finding by itself
+is a fact with no priority attached. Or worse, a priority somebody else assigned without
+knowing anything about your estate. It's noise. So how do we turn that noise back into signal?
+Take one resource and notice it can be described by facts from completely different places.
+Three of them. First, publicly reachable. That's a control plane fact about how it's
+configured. Rated medium. Next, over permitted. The identity attached to it can reach far
+more than it should. That's an identity graph fact. Recall previously reachability. Same
+idea here. Also rated medium. And then known exploitability. It's running a package with
+a known vulnerability. That's a package inventory fact. Also medium. So we have three facts,
+three different sources. All rated medium. So in a flat list ranked by severity, they're
+scattered across 4,000 rows. Indistinguishable from everything else. But look at them together
+on this one resource. Publicly reachable and over permitted and running known exploitable
+code. That's not three medium problems. That's a public door with a key that opens everything,
+standing in front of a lock that's already broken. The severity didn't change. The combination
+is the whole story. And the flat list is exactly what hides it. So what can this tool see and
+what does it not see? Because the blind spots explain how the whole category evolved. On
+the left, what it sees. The configuration of every resource, identity permissions and
+what they reach. Declared infrastructure before it deploys. And the state at the moment it
+checked. And then on the right, what it does not see. What's happening inside a running
+workload, whether permission is ever actually used. It sees that permission could reach
+something, not whether it ever does. What got changed by hand after deployment. And
+anything that existed only between checks, such as the change that happened and got reverted
+before the next assessment ever saw it. So the right column is why the category kept
+absorbing other tools. Every blind spot on the right side became a different product
+that got pulled in. Runtime usage analysis, drift detection. Posture management started
+as configuration checking and kept growing because each thing it couldn't see was a
+gap someone needed to fill. So let's draw a clean through line here. There's posture
+and there's runtime. Posture looks at configuration, permissions, declared infrastructure, assessed
+continuously from outside the workload. And it tells you what is possible. Runtime looks
+at processes, network calls, file access, observed from inside while it happens. And
+it tells you what occurred. Possible versus occurred. That's the whole distinction. Posture
+says this bucket could be reached by the whole internet and that role could touch every database.
+Runtime says at 2 a.m. this process actually opened that connection. And the line to carry,
+neither one answers the other's question. Posture can't tell you what happened. It
+only ever saw the configuration, not the event. Runtime can't tell you what's exposed, but
+quiet. The door standing wide open that nobody walked through yet. You need both because
+what's possible and what happened are different questions. And a breach usually starts in
+the gap between them. So what is this tool actually for? And it's not to generate 4,000
+findings. Put the two numbers side by side. 4,000 findings, all rated medium. And nine
+resources where three facts are true at once. Those nine are the entire game. And they were
+buried in the 4,000. Here's why the 4,000 fails you. Severity is a property of the control,
+not of your estate. Public access should be blocked, is rated medium by whoever wrote
+the benchmark. A person who has never seen your environment. So a tool that ranks by
+severity ranks by somebody else's judgment, applied with zero knowledge of what you actually
+have. Working that list top down is working someone else's priorities, not yours. What
+turns a list into a decision is context, the overlap. Not show me every medium, but show
+me where publicly reachable and over permitted and exploitable land on the same resources.
+Nine of those out of 4,000 is a decision. 4,000 mediums is a list. And a list is not
+a decision. The intersection is. That's what this whole category at its best is for.
+Collapsing a flat list into the few places where problems stack. All right. Posture tool
+reports 4,000 findings. A team works the list top down by severity, diligently for three
+months and closes 1,200 of them. And their actual exposure is materially unchanged. What
+went wrong? Take a moment, look at the options, lock in your answer. The answer is B, severity
+ranked by control, not by context. So the order they worked in was close to arbitrary.
+And here's why. This team did not fail through laziness. They closed 1,200 real findings.
+That's genuine work. They failed because of the order they worked in. They sorted by severity
+and went top down. But severity is assigned by whoever wrote each control with no knowledge
+of their estate. So medium on a forgotten test bucket and medium on a public over permitted
+exploitable production resource sit in the same tier in arbitrary order. And so that
+closes out the cloud entirely. The frame, the five domains, identity as perimeter, and
+now the posture to see the whole estate at once. I'll see you there.

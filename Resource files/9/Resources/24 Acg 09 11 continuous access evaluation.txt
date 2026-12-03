@@ -1,0 +1,165 @@
+Here's a puzzle that sounds impossible when you first say it out loud.
+How do you tell somebody else to stop trusting a token that you yourself can't take back?
+We spent this section establishing that a stateless token, once issued, is valid until
+it expires and there's nothing you can delete to stop it.
+This lecture is the way out of that corner.
+It's called continuous access evaluation.
+And the trick is going to be that you don't revoke the token at all.
+You send a message.
+Start with the problem in its plainest form.
+Access gets decided once at login, and then it's trusted for the whole life of that token,
+which might be an hour, might be longer, and a lot can happen in that window.
+A user's device falls out of compliance.
+The role changes.
+They get dismissed and walked out of the building.
+None of that reaches a token that was already issued and is sitting bowed in their client.
+So historically, you had two bad options.
+Re-authenticate constantly, check everything on every request, which is expensive and annoying
+and defeats the point of a token, or act on stale information.
+Trust the login decision long after it might have gone wrong.
+And the fix we've reached for all section, shortening the token's lifetime, only narrows
+that window.
+We even had a phrase for it, a shorter wait.
+But shorten it however you like.
+It's still a wait.
+There's still a stretch of time where the decision is wrong and nothing stops it.
+The way out starts with a different kind of token, and the difference is a matter of direction.
+Every token we've met so far asserts something in the present.
+An access token.
+An ID token.
+They're presented at the moment of request, and they say, this user is authenticated right
+now.
+Present tense.
+Carried by the client, shown to the server.
+A security event token is the mirror image.
+It asserts something in the past.
+This session was revoked.
+This account was disabled.
+Something already happened, and here's the notice of it.
+And here's the elegant part.
+It's the same format underneath.
+Signed, verifiable, from a party you trust, exactly like those tokens you already know.
+Two things reversed.
+The tense.
+It reports a past event instead of asserting a present state.
+And the delivery.
+It arrives instead of being presented.
+Nobody carries it in the request.
+It's pushed to you, out of ban, by the party, that knows something changed.
+That reversal, a signed statement that comes to you, is the whole mechanism.
+What kind of events get sent?
+They split cleanly into two families, and the split is worth holding because it maps
+to two different scopes of something went wrong.
+Session events are about a single login.
+The device stopped being compliant.
+The assurance level dropped.
+Maybe they were on multi-factor, and now they're not.
+This particular session was revoked.
+These are scoped to one sign-in.
+And then account events are about the person, across everything.
+Their credentials were changed, the account was disabled, the account may be compromised.
+These aren't about one session.
+They're about every session that person has anywhere.
+The line between them.
+One is about login, the other is about a person.
+And that distinction drives what a receiver should do.
+A single revoked session might end one thing, but the account might be compromised, should
+reach every session that account is holding, everywhere it's signed in.
+Mechanically, how does the signal get from where the change happened to where it matters?
+First, you have a transmitter that publishes the event, and that's usually the identity
+of the receiver, because it's the one that knows when a role changed or an account was
+disabled.
+Then, a receiver subscribes, usually the application or the platform it runs on, the party that
+needs to act.
+Between them, a stream is negotiated, which events, about which subjects, delivered how.
+Not a fire hose, a specific agreement about what this receiver cares to hear.
+And the streams are resilient.
+They can be paused and resumed, and a receiver that was offline can come back and ask what
+it missed.
+So a dropped connection doesn't mean a lost revocation.
+This is a real finished standard, carried by several of the largest identity platforms.
+So it isn't just theory.
+It's something you can turn on.
+The model to remember is just those roles.
+Something transmitted, something subscribed, and a negotiated stream carries agreed events
+between them.
+This also quietly fixes a problem that's been broken for as long as Federation has existed.
+Real single logout.
+Here's the old pain.
+You signed into six applications through one identity provider.
+You sign out of one, and that ends exactly one session.
+The other five are still alive, because signing out was local to that one app.
+The Federation protocol we just studied defined logout, but their version depended on every
+party cooperating through the browser.
+Chained redirects, everyone reachable at once, nothing dropped.
+It was fragile, and it mostly didn't work.
+With events, logout became a message.
+Delivered directly to each application.
+That doesn't need the browser at all.
+The identity provider says, this person signed out and pushes that to all six receivers.
+And notice the real lesson here.
+Defining logout was never the hard part.
+The specs had definitions for years.
+Delivering it reliably was the hard part, and a push channel is what finally delivers
+it.
+Now the warning that keeps us from being magic, and it's the most important operational
+point in the lecture.
+The standard defines how an event is delivered.
+It says nothing about what you do with it, which means the receiver can accept the event,
+validate its signature perfectly, write it to a log, and carry on doing nothing at all.
+And it has technically implemented the standard.
+It received the signal, it just didn't act.
+The compliance checkbox is ticked, and the dismissed employee is still logged in.
+So somebody on your team has to decide in advance which each event type actually means
+for your application, a revoked session, and which session, an account compromised
+event, force a global sign out, or just step up authentication.
+Those are decisions the standard deliberately leaves to you.
+And if nobody makes them, the events pile up in a log and change nothing.
+The phrase to carry, arriving is not acting.
+Receiving the signal is the easy half.
+Wiring it to a real response is the half that actually protects anyone.
+So let's settle what this changes about everything we've said all section, because it's more
+subtle than we fixed revocation.
+You still can't revoke a stateless token.
+That hasn't changed.
+And it isn't going to.
+The token is a signed fact.
+And a fact, once issued, stands until it expires.
+Everything we said about that holds.
+What's new is that you can tell the other party to stop trusting it.
+You don't reach into the token and cancel it.
+You can't.
+You send a second signed statement to whoever's relying on it, saying, the thing you're holding
+is no longer good.
+And that's the whole move.
+It sidesteps the unrevocable token entirely by going around it.
+And short lifetimes, they stop being your only lever.
+They're still a good idea, belt and suspenders.
+But they're no longer the only thing standing between a dismissed employee and their access.
+So here's a line that ties the whole section together.
+We can never take the fact back.
+What we can do is send a second fact.
+Even for a lot of real problems, a second fact delivered fast is every bit as good as
+taking the first one back.
+Okay, let's test your knowledge.
+An employee is dismissed.
+The identity provider transmits a session revoked event and the application's receiver
+accepts it, validates the signature and writes it to a log.
+What's the employee's access status?
+Take a moment to look at the options and pick your answer.
+The answer is C, their access is unchanged because nothing in the application acted on
+the event.
+So the event was transmitted, good, accepted, good, signature validated, check, written
+to a log, check, and the employee is still fully logged in because not one of those steps
+ended their session.
+Validating and logging an event is not the same as acting on it.
+This is exactly the trap.
+The receiver did everything the standard requires and nothing the situation requires.
+So the takeaway that closes it, continuous access evaluation gives you a way to be told
+in near real time that a token you can't revoke should no longer be trusted.
+But the signal only matters if something acts on it.
+Arriving is not acting.
+The standard delivers the message reliably.
+Turning that message into an ended session is the part that's still yours to build and
+the part that actually protects anyone.
+All right, I'll see you next lecture.

@@ -1,0 +1,38 @@
+Welcome back. Before we move on, let's pull this whole section together because underneath
+everything we covered, there was really just one idea checked in a lot of different places.
+One idea checked everywhere. So let's name that one idea plainly because it's the thing
+to carry us out of here. APIs don't primarily fail the way web apps fail. Not cross-site
+scripting, not SQL injection. The failure over and over is who is allowed to touch what.
+That's the whole reframe of this section. When you came in, the instinct was probably
+to bring the web app mindset. Watch the input, catch the malformed request. But almost every
+risk we studied lives somewhere else entirely in authorization. Every request, every object,
+every function checks server-side. Miss that check and it doesn't matter how clean your
+input validation is. If you want to carry the whole section in your head as one picture,
+it's three pillars and they're deliberately not equal in size. The first is identity and
+access, BOLA, B-O-P-L-A, B-F-L-A, broken authentication. This is the dominant family and it's not
+even close. Second is business logic and abuse, unrestricted resource consumption, sensitive
+business flows, the valid request attacks where nothing's malformed and it's still
+an attack. And a third is infrastructure and integration, SSRF, misconfiguration, improper
+inventory, unsafe consumption of other APIs. Now notice the shape of the map. One family
+dominates close identity and access, get authorization right, server-side on every reference. And
+most of this list closes along with it. That's not an accident in how the risks rank. It's
+telling you where to spend your attention. Let me pull out the threads that ran under
+more than one lecture because these are the ones that generalize. First, the protocol
+doesn't save you. Whether it's REST, GraphQL, or GRPC, authorization is your job. None of them
+do that for you. Second, you can't secure what you can't see. Inventory is a control, not a
+document. The forgotten endpoint is the unprotected one. Third, abuse needs no bug. A valid request
+with hostile intent is still an attack and no signature will catch it. And underneath all three,
+the same sentence, authorize every reference, server-side, every time. That's the line that
+connects the protocol, the inventory, and the abuse. Look at how much ground that one idea
+covered. We started with the protocols and the surfaces they exposed. Then the top 10 that
+defines API risk. We took BOLA and BFLA apart in depth, then the authentication and authorization
+patterns that fixed them. We covered abuse and business logic, then discovery and inventory. And
+you finish by breaking the top risk with your own hands and then closing it. One habit under all
+of it, and you know it by now, authorize every reference, server-side, every time. Nearly every
+failure we studied with some version of the server trusting request, it should have questioned.
+So here's where we go from here. And there's a nice symmetry to it. This whole section existed
+because the web app playbook didn't fit APIs. We said that in the very first lecture and then
+spent the section building the list APIs actually need. Next, we turn to the one the whole web runs
+on. The web app OWASP top 10. The playbook we set aside because it didn't fit here. Now you go
+learn it properly. For the world it was actually built for. You've earned the contrast. Nice work
+getting through this one. I'll see you in the next section.

@@ -1,0 +1,52 @@
+All right, your machine's ready, but before we start, let me tell you how the labs work
+and what the rules are. So, this will be short. Let's get this out of the way first because it's
+the most important thing I'll say about the labs. You are going to attack things in this course.
+You'll steal a session token, you'll exploit a misconfigured cluster, you'll inject a prompt
+into a language model and make it do something it shouldn't. Every lab has an attacker step in it.
+That's deliberate and the reason is always the same. You cannot defend something until
+you understand what defeating it actually looks like. But let's be clear about what these are.
+These are not lessons in how to break in. They're lessons in what breaking in requires because
+that's the thing you need to know when you're the one deciding where to spend the effort.
+When you exploit an over-permissioned agent in one of these labs, what you're really learning
+is why permissions matter. The attack is the evidence. It's not the objective.
+Everything runs on your own machine against software that was purpose-built to be broken
+and the rule, which needs no elaboration. Nothing here should ever be pointed at a system
+you don't own. One more thing, these labs are part of the course. They're not optional.
+They're not extra credit and they're not something to come back to later.
+So every lab in this course follows the same four-part shape. So you only have to learn at
+once. It opens by telling you why it's running locally, what you're about to start and why it's
+safe. Then numbered parts in order. And here's a design decision worth pointing out. Every part
+ends with a command and the output you should see. That means if you've gone off track,
+you find out at step two, not at step seven. Then a section called what you proved with your own
+hands. That's the point of the exercise stated at the end. And then finally troubleshooting.
+That's lab-specific failure modes and what you do about them.
+So learn that shape once and every walkthrough after it is navigatable.
+So this is a habit. Before you change anything, look at it, run the check, keep the output,
+then make the change the lab asked for, then run the same check again, then compare. The
+difference is what you caused. Here's why it matters. And the Kubernetes lab makes this concrete.
+You'll build a cluster, scan it while it's clean, then deliberately deploy something badly configured
+and scan it again. And your two problems will sit in a list alongside four that were already there.
+From the tool itself, from the platform, from the way it ships. Nothing in the output tells
+you which is which. That's the lesson and it isn't about that tool. Working out which ones are
+yours, which came from the platform and which are simply how things ship is work that no scanner does
+for you. Anyone who's run a scanner for the first time against a system that already existed knows
+exactly what I mean. Hundreds of findings and no idea which ones are new. The applications in these
+labs are built to be vulnerable. That's their entire purpose. The configurations are deliberately
+wrong. And in several labs, you'll be asked to make them worse on purpose, not just find a problem,
+but introduce one. And this is the fastest way to understand what a control was actually preventing.
+Nothing here resembles production and none of it is supposed to. You cannot hurt anything.
+The worst outcome of any mistake you make is that you start the lab again.
+And if a lab tells you to do something that feels reckless, it's because the target is disposable.
+That pairing is the rule, which is exactly why nothing in this course ever points at something
+real. Every lab ends by tearing down what it built. Nothing keeps running after you're finished.
+Nothing starts up when you reboot. And no account was ever created, so nothing accrues over time.
+There's no free tier to lapse into a bill because there's no tier. And that last line is a genuine
+imitation. If a lab goes wrong halfway through, tearing it down and running again from a clean
+slate is often faster than debugging what happened. That's not failure. That's just how these labs are
+designed to be used. So last thing. A tutorial shows you how something is done. You watch. It
+makes sense. You recognize if you saw it again. A lab shows you that you can do it. And that's a
+different thing. And the difference shows up the first time you have to do it without the instructions
+in front of you. That's why every walkthrough ends the same way. Not here's what this lab covered,
+but here's what you proved with your own hands. A default cluster already fails checks you didn't
+cause. A stolen token still works. A scanner can't tell whose problems. But here's what you proved
+with your own hands. So familiarity is watching. Evidence is doing. All right, let's get started.

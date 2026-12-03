@@ -1,0 +1,96 @@
+Welcome back. Last time we named the problem, all the places a supply chain can be compromised.
+This time we start defending it. And the theme for this whole lecture is that there are six
+different places you can put a control. And you need to know what each one can do and can't do.
+So before we talk about specific defenses, let's define what we're even trying to protect.
+When we say we want integrity in the supply chain, we mean four concrete things, not a vibe,
+four properties. One, chain of custody. Every change and every handoff is authorized and
+verifiable. You can always answer who touched this and where they allowed to. Two, separation
+of duties. Nobody can unilaterally change what ships. One compromised person shouldn't be able
+to push code to your users alone. Three, tamper evidence. This attempts to interfere are obstructed,
+visible and reversible. If someone tries, you know. And four, persistent protection. The
+controls survive the artifact leaving your environment because in a supply chain, your
+artifact travels and the protection has to travel with it. So where do the actual controls live?
+We have six families and you'll notice they line up with the pipeline we drew last time.
+First, inventory. Knowing what you actually have. Next, SBOM. That inventory made machine readable.
+Then build environment. The integrity of the thing that produces your artifacts.
+Then we have package management. How dependencies get pulled in and pinned. Next, component analysis.
+Finding known vulnerabilities in what you use. And pedigree and provenance. Origin and history
+carried with the artifact. Remember those two from last time. And this whole set isn't something I
+invented. It maps to OWASP Software Component Verification Standard or the SCVS. So when you
+want to go deeper than this lecture, that's the standard to reach for. Now here's the thing people
+get wrong about the standards like SCVS. They treat it as a gate. You either pass or fail.
+It's not. It's actually a ladder. You start with level one. This is the basic analysis.
+Low assurance requirements. A reasonable starting point for most software. Level two is for
+moderately sensitive software with added due diligence. Level three is for high assurance,
+audibility, and then transparency that works. The point of the ladder is that you match the
+wrong to the risk. You don't put your marketing website and your payment system on the same level.
+Pick the height that fits what you're protecting. To illustrate this a little better, let's head
+over to the board. All right. So let's talk a little bit about how artifacts get signed
+during the build process. So we're going to start as the producer
+and we're going to produce an artifact.
+And that could be a zip file. It could be an executable. It could be a jar. Whatever the
+case is, it's some artifact that we're getting ready to ship. And so the build process produces
+it. So in the CICD, step one is that the build creates this artifact as part of the build
+process, the continuous integration process. So then what we're going to do is we're going to
+hash it. That's step two. So we create a hash of this artifact and that's essentially a fingerprint.
+And it's unique to that artifact. If one bit changes in that artifact, the fingerprint will be
+completely different. And so what we're building here is that integrity. And so then what we're
+going to do is actually sign the hash. And that signature, we sign that with our private key.
+And since we own the private key, only we can sign it. I mean anybody can sign a hash, but we're signing
+with our private key. And what that's going to do is prove that we own that private key and that
+we've signed this particular hash. So what you have here is a digital signature.
+And all we did was create an artifact, hash it, sign that hash. We now have a digital signature.
+And we are able to make available that artifact along with the signature and a certificate.
+And the cert has our public key.
+And that public key is the pair from our private. So it's a public-private key pair.
+The private key signs the hash, giving us our digital signature. The public key is what we then
+send off to someone to validate. So on the consuming side, or you know, we'll call it
+consuming or validation side, the individual or the group or team or whatever produce or creates
+that, takes that artifact and they recreate that hash. And they use the same hashing algorithm
+that we did. So here we have, you know, sorry I skipped that, but that's step four. And we have,
+you know, step five and six here where the team gets the artifact. They create a hash of that
+artifact and then they verify that hash with our public key.
+And what that tells them is that, you know, one, the hash should match here.
+If it matches, that means that nothing has been changed in that artifact. It's the original
+artifact that we produced the hash of. If they verify with the public key, they know that it came
+from us because we're the owner of that public key. The only corresponding key to be able to validate
+or verify that signature is the public key that's the pair of that private. So they verify that
+hash, they verify that hash, that digital signature and ensure that yes, one, the hash hasn't changed.
+So it's the artifact hasn't been tampered with. And two, because we were able to verify
+the digital signature with the public key, we know that it came from the producer
+of this artifact that is the one that signed it with their public key or with their private key,
+sorry. And, you know, this tells us again that there hasn't been tampering on the artifact,
+that it came from the reputable source, but it doesn't really tell us anything about the actual
+package itself. What, you know, a malicious actor can create a piece of malware, sign it with a
+private key and ship it to somebody with, you know, the artifact, the signature and a public
+key. It doesn't mean that the package, the artifact itself isn't malicious. It just means
+that you've been able to validate that it hasn't changed. And it's coming from whoever said,
+you know, it was coming from. So this gives us an idea of, you know, again, did the artifact change?
+Did it come from the individual or a team that owns the private key? But it tells us nothing
+about whether the artifact itself is actually secure and not malicious. Now I want to slow down
+on one control specifically, because it's the one people over trust signing. A valid signature is
+genuinely useful, but only for exactly two things. And people constantly stretch it past that.
+A valid signature proves two things. First, the artifact has not been altered since it was signed.
+Two, it came from the holder of that key and that's it. That's the whole guarantee. Now look at what
+it does not prove. It does not prove the code is safe. It does not prove the key holder is trustworthy
+and it does not prove the key hasn't been stolen. A perfectly valid signature can sit on top of
+malicious code signed by a legitimate but malicious author or by a thief holding a stolen key.
+This is a lesson for every control in this lecture. Not just signing, every control has an edge.
+Knowing where it is, is the skill. A control you trust past its edge is worse than no control
+because it buys you false confidence. So let's pull it together with the same three questions
+we ended on last time, but now with the defenses attached and one detail added to each. Know what
+you have. Inventory and machine readable build materials produced automatically consumed by tools
+not hand maintained. Next, know what's wrong with it. Component analysis against vulnerability data
+continuous, not a one-time audit because new vulnerabilities land in old code every day.
+And know it's what it claims. Verified builds and attested provenance. And here's the key detail.
+Checked by the consumer, not merely asserted by the producer. Anyone can claim their build is clean.
+The defense is verifying it yourself. All right, let's test your knowledge. An organization
+verifies the signature on every third-party package before use and rejects anything unsigned
+or failing verification. A widely used library is taken over by a new maintainer who publishes a
+signed release containing a backdoor. What just happened? Take a moment to review the options,
+lock in your answer. The answer is C. Verification succeeded and the backdoor package is accepted.
+The organization's control worked perfectly and lets the attacker straight through.
+So the control did exactly what it promised. It proved the artifact was unaltered
+and came from the key holder. It just can't prove the key holder term malicious.
+Every control has an edge and this org trusted signing past its edge. I'll see you in the next
+lecture.

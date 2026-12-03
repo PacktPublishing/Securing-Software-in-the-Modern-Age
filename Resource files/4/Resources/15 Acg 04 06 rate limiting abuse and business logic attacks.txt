@@ -1,0 +1,105 @@
+Welcome back, everyone.
+Every attack we've looked at so far has been a request that was wrong in some way.
+It was malformed, unauthorized, pointed at the wrong object.
+So this lecture is about the attack where every single request is right,
+and that's exactly what makes it dangerous.
+So here's the shift.
+Up until now, the attacker sent us something bad and we tried to catch it.
+No malformed payload, no injection,
+nothing in signature can match.
+The attacker just does a legitimate action.
+Too much, too fast, or too many times.
+So think about where our defenses have been living.
+A WAF, a scanner, an input validator.
+They all inspect a single request and ask, is this one bad?
+And every one of these requests answers, no, I'm fine, I'm well-formed,
+I'm authenticated, I'm doing something the app is designed to do.
+The abuse doesn't live in any one request.
+It lives in the pattern across requests.
+And a tool that only ever sees one request at a time is looking at the wrong unit.
+Let's start with the bluntest version of this,
+where the goal is just to make you hurt.
+No limits.
+One client triggers work wildly out of proportion to the request.
+And remember, every one of those requests is valid and authorized.
+So think about what a request actually spends.
+There's a cost stack underneath every single call.
+CPU, memory, storage, outbound calls to other services.
+Stack those up and one abusive client can exhaust the system.
+And that's a denial of service.
+But there's a newer edge here, and it's about real money, not just capacity.
+On an AI-backed API, every single call carries a compute cost.
+So the same abuse that used to just tie up your servers now runs up a bill.
+The attack scales and your invoice scales right along with it.
+Denial of service and denial of wallet from traffic that never once looked wrong.
+So the obvious first answer is put a limit on it.
+And rate limiting is part of the answer.
+It's just usually done too bluntly to help.
+It helps to think in layers rather than one number at the front door.
+Limit at multiple levels, per IP, per key, per user, per endpoint.
+So no single dimension is the whole defense.
+Put stricter limits on the expensive and state-changing operations,
+because those are the ones that hurt when abused.
+When a client crosses the line, return a 429 and apply back pressure.
+Don't just fail, slow them down.
+And watch the interaction with autoscaling, because this one bites people.
+If you scale to meet demand but never cap it with quotas,
+you build a system that answers an attack by spending more money to serve it.
+Scaling without limits magnifies a loss.
+But here's why rate limiting alone won't finish the job.
+A whole class of abuse isn't a flood at all, it's legitimate flow, automated.
+So four shapes here, same DNA.
+Take something the app is supposed to let you do and
+run it past the point of harm.
+First, credential stuffing.
+These are stolen username password pairs, hammered at your login.
+Every attempt is a valid login request.
+Scalping, where bots buy out your inventory, the incident drops.
+That's your checkout flow, working perfectly for the wrong person.
+Scraping, quietly harvesting your pricing or your records at scale,
+one legitimate read at a time.
+And sign up and trial abuse, farming free accounts and
+promo credits using the exact door you built for real customers.
+Not one of these breaks a rule, they just run a legal play a thousand times.
+And the reason these are so hard to stop is that a smart attacker knows precisely
+where your line is.
+Each request is well formed and authenticated.
+So the WAF waves it through and they stay just below your rate limits,
+draining data over days instead of grabbing it in minutes.
+Put those two factors together and you've got the trap.
+The signal isn't in any single call.
+You saw that already, but it's also not in a flood you could throttle because they're
+deliberately not flooding.
+The signal is in behavior over time.
+So watch the patterns, not the packets.
+So if the abuse lives in behavior over time,
+that's exactly where the defense has to look.
+Three controls the perimeter simply can't provide.
+Start with bot management, CAPTCHA, device fingerprinting, proof of work,
+machine learning detection.
+To tell an automated client from a human, velocity checks.
+So CAP actions per account per hour by business rule, not just requests per second
+because the abuse is measured in business terms, not network terms.
+An anomaly detection, alert on abnormal rates, payload sizes, resource spikes.
+Notice what unites all three.
+They judge behavior over time, which is the exact unit the abuse lives in.
+Behavioral analysis is the one control a perimeter tool cannot give you
+because the perimeter only ever sees one request at a time.
+Okay, let's test your knowledge.
+Your login API rejects malformed requests perfectly,
+yet accounts are being taken over.
+Traffic looks like normal login, just a lot of them from many IPs,
+each staying under your rate limit.
+What is happening and what actually stops it?
+Take an opportunity here to review the options and pick your answer.
+The answer is B, credential stuffing.
+And it takes bot detection and behavioral analysis, not more input checking.
+And that's the heart of it.
+Every request here is well formed, authenticated, and authorized.
+And it's still an attack because the abuse lives in the pattern, not the packet.
+The tools that read one request at a time were never going to catch it.
+You can't rate limit a request that looks exactly like a customer.
+You have to watch what the customer does over time.
+That's the move.
+All right, hope you enjoyed this lecture.
+I'll see you in the next one.

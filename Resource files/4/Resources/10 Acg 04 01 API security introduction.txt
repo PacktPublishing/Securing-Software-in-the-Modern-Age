@@ -1,0 +1,151 @@
+Hey folks, welcome back and welcome to a whole new section.
+We're moving into API security,
+and I want to frame it with a line on the screen,
+door your software opens,
+and how attackers walk through them,
+because that's really what an API is.
+Every time your software exposes a way
+for other software to talk to it, you've opened a door.
+This section is about all those doors.
+Why they're different from the web app security,
+you might already know, and how attackers think about them.
+So let's get started.
+So what is an API really?
+So strip away the jargon,
+and it's a contract between software components.
+One piece of software asks another for specific data
+or functionality and gets it back.
+And that's it, software talking to software.
+And the reason APIs are everywhere now,
+is that they let you build in modular pieces
+instead of one giant monolith.
+Your app isn't one block anymore.
+It's a mesh of services,
+all calling each other through APIs.
+You've also met two flavors already,
+maybe without naming them.
+Browser APIs expose the environment your code runs in,
+the things a webpage can ask the browser to do,
+and third-party APIs pull in data
+or functionality from outside.
+A map service, a payment processor, a weather feed.
+Different uses, same idea.
+A defined way to ask software for something.
+Now here's the distinction that matters for security,
+and it's easy to miss.
+Think about the difference
+between a traditional web request and an API request.
+A traditional request asks for any resource,
+an HTML page, an image, a style sheet.
+And the whole point is that a browser renders it
+for a person to read.
+It's built for human eyes.
+An API request is different.
+It asks specifically for data or functionality
+from an application,
+and the response comes back machine readable,
+typically JSON or XML.
+It's built for software to talk to software,
+not for a browser to render.
+No human's meant to look at it.
+And that shift from human-facing pages
+to machine-facing data is the seed
+of why API security is its own problem,
+which is exactly where we're going next.
+So here's the thesis of this whole section.
+APIs fail differently than web apps.
+Three reasons.
+First, there's no browser and no user clicking around.
+It's software calling software,
+often with no human anywhere in the loop.
+So a lot of the defenses that assume a browser,
+a session, a person, just don't apply.
+Second, the authorization logic lives in your application.
+It's not sitting in a session
+that some web framework manages for you.
+Your code has to decide on every request,
+whether this caller is allowed to have this thing.
+And third, because of that, rule-based scanners miss it.
+The flaw is in the logic, not the syntax.
+A scanner can look for a malformed request all day
+and find nothing because the request is perfectly formed.
+It's just asking for something
+it shouldn't be allowed to have.
+Keep that idea in your mind for the whole section.
+The dangerous API flaws are logic flaws,
+and logic flaws hide from tools that only read syntax.
+Let's talk about how big the target is,
+because it's bigger than people think.
+Every single endpoint an attacker can reach
+is a door into your system,
+and each one is a place where you'd better be checking
+who's allowed in.
+And here's what makes it worse.
+Microservices multiply the doors.
+That clean single app becomes dozens of little APIs,
+all talking to each other,
+and every one of them is another door.
+And it gets worse still,
+because of the doors you've forgotten about.
+Shadow APIs, undocumented endpoints nobody's tracking,
+that just quietly exist.
+And zombie APIs, old deprecated versions
+that are still running,
+often with weaker protections than your current stuff,
+because nobody ever turned them off.
+So your real attack surface isn't the tidy list
+of endpoints in your docs.
+It's every door,
+including the ones you don't know are open.
+So if you're coming from web application security,
+here's the adjustment you have to make.
+The web app playbook doesn't fit.
+The familiar web app risk list
+is built around browser-side flaws,
+cross-site scripting, injection, and the rest.
+And its whole frame is sessions
+and rendering the stuff of a browser talking to a server.
+But API attacks are about authorization.
+Whose data is this?
+Which function is this?
+And is it check server-side?
+That's a different failure mode entirely.
+It's not that the old list is wrong,
+instead it's aimed at a different target.
+And that's exactly why APIs get their own dedicated top 10,
+a risk list built for how APIs actually fail.
+So here's the road through this section.
+First, the protocols, how APIs actually talk.
+REST, GraphQL, GRPC,
+because you can't reason about the risks
+until you understand the shapes.
+Then the top 10 risks that define API security.
+The reference we'll come back to again and again.
+Then authorization and depth,
+the number one API risk family,
+and the pattern that fixes it.
+And then abuse, business logic, discovery,
+and a hands-on lab where you'll break the top risk
+with your own hands and then close it.
+That's the arc.
+And underneath all of this is one idea from earlier.
+APIs open doors.
+They fail at authorization, not at syntax.
+And learning to see and defend those doors
+is what this whole section is about.
+All right, let's test your knowledge.
+A banking apps API lets you fetch your account details
+at API accounts 8842.
+A user changes the number to API accounts 8843
+and sees someone else's account.
+Why would a standard code scanner likely miss this?
+Take a moment to review the options,
+lock in your answer.
+The answer is B.
+The flaw is in authorization logic,
+not encode syntax, a rule can match.
+Remember our thesis,
+API flaws live in the logic of who's allowed to touch what,
+and that's invisible to a scanner reading syntax.
+All right, I hope you enjoyed this lecture.
+See you in the next one.

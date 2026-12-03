@@ -1,0 +1,94 @@
+So 10 categories plus a couple of detours into SSRF and content security
+policy. This last one is in a review. I'm not going to walk the 10 again. You've
+just done that in detail and relisting them would be the least useful thing I
+could do with your time. What I want to do is instead show you what the whole
+thing adds up to because there are a few things about this list that only become
+visible once you see all of it. So let's start here, the left column. How incidents
+actually get reported to you. In the right column, the category that explains
+them. We'll start with data exposed. This comes from cryptographic failures.
+Someone read another user's records. That's broken access control. A dependency
+turned hostile. That's supply chain. Nobody noticed for four months. That's a
+failure of logging and alerting. A control silently stopped working. That's
+mishandling of exceptional conditions. Now I don't want you to memorize that
+mapping. The point is the shape of it. The left column is how incidents arrive.
+That's the language of the incident report. The customer complaint. The news
+article. Nobody calls you and says we have a cryptographic failure. They say
+our data is on a form. The right column is where the work happens and the line at
+the bottom is why the 2025 list is organized the way it is. Name the cause
+and you know what to fix. Name the symptom and you only know what hurt. And
+that's the thesis we open this section with. And it's a single most useful
+habit to leave with. When something goes wrong, your first job is translating
+from the left column to the right one. And it's also why much of this list
+moved this cycle. Two categories arrived. Supply chain and exceptional
+conditions because the attack surface expanded into the build and the failure
+states. Two got renamed because the old names pointed at the wrong thing. One
+got absorbed because SSRF turned out to be an authorization problem all long.
+And one went down. Insecure design dropped from fourth to sixth because the
+industry got better at threat modeling. That's the only genuinely good news on
+this list. And it's worth remembering that it's possible. Now here's the
+thing you can only see at the end. We spent many lectures taking these one at
+a time, which is the right way to learn them. And it leaves you with a mental
+model of 10 separate problems with 10 separate fixes. That model is wrong.
+For instance, A02, a firewall rule set wrong. And that's it. That's the start.
+Not an attack. A mistake. A01, the server fetches an internal address it
+should not reach. Now that misconfiguration has become reach. The attacker
+has network position they never had. A04, credentials come back, overscoped
+and reusable. Now reach has become access. A09, nobody is alerted, so it continues.
+Now access has become months of access. One misconfiguration on the left,
+106 million records on the right. And look what's in the middle. Nothing that's
+catastrophic on its own. A firewall rule, a fetch, a credential with more scope
+than it needed, an alert that didn't fire. Any one of those in isolation is a
+finding on a report that somebody gets to next sprint. Four categories, four links.
+Every one of them a place it could have stopped. So here's what I want you to
+take from this. And honestly, from the whole section. Nobody defends against
+A01. Nobody defends against A04. You defend the system. The categories are a
+vocabulary for describing where it broke. Not a set of 10 separate problems to be
+solved separately by 10 separate people. And that last link is the one that
+converted an intrusion into a breach of that size. Everything before it is how
+they got in. A09 is how they stayed. One more way to cut this list, and it's
+different access than the OWASP uses. What you build, access control, injection,
+integrity, error handling. These live in code you write and review. If you're a
+developer, these are yours. You can fix them in an afternoon with a pull
+request. What you inherit, configuration, dependencies, platform defaults,
+alerting. These arrive already decided by a vendor, a maintainer, a platform
+team, whoever set up the pipeline three years ago. And here's the uncomfortable
+part. They stay your responsibility anyway. Nobody accepts our dependency did
+that as an answer. Half the list was never a coding problem. And I think
+that's the most useful reframe in this whole section because it explains
+something people find confusing about this field. Application security is not a
+synonym for secure coding. If it were, half these categories would be somebody
+else's job and they aren't. It's also why the rest of this course looks the way
+it does. We're going to spend real time on pipelines, dependencies, cloud
+configuration, identity and infrastructure. Not because we ran out of
+code topics, because that's where half of this list actually lives. Okay, four
+things. One, ask what it holds, produces and provides. That's what's worth
+protecting. You heard that question all course, and it's still the first one.
+Before you can secure an application, you have to know what it's actually for
+and what it's actually holding. Two, treat the list as a vocabulary, not a
+checklist. This is the difference between someone who's read the top 10 and
+someone who can use it. A checklist gets ticked. A vocabulary lets you have a
+conversation about where something is broke. Three, assume the categories will
+move again. They always have. This is the eighth edition. Every single one has
+reorganized around a better understanding of the same underlying
+problems. If you learn the 10 categories as fixed facts, you'll be out of date
+within a few years. And if you learn why they move, root cause over symptom, you
+won't be. Four, remember two of them are here because practitioners said so, not
+because tools found them. That's the methodology point from our very first
+lecture. And it's the note I want to end on, because it says something about how
+this field actually works. Supply chain and logging and alerting are both on
+this list because people voted them there, not because a scanner surfaced
+them. Okay, last question. A team fixes every finding from a scan of their
+application against all 10 categories. The scan comes back clean. What can they
+conclude? Take a moment to review the options and pick. The answer is D. They
+addressed what tooling can detect, which is not the whole list. Let me count the
+categories that barely register in automated testing. Supply chain. A scanner
+cannot tell you a maintainer handed over the keys. Logging and alerting. There is
+no automated test for whether a human can read the alert. Insecure design. The
+code is correct. There's no bad pattern to match. That's three of 10. Minimum.
+Essentially invisible to a scan. A clean scan is a real accomplishment. It
+represents genuine work and it's evidence about the category's tools it
+can see. It says almost nothing about the ones it can't. So that's the OWASP
+top 10. 10 categories, one list, eight editions and counting and a vocabulary
+you'll use for the rest of your career, even after the categories move again.
+Nice work getting through it. Next section, we'll go deep on one of them,
+supply chain security. I'll see you there.

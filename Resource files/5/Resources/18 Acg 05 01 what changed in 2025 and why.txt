@@ -1,0 +1,84 @@
+Hey folks, let's start talking about the OWASP Top 10 and start taking it apart one category
+at a time. But before we do that, we need to talk about the list itself because this is the 8th
+edition and it's changed more than most editions do. Categories moved, two brand new ones showed
+up, two got renamed, and one disappeared entirely. So the question for this lecture is what changed
+and more importantly, why? So let's get into it. Here's the whole list and the column I actually
+want you looking at is the one on the right. A01, broken access control, holds number one.
+A02, security misconfiguration, that came up from fifth. A03, software supply chain failures,
+brand new. A04, cryptographic failures, dropped from second. Injection, down from third. Insecure
+design, down from fourth. A07 got renamed. A08 holds, A09 got renamed. And A10, mishandling
+of exceptional conditions, also brand new. Count that up. Half of this list moved. Two new categories,
+two renames, and a bunch of reshuffling in between. I'm not going to define any of these right now.
+Every single one gets its own lecture later on. And that's the rest of this section. What I want
+you to sit with here is just at the right hand column because when half of this list moves in
+one cycle, that's not noise. Something drove it. And that's what the rest of this lecture is about.
+The changes come in three flavors, and they're not equally interesting.
+Two got added, software supply chain failures and mishandling of exceptional conditions. New
+categories are always worth paying attention to because a new category means the industry
+decided something crossed a threshold. One got absorbed, server-side request forgery, SSRF.
+This used to have its own slot. It's gone now. And I want to be really clear about this because
+we talked about it back in the top tens lecture. The risk did not go away. It got reclassified.
+It lives inside broken access control now. And we're going to spend a whole lecture on exactly why.
+And two got renamed. Identification and authentication failures became just
+authentication failures. And logging and monitoring became logging and alerting.
+Now the renames are the sleepers here. It's easy to look at a rename and think cosmetic moving on.
+Don't. When OWASP renames a category, they're saying the old name was pointing at the wrong
+thing. That monitoring and alerting change in particular carries a real argument in it.
+And when we get to A09, you'll see it's basically the entire lecture.
+So let's talk about those two new ones because I think it's the most interesting here.
+Two brand new categories in a single cycle is unusual. And each one is telling you a
+direction the attack surface expanded. Software supply chain failures. The attack moved left,
+into the build. Compromised pipelines, poison dependencies, hijacked maintainers. Attackers
+stopped going after your running application, started going after the thing that makes your
+running application. Mishandling of exceptional conditions, the attack moved down into failure
+states. Crashed to silent failures and code that fails open. What your application does when things
+go wrong, which spoiler is almost never designed, almost never tested, and always reachable. And
+that last one connects straight back into something we covered in defense and depth.
+Fail safe defaults. When a control fails, does it fail close or does it fail open?
+A10 is what happens when the answer is open and nobody checked. Here's the line at the bottom,
+and it's the honest one. Both of these were already happening. Nobody woke up in 2025
+and invented supply chain attacks. The list just caught up. All right, quick step back because
+to understand why the list reorganized, you need to know what it's actually made of.
+A CWE, or common weakness enumeration, names one specific type of weakness. MITRE maintains a list
+and there are 968 of them. Remember the distinction we drew earlier in the course.
+CBE names a specific instance of it in a specific product. This is the class side.
+And here's the thing people get wrong about the top 10. Each category is not a weakness,
+it's a group of related CWEs. 248 of them sit inside the 10 categories.
+Now why group them all together? Why not just list the 10 worst CBEs like MITRE does with their top
+25? Two reasons. First, not every CWE applies to every stack. Half the list would be irrelevant
+to you depending on what you build in. And second, there are multiple CWEs describing the same common
+problem. Several for injection, several for cross-site scripting, several for hard-coded
+credentials. So two different scanners find the identical bug and label it differently. Grouping
+means the list works no matter which one your tool happens to pick. And the buckets aren't even.
+Supply chain has five CWEs in it. Broken access control has 40. And 40 is a deliberate cap.
+OWASP put one themselves, which tells you it would have been bigger. Then the last line,
+and this is the one that matters. Far more CWEs turn up this cycle than in 2021. Substantially
+more. And that's not trivia. That's the reason there's a new list. The old categories couldn't
+hold that many weaknesses sensibly. So OWASP spent months reevaluating and regrouping every one of
+them. That regrouping is the 2025 list. And when they regroup, they made a deliberate choice.
+Sensitive data exposure is a symptom. Cryptographic failure is the cause. Those used to be the same
+category. Back in 2017, it was called sensitive data exposure, which describes what you lose.
+In 2021, it got renamed to cryptographic failures, which describes why you lost it.
+That's the pattern. Wherever they could, OWASP named the root cause instead of the damage.
+And the reason that matters is practical. A symptom tells you what hurt. A root cause
+tells you what to fix. Once you see that, a bunch of the movement on the list stops looking random.
+Why did the old vulnerable and outdated components category get absorbed into supply chain?
+Because outdated components are a symptom. The cause is that you can't verify what you're pulling
+in. Why did SSRF stop being its own entry? Because SSRF is a symptom and the cause is that the server
+made a request it was never authorized to make. Same list, better questions. That's the 2025 OWASP
+top 10 list. Alright, so let's do a quick little knowledge check. Software supply chain failures
+has the fewest occurrences in the OWASP contributed data. Barely shows up. And it still ranks third.
+Why? You have four options here. The answer is B. Practitioners voted it up in the community survey
+because testing lags the attacks. Here's what's going on. OWASP builds the list two ways. Eight
+of the ten categories come straight out of the data. Real testing results from millions of
+applications. But the other two come from the community survey. They ask practitioners,
+what are you seeing out there that the data hasn't caught yet? And supply chain is exactly that. Our
+tooling can't really test for it. A scanner can tell you a query isn't parameterized. It cannot
+tell you that the maintainer of your favorite library handed the keys to a stranger last month.
+So the category barely registers in scan data. And practitioners voted it onto the list anyway
+at number three because they're watching it happen. One more thing that makes it worse,
+it has the fewest occurrences in the data and the highest average exploit and impact scores of
+anything on the list. Rare and devastating when it lands. That's a much harder problem than common
+and survivable because rare things don't get budget. Okay, that's the shape of the 2025 list
+and why it looks the way it does. Starting next lecture, we go category by category beginning
+at the top with the one that held number one, broken access control. I'll see you there.

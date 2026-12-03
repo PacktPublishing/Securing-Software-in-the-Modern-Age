@@ -1,0 +1,116 @@
+Welcome back. We've drawn the line between you and your provider,
+and we sorted cloud problems into one you inherit, create, and move.
+Now here's a practical problem that falls out of all of that.
+The cloud market is dominated by a handful of enormous vendors,
+and every one of them will happily tell you how to secure their platform.
+So who do you turn to when you need a device that doesn't come with a product attached?
+That's the Cloud Security Alliance, and it's what this lecture is about.
+Let me frame the gap CSA fills.
+Because once you see it, you'll understand why a body like this has to exist.
+Every provider will tell you how to secure their platform. Of course they will.
+But notice the two things none of them will ever do for you.
+None of them will tell you how to compare their platforms,
+or how the security stacks up against their competitors. Why would they?
+And none of them will define what security even means
+without their own product somewhere in the answer.
+Their definition of secure is, conveniently, a description of what they sell.
+A neutral body can do both, precisely because it has no platform to sell.
+That's the whole value of CSA, and it's a word I want you to hang onto for this lecture.
+Neutral. Neutral advice, neutral criteria, neutral evidence.
+Everything CSA produces is some form of here's the truth,
+and we're not selling you anything on the way to do it.
+So what does this neutral body actually make?
+Three things, and they answer three different questions in a chain.
+First, guidance, a practical roadmap for adopting cloud safely,
+free and revised as the industry moves.
+Then controls, cloud-specific controls, mapped to the leading standards,
+and these become the basis for assessment.
+And last, assurance, a public registry of provider assessments,
+either self-assessed or audited by a third party.
+And here's the way to hold all three together, because it's the shape of the whole lecture.
+Know what to do. That's the guidance.
+Know what to check. That's the controls.
+And know who has proven it. That's the assurance.
+Advice, criteria, evidence.
+Each one neutral, each one building on the last.
+We'll take them in that order.
+Start with the guidance, the roadmap.
+We can review what's in the current edition, but there's something more interesting here,
+which is what changed between editions,
+because what a guidance body chooses to drop tells you where the whole industry is heading.
+The previous edition had 14 domains, and it included things like IoT and mobile.
+It was structured around cloud as a destination, a place you were moving to.
+The current edition consolidated to 12 domains.
+IoT and mobile came out, and in their place, AI and zero trust.
+It's also extended its coverage to workloads, application security, and DevSecOps.
+So read that shift like a map of the industry's attention.
+Cloud stopped being a destination you migrate to and became the ground everything is built on.
+So the guidance stopped talking about arriving and started talking about building.
+And the topics that replaced IoT and mobile, AI and zero trust,
+tell you exactly where the risk moved.
+What a guidance body drops is every bit as informative as what it adds.
+Next in the chain, controls.
+This is CSA's cloud control matrix, and it's the know what to check piece made concrete.
+There are two things to understand about it.
+It's a cloud-specific control framework organized in the 17 domains.
+It holds around 200 control objectives, and critically, they're mapped across the major standards.
+So a single objective points at its equivalent in the other frameworks you already have the answer to.
+And every objective is assigned to an actor, provider, customer, or both.
+Stop on that last one because it's our line from the opening lecture, made operational.
+Remember, two parties, one system, a line between them.
+The control matrix draws that line for 200 specific controls and tells you for each whose side it's on.
+And the mapping is the quiet superpower here.
+One assessment, evidenced once, can answer several frameworks at a time.
+You do the work once, and it speaks ISO and NIST and the others all at once.
+So the matrix says what should be in place.
+How does that turn into something a buyer can actually use? Four steps.
+With the controls, they get expressed as a questionnaire.
+The same requirements, now phrased as questions.
+A provider answers that questionnaire or an auditor does that for them in an assessment.
+And the result gets published to a registry where anyone can read it.
+So watch the line this draws.
+The controls and the questionnaire are what good looks like.
+The assessment and the registry are who can show it.
+And that second half, a public place where you can look up whether a provider has actually proven their security before you sign anything.
+That's the answer to a problem we named before.
+Remember the move problem where you own the outcome but not the control?
+And I said the move was to verify by attestation rather than trust.
+This registry is where that attestation lives.
+But not all entries in that registry are equal.
+And the difference matters enormously. So let's be precise.
+There are two levels. Level one, you complete the questionnaire yourself.
+It's free, open to any provider and published.
+But it's not independently verified.
+In plain terms, it says, here's what we do.
+Level two, an accredited auditor certifies or attests, built on top of an existing certification.
+It's costly and it's published and independently verified.
+It says something crucially different, somebody checked.
+That gap, here's what we do versus somebody checked, is the entire concept of assurance in one line.
+A self-assessment is a claim. An audit is a verified claim.
+Both have value. They are not the same value.
+And reading a registry entry without knowing which one you're looking at is how buyers fool themselves.
+One more note. You'll hear about continuous assessment.
+That's an extension of level two, keeping the verification live over time, not a separate tier.
+One last thing, because a neutral body is only useful if it keeps up and this one is visibly moving.
+All three of the things we covered are being extended right now toward the same place.
+The guidance was revised and repointed at AI and Zero Trust among their domains.
+The certification path was updated and aligned to the new body of knowledge.
+It's where a practitioner actually goes to learn this.
+And the registry was extended. It now covers AI systems, not just cloud services.
+And its audited level now pairs an AI assessment with an AI management certification.
+Notice the direction all three are moving toward AI.
+The same shift we saw when IoT and mobile dropped out of the guidance is now working its way through the controls and registry too.
+This is a living framework, still something to check your work against before flaws ship, not after,
+which is the whole point of the neutral body.
+It's out ahead of you, so you don't have to find out the hard way.
+Okay, let's test your knowledge.
+A cloud provider publishes a completed control questionnaire to the public registry, answering every control objective.
+No auditor was involved. What does a buyer learn from it?
+Take a moment to review the options, lock in your answer.
+The answer is B, what the provider says it does in a structured and comparable form.
+So the honest answer here sits between the extremes.
+A self-assessment tells you what a provider is willing to claim in a form you can actually compare,
+which is genuinely useful as long as you never mistake it for proof.
+Here's what we do is we're something.
+It just doesn't answer whether somebody checked.
+I'll see you in the next lecture.

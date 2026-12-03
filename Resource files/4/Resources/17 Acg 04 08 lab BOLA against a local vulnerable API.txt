@@ -1,0 +1,57 @@
+Hey, welcome back. This one's different.
+We're going to get our hands a little bit dirty in the lab.
+We've talked about the number one API risk.
+Now you're going to break it yourself on purpose.
+So here's the arc. So you know where we're headed.
+You'll stand up OWASP CR API,
+which is a deliberately vulnerable API built to be attacked locally in Docker.
+You'll act as a normal user first,
+so you know what normal looks like.
+Then you'll reach another user's object by
+changing a single reference in a request.
+That's the whole exploit.
+I want you to notice how small it is.
+Change one ID, see data that isn't yours, and fix it.
+The gap between a secure API and a breach,
+in this case, is one missing check.
+You're going to stand on both sides of that gap.
+Before we touch anything,
+understand the rules. These aren't boilerplate.
+What's allowed? CR API only,
+running locally on a machine you own.
+Everything stays on local host.
+What's never allowed, any system you don't
+own or don't have written permission to test.
+That's not a lab, that's a crime.
+The same technique pointing at someone else's server,
+it's a serious offense in most places.
+Keep the goal in front of you.
+We're not here to learn to attack people,
+we're here to recognize this flaw and prevent it.
+If that's the way to truly understand a vulnerability,
+is to see it work once in a place where it's safe to watch.
+Here's your route, five steps.
+One, stand up CR API locally with Docker.
+Two, use the app normally.
+This matters because the attack is going to look almost identical to it.
+Three, capture requests that references an object by its ID.
+Four, change that ID and reach data that isn't yours.
+That's the moment the risk stops being theoretical.
+Five, the step that's actually the point,
+find the missing ownership check and describe the fix.
+That last step is where the learning lives.
+Anyone can change a number in a URL,
+understanding why the server let it through,
+and what one check would have stopped it,
+is the thing you're really here for.
+So, what do you need?
+Docker and Docker Compose running with a few gigabytes free.
+A browser with DevTools or a REST client, anyone you like.
+No coding required, and do yourself a favor and pull the images early.
+And here's the payoff so it's clear why this is worth standing up an environment for.
+By the end, you have proven why the number one API risk is invisible to a scanner
+and exactly what one server-side check stops it.
+You know, I felt how easy the attack is and how simple the fix is.
+And that pairing is the thing that sticks.
+Go break it and go fix it.
+I'll see you back here later.

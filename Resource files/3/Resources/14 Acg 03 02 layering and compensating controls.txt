@@ -1,0 +1,135 @@
+Hey folks, welcome back. Last lecture we ended with a sentence I told you was the most important
+one in this section. The attacker must survive every layer and the defender only needs one to
+hold. Today we get precise about what we're actually stacking. What is a layer made of?
+When do two defenses count as depth? And when are they just the same defense twice?
+And what do you do when the defense you should have isn't one you have? So let's get into it.
+Let's start with a word you'll use every day for the rest of your career.
+Control. A control is any safeguard that reduces risk. That's the whole definition.
+And notice which word is doing the work. Risk. We talked about that last lecture in the bridge
+sentence and here it's already earning its keep. A control can reduce risk by making the bad thing
+less likely, by making it less damaging when it happens or both. Keep that likelihood versus
+impact split in your head. It comes back over and over again. So here's the thing. You've been
+hearing this word for two sections without the definition. When the RMF said select controls,
+implement controls, this is what it meant. When CSF said implement safeguards, same thing.
+The frameworks were pointing at controls all along. Today we finally look at what they're
+pointing at. First way to slice controls. By type. By what enforces them. So administrative
+controls are enforced by people and paper. Policies, training, procedures. When we say
+every deploy needs a second reviewer, it's nothing technically stops you. But the rules
+exist and there are consequences. Technical controls are enforced by systems. Firewalls,
+encryption, authentication. The machine says no whether or not anyone's watching.
+Physical controls are enforced by matter. Locks, badges, cameras. You can't argue with the wall.
+So think back to the castle for a second. It had all three. The guards, standing orders,
+administrative. The walls and gates. These are technical, medieval edition. And then the wall
+itself. About as physical as controls get. All three types. 600 years ago. Second way to slice
+by function. By when it acts relative to the bad thing. Preventative controls stop it from happening
+at all. Detective controls notice it happening. They don't stop anything and that's fine. That's
+not their job. And corrective controls fix it afterwards. Such as restoring, patching, recovering.
+So quick note. Many textbooks and certification exams will show you a longer list. Deterrent,
+recovery, directive, a few others. They're real and if you meet them, you'll recognize them as
+cousins of these. But preventative, detective, corrective is the working set. And it's all this
+course needs. To illustrate this a little better, let's head over to the board.
+Okay, let's talk a little bit about controls. And so first I'm going to talk about the types
+of controls. So we have administrative. We have technical. And we have physical.
+And we have physical.
+And so these are the types of controls that we might have in a security organization.
+And then we have the functions. So let's say preventive.
+And detect.
+And corrective.
+So these would be the, you know, these are the types. These would be the functions. And so
+you can have different processes and different processes and controls that could be not just one
+but fall into two or more of these categories. So for instance, let's take security training,
+for instance. Security training would be something that is an administrative control
+because administrative controls are typically thought of as things like paperwork. I don't
+want to say paperwork exercises, but more or less a paperwork exercise. It's not
+more or less a paperwork exercise. It's not, you know, you're not configuring firewalls.
+And the goal of security training is to raise the awareness of the staff so that they can prevent
+some type of malicious activity. So spotting phishing type of attacks, right? So that's
+a preventative control. It's administrative in the sense that, you know, it's something that's not
+it's not something that, again, like it's not a firewall configuration. It's basically a program
+or, you know, control that you put in place that is, you know, impacts users and is more geared
+towards enabling a security control without like the technical aspects. And so, you know, speaking
+of firewall rules, we can look at we can look at a technical control that we can put in place
+that's like a firewall rule. And again, the purpose of a firewall rule is to prevent a
+vulnerability from or prevent an attacker from leveraging a vulnerability in our system. And so
+that is an example of a technical control that's also a preventative control. And, you know,
+when it comes to the physical aspects, what about something like a badge reader?
+You know, RFID reader or something like that. Again, that's something that's physical, right?
+You can touch it with your with your hands. You carry a badge, you know, with you. And again,
+that's a preventative control because it's keeping, let's say, bad actors from entering
+a building that they shouldn't have access to. And then when we look at things like detective
+control. So an administrative detective control could be something like audit log review.
+So this could be an individual that is looking, an individual or system that's looking through
+audit logs to try to understand, you know, are there indicators of compromise or are there
+things happening that shouldn't be happening? And the purpose of that is to detect something bad
+that is occurring that shouldn't. So that is a detective control, but it's an administrative
+control detective function. And then when we look at things in terms of the technology side,
+another example of this would be like an EDR alerting.
+So that is, you know, it's an agent that is put on the endpoint, let's say a host,
+laptop, a user's system, something like that. And it's there. Its sole purpose is to identify
+bad things happening in real time. And so when it does see something happening that it shouldn't
+happen, it's going to alert potentially the security operation center. It's going to raise
+alarm. And again, that's a detective control. So last one, what about patching? You know, patching
+is a technical control. And the goal there is to correct something that is broken. So we talked
+about Lock4j earlier and one of the ways to build that defense in depth around Lock4j was to patch
+from the vulnerable version to a non-vulnerable version that corrects the issue that was found
+in the vulnerable version of the software and bring it up to a level that's no longer vulnerable.
+So that is a case of a detective and corrective control. So what makes a layer? Real layering
+means controls that fail differently. That's the test. Here's the failure mode. Your team
+deploys a second WAF behind the first one. Same vendor, same rule sets. Feels safer, right? Well,
+it isn't. Not meaningfully, at least. Remember what happened to the WAF during Lock4j. Attackers
+obfuscated the string past its pattern rules. Now ask, what does the obfuscated string do to
+the second WAF with the same rules? Sales rate past that one too. Two devices, one blind spot.
+That's not two layers. That's one layer twice. The word for the danger here is correlated failure.
+Defenses that fall to the same trick at the same time. And what we just showed on the board is your
+defense against it. Real depth means spreading your controls across the boxes. Different types,
+different functions. Because a policy, a firewall, and a locked door do not share a blind spot.
+And something that prevents, something that notices, and something that fixes don't all
+fail on the same day. The goal was never more controls. It's no single failure and no correlated
+failure. So let's go back to Lock4j and watch how the defenses land on today's grid. So WAF rules,
+technical, preventative. Egress filtering, also technical, preventative. But different mechanisms,
+different blind spots. The WAF inspects what comes in. Egress filtering blocks what goes out.
+The obfuscation that beat the WAF did nothing against the Egress rule. That's what uncorrelated
+looks like even inside one cell. EDR, technical, detective, patching, corrective. And the SBOM
+inventory, that's one administrative control. A process owned by people that had to exist before
+the incident. So step back. We have six cuts spread across both axis of the grid. Types and functions.
+Now you can say precisely why the chain broke. For well-defended organizations. Not because any
+control was perfect. We watched every one of them fail partially. But because no two of them failed
+the same way. So remember, Defender only needs one layer to hold. You know what makes that true.
+Layers have to be genuinely different. The grid is how you check. So now compensating controls for
+the days when the right control isn't available. And those days are common. The right control is
+patch the server. But it's a legacy system running software the vendor abandoned and the
+patch doesn't exist. Or exists but applying it may break the billing app. Or it's simply too
+expensive this quarter. So just do it right is not always on the menu. Compensating control is the
+answer. An alternative control that reduces the same risk another way. Not the ideal one. A
+substitute that generally covers the gap. And the term has a specific home. It comes from PCI DSS.
+PCI had to answer a practical question. What do we do when a merchant literally cannot implement
+a required control? Their answer became the industry's vocabulary. You may compensate if
+the alternative truly addresses the same risk. So what does a compensating control actually look
+like? Well you can take the classic example. An unpatchable legacy app. You have three moves.
+Usually together. You can segment it. Wall it off the network so almost nothing can reach it.
+Virtual patch at the WAF. Write a rule that blocks the specific exploit pattern since
+you can't fix the code underneath. And then last monitor it. If you can't prevent it,
+at least you'll know. With these three, segmentation and virtual patching are technical
+preventative. Extra monitoring is detective. Even your fallback plan should be spread across
+the boxes. And here's the part you already know without knowing it. During log for shell,
+removing the JNDI lookup class and the egress filtering was the quiet hero. Both compensating
+controls. The right control was patched log for J and for weeks a lot of teams couldn't. So instead
+the rip out the class trick and the outbound block were stand-ins that reduced the same risk another
+way while patching crawled. So one sentence to keep here. Compensation trades elegance for time.
+And that word time is exactly where the trap lives. Temporary has a way of becoming permanent.
+The compensating control goes in, the pressure drops, the incident fades, and the patch that
+was supposed to arrive next quarter quietly never does. Every security team on earth has a temporary
+firewall rule that's older than some of its engineers. Here's the test. A compensating
+control without an expiry date isn't compensating for anything. It's just the control. Your actual
+security posture, whether you meant it or not. So the discipline is three verbs. Document it.
+So what it stands in for and why. Date it when the real fix is due. And then revisit it because
+every compensation you're carrying is a little loan against your risk. And we'll talk more about
+that when we learn to rate risk formally. All right. So it's time to test your knowledge.
+Your team deploys a second web application firewall from the same vendor with the same
+rule set behind the first. What have you actually added? Take an opportunity here to look at the
+options and lock in your answer. The answer is B, redundancy, but not depth. Same vendor, same rule
+set means the same blind spot. Whatever bypasses the first web bypasses the second in the same
+breath. Correlated failure, one layer twice. That's not worthless to be fair. If the first box catches
+fires, well, the second keeps filtering. Redundancy protects you from a device dying. It does not
+protect you from a device being wrong. And being wrong is what got the waft during log for shell.
+Okay. I hope you enjoyed this lecture. I'll see you in the next one.

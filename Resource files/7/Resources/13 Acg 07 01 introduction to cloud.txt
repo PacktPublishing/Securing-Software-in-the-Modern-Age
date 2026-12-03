@@ -1,0 +1,188 @@
+Welcome back and welcome to a new section, Cloud Security.
+Before we can secure the cloud,
+we have to be precise about what the cloud even is,
+and about the one question that turns
+out to matter more than any other.
+When your software runs on someone else's computers,
+who is responsible for what?
+That question runs under this entire section.
+So start with the definition and I'll give you
+the formal one and then honest one.
+The formal one from NIST,
+a model for enabling ubiquitous, convenient,
+on-demand network access to a shared pool
+of configurable computing resources,
+provisioned and released with minimal management effort.
+That's precise and it's mouthful.
+And here's the honest version, three sentences.
+Someone else owns the hardware, you rent what you need,
+you give it back when you're done.
+That's the whole idea.
+Everything else in the cloud computing
+is a consequence of those three sentences,
+including, as we'll see, every security problem.
+Because the moment someone else owns the hardware,
+you've handed them a share of the responsibility,
+whether you meant to or not.
+There are five characteristics
+that make cloud actually cloud.
+Not just someone else's server you've rented for a year.
+On-demand self-service,
+you provision compute whenever you want.
+No human on the other end, no ticket.
+Broad network access, it's reachable over the network
+through standard means.
+Resource pooling, your provider serves many customers
+off shared infrastructure dynamically.
+Rapid elasticity, capacity scales out
+and back in with your demand, fast.
+And measured service, usage is metered, monitored
+and billed transparently, the pay as you go meter.
+These five aren't just a definition to memorize.
+Each one has a security shadow.
+Self-service means anyone can provision.
+Pooling means you share walls with strangers.
+Elasticity means mistakes scale as fast as success.
+Keep that in the back of your mind.
+The thing that makes cloud powerful
+is usually the same thing that makes it dangerous.
+Cloud comes in three depths
+and the difference between them
+is how much you're handing off.
+Infrastructure as a service,
+you rent the raw compute, storage and network
+and you install and manage everything above it.
+Most control and most responsibility.
+Platform as a service,
+you deploy your code onto a managed runtime
+and the provider handles the operating system
+and middleware underneath.
+Moderate control, shared responsibility.
+And software as a service,
+you just use a finished application
+and the provider manages everything beneath it.
+Least control, least responsibility.
+Notice the trade.
+Control and responsibility move together
+in the same direction.
+The more you hand off, the less you control
+and the less you're on the hook for.
+There's no model where you give up the work
+but keep the control or shed the control
+but keep none of the risk.
+That coupling is the thing to understand
+because it sets up the single most important idea
+in this lecture.
+So the most important concept in cloud security
+and it's almost embarrassingly simple,
+two parties, one system and a line drawn between them.
+On one side, the provider, they secure what they operate.
+On the other side, you.
+You secure what you put on top of it.
+That's the shared responsibility model.
+And everything in this section comes back to one question.
+For any given thing that could go wrong,
+which side of the line is it on?
+And remember, neither one is securing the whole thing.
+The provider isn't securing your part,
+you are securing theirs.
+If you assume they've got it covered,
+there's a gap exactly the width of your responsibility
+and attackers live in that gap.
+Where this line falls is the whole game
+and it moves depending on the service model
+we just talked about.
+The further you hand off, the more of this line
+sits on the provider side.
+So let's put things on the provider side of the line,
+three layers.
+And I think of them as a building.
+First, the building itself, physical access control,
+surveillance, environmental protection,
+safeguards against physical destruction.
+You are never going to badge into their data center
+and that's the point, that's theirs.
+The plumbing, network, infrastructure, segmentation,
+absorbing denial of service attacks,
+encryption and transit across the backbone.
+And then the platform, the host operating system,
+hypervisor patching, firmware integrity
+across the entire fleet of machines.
+Here's what unites everything on this side of the line.
+It's the stuff you cannot touch even if you wanted to.
+You have no access to their firmware.
+You can't patch their hypervisor.
+This side, you get to inherit.
+Now to your side of the line.
+Four categories, unlike the provider side,
+every one of these is something you actively do
+or fail to do.
+First, your data, customer records,
+application database, file storage, the backups you create.
+Then your access, identity policies, permissions,
+API keys, authentication configuration,
+who can get in and to what.
+Then your code, application logic, container images,
+serverless functions, the dependencies you deploy.
+And yes, everything from the last section
+rides along right here.
+And then your configuration, network rules,
+encryption settings, logging choices,
+resource policies you define.
+So look at that list because here's the uncomfortable truth.
+Almost every cloud breach you've ever read about
+lives on this side of the line, not the provider's firmware.
+Your misconfigured storage bucket, your leaked API key,
+your over-permissive access policy.
+The provider side is boring, reliably secure.
+Your side is where it goes wrong
+because your side is where the decisions are.
+The cloud didn't make security someone else's job.
+It just moved the line.
+So if your side of the line is where it all goes wrong,
+why does everyone move to the cloud anyway?
+Well, because there's real benefits.
+And I want to show you each one paired
+with the security consequence that rides along with it.
+No upfront hardware, pay for what you use.
+But now spending is decentralized and so is provisioning.
+Anyone with a card can spin up infrastructure,
+then scale up or down with demand.
+But a misconfiguration scales just as fast.
+One bad default replicated across
+a thousand instances in seconds.
+Then access from anywhere, remote work included,
+but the perimeter is no longer a place you can wall off.
+Then we have reliability and backups
+beyond what you could ever run yourself.
+But here's the one to remember.
+Availability is inherited, security is not.
+Last, faster development and time to market.
+But review gates are easy to route around
+when provisioning is a click.
+So that's the honest picture.
+Every benefit has a shadow
+and the shadow always falls on your side of the line.
+We move for the left column.
+We get breached on the right one.
+The whole section is about earning the left column
+without paying the right.
+All right, let's test your knowledge.
+A company moves its application
+to a software as a service platform.
+The provider operates the infrastructure,
+the operating system and the application itself.
+What security responsibility does the company have left?
+Take a look at the options, lock in your answer.
+The answer is C, their data, their identities
+and the configuration of the service.
+Even at the far end of the spectrum
+where you've handed most of it off,
+the line never reaches zero on your side.
+So here's the lesson that opens the whole section.
+The line moves, but it never disappears.
+No matter how much you hand off, your data,
+your identities and your configuration stay on your side.
+Next, we look at what actually changes about security
+when the infrastructure stops being yours.
+I'll see you there.

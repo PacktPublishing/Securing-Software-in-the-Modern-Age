@@ -1,0 +1,151 @@
+Welcome back.
+Last time we drew the line between you and your provider.
+This time we ask a sharper question.
+When the infrastructure stops being yours,
+what actually changes about security?
+And the answer isn't everything,
+and that's what scares people into bad decisions.
+The answer is that cloud problems come in exactly three kinds,
+and knowing which kind you're looking at
+tells you what to do about it.
+So here's the framework that organizes most of cloud security thinking.
+Every cloud security problem is one of three kinds.
+Inherited.
+Problems that exist everywhere, they followed you into the cloud.
+Cloud changed their scale, not their nature.
+And then created.
+Problems that did not exist when you owned the rack,
+brand new, and they're the consequences of sharing infrastructure.
+And then moved.
+Problems where you still own the outcome,
+but the control was now in somebody else's hands.
+Inherited, created, moved.
+Understand those three words, because for the rest of this lecture
+we're going to take every cloud security worry you've ever had
+and sort it into one of these buckets.
+And the bucket tells you the response.
+Different kinds, different responses.
+Start with the inherited pile.
+The problems that aren't new, they just got faster and bigger.
+You already know how to fight these.
+The shock is the scale.
+Data breaches.
+Unauthorized access to your data.
+The same threat you've always had,
+reachable from anywhere on earth, not just inside your building.
+Next, data loss.
+Accidental deletion or hardware failure.
+Then weak access control.
+The exact same failure you've always fought.
+Spread across far more surface.
+And then misconfiguration.
+One wrong default, but applied everywhere at once instantly.
+So notice the pattern.
+Not one of these is a new problem.
+Every one is a familiar problem, moving at a speed and scale
+you haven't dealt with before.
+That's what inherited means.
+Your instincts are right.
+Your reaction time is wrong.
+You fight these with what you already know, just faster and at scale.
+Now the created pile.
+And these are genuinely new.
+You could not have had these problems in your own data center
+because they all come from one fact.
+In the cloud, you share physical infrastructure with strangers.
+So multi-tenancy.
+Different customers on one physical server.
+And in the worst case, data leaking between them.
+Hypervisor isolation.
+There's one thin layer keeping tenants apart.
+And a flaw in that layer reaches other machines.
+Then data residency.
+Your data physically sits somewhere in some country
+whose privacy law applies to the hardware.
+And provider insider risk.
+Their staff, your data, their controls.
+And no alert on your side if something goes wrong.
+These are the ones that require you to learn something genuinely new.
+About how virtualization works.
+About where your data physically lives.
+About a threat model where the floor you're standing on is shared.
+You can't fight these with data center instincts
+because in a data center, the floor was yours.
+And then the third pile, moved.
+These are problems where you still own the outcome,
+but you've handed the control to someone else.
+Industry and regional compliance, you can no longer evidence yourself.
+The auditor asks for proof, and the proof is in the provider's hands.
+Downtime, you can measure, but you cannot shorten.
+You watch the outage, and you can't touch the thing that's down.
+And provider decisions that change your environment without your approval.
+They deprecate a service, they change the default,
+and your world shifts underneath you.
+So here's the line that defines the whole category.
+You did not lose the responsibility, you lost the lever.
+When your regulator comes asking,
+the provider handles that, is not an answer they'll accept.
+The outcome is still yours to answer for,
+but the control that would let you fix it directly,
+that's on the other side of the line we drew last time.
+Moved problems are the ones where you're accountable for something
+you can't directly touch.
+So here's the payoff.
+The three buckets aren't just a way to describe problems,
+they're a way to decide what to do.
+So watch how each kind points at a different response.
+If the problem is inherited,
+apply what you already know at cloud speed and scale.
+Your playbook works, run it faster.
+If it's created, you have to learn something genuinely new about the platform.
+Instincts won't save you.
+If it's moved, choose your provider carefully,
+verify the claims they attest, rather than trust.
+In design for failure, you can't prevent.
+And there's a fourth possibility, the dangerous one, misdiagnosed.
+If you've sorted the problem into the wrong bucket,
+then whatever you do next will not help.
+You're running the wrong playbook with total confidence.
+And that's the whole thesis of this lecture.
+Most ways to cloud security effort is a moved problem being treated as an inherited one.
+A team tries to fix, with their own tools, their own instincts,
+something they can only verify and design around,
+because the control isn't theirs anymore.
+They pour effort into a lever that isn't connected to anything.
+Diagnose first, because the kind of problem decides the response.
+Okay, so three moves we have here.
+First, establish the frame,
+the industry guidance and standards landscape,
+how responsibility gets formally specified and evidenced.
+That's the attestation answer to moved problems.
+Make concrete.
+Then, work the domains, identity, network, data, detection, and response,
+one at a time, with the major providers compared side by side.
+That's where you learn the genuinely new things the created problems demand.
+And finally, watch continuously, posture management across a whole state,
+because remember, a misconfiguration scales just as fast as anything else,
+and configuration never stops changing.
+And here's the through line.
+Every single one of those is a response to something that we just covered.
+The whole section is just these three piles of problems worked in order.
+You've already seen the map, the rest is detail.
+All right, so let's test your knowledge.
+A regulated organization discovers its cloud provider processes,
+some data in a country its regulator does not permit.
+The data is encrypted, access controlled, and correctly configured.
+What kind of problem is this?
+Take a moment to review the options, lock in your answer.
+The answer is D, moved.
+The control over physical location now sits with the provider.
+So why is this moved?
+Well, because the organization still owns the outcome.
+The regulator holds them accountable.
+But the control over where data physically lives now sits with the provider.
+They didn't lose the responsibility.
+They lost the lever.
+And the fix isn't a tool you deploy.
+It's choosing a provider who will contractually keep data in region
+and getting attestation that they do.
+That's the whole section in one question.
+All right, I hope you enjoyed this lecture.
+Look forward to seeing you next one.

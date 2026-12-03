@@ -1,0 +1,60 @@
+Welcome back. This is the end of this section, so we're not going to learn anything new today.
+We're just going to see what all this adds up to. Because taken one at a time,
+these were separate tools and separate acronyms. Stand back in their one picture.
+Here's the map we've been filling in. We're now closed. Six control families.
+And let's cover them by what they do, not by what they're called. First, inventory,
+knowing what you have. Then SBOM, that inventory made machine readable and queryable.
+And we have component analysis, what's known to be wrong with it. Build environment, whether the
+build itself can be trusted. Package management, how dependencies arrive and get pinned, and how
+the resolvers own rules can be turned against you. Last, pedigree and providence, where it came from
+and what happened since. Put them together and you've got a supply chain you can actually reason
+about. Not because any single control makes you safe, but because between them they cover the
+places an attacker can get in. Now here's the single most useful thing to carry out
+of this whole section. And it's a way of thinking, not a tool. Every one of these
+controls answers a different question. And no tool answers another tool's question. So watch.
+Composition analysis asks, what's known to be wrong with what I have? Build materials asks,
+what do I actually have? Exploitability records like VEX asks, does any of it matter here?
+Build attestation asks, was this made the way it claims? Signing asks, is this from who it claims?
+And AI prominence asks, what shaped something I can't read? And the mistake that gets people
+breached is trusting one tool to answer another's question. Trusting a signature to tell you the
+code is safe. Trusting an SBOM to tell you you're exploitable. When someone hands you a security
+tool, your first move is, which question does this actually answer? Because it does not answer the
+others. So let me show you why all six matter with one real incident. The XZ utils backdoor.
+If you were anywhere near security in early 2024, you remember this. And I want you to
+notice the shape of it because the shape is the lesson. A widely used boring little compression
+library, the kind of thing that ends up underneath half the internet without anyone thinking about it.
+An attacker who didn't break in, they volunteered. Contributed real work patiently over years until
+the exhausted original maintainer handed over the keys. Then from inside, as a trusted maintainer,
+they shipped a signed release with a backdoor. Now walk the controls we just mapped. Inventory would
+have told you that you even depended on this thing. Provenance would have told you the origin changed
+hands. Integrity pinning would have blocked the altered file. Every one of those controls could
+have fired, but none of them did because nobody was watching. The controls existed on paper,
+but nothing was wired to interrupt a person when they tripped. And here's the part that should keep
+you up at night. XZ was caught by pure luck. One engineer noticed his logins were running a half
+second slow. Got curious and pulled the thread. And that's it. That's the entire margin between
+a near miss and the worst supply chain compromise in years. It's not even in the catalog of known
+exploited vulnerabilities because it was caught before it was abused in the wild. Not by control,
+by a half second delay, and one person's curiosity. Which brings us to the hardest,
+most honest idea in this entire section. You cannot verify all of it. You were never going to.
+Look at what we covered. Every dependency, transited pool, build step, signature, and now model weights
+you literally cannot read. Nobody has the hours to verify all of that. And anyone who tells you they
+do is selling something. So the goal was never verify everything. The goal is this. Decide what
+you take on trust deliberately and write it down. The failure isn't trusting things. You have to
+trust things. The failure is trusting them by accident. Never deciding, never recording.
+So that when it goes wrong, nobody even knew the dependency was load bearing. Trust on purpose and
+leave a record of the decision. That's the whole discipline. So if you take away four things from
+this section, take away these. First, record it while you build it. Nothing recovers what nobody
+wrote down. That's the S-bomb and the AI bomb lesson at its hardest edge. Two, ask which question
+a tool answers before trusting its answer. That's the slide we just did. Three, pin what you can and
+know what you could not. Because the honest inventory includes its own gaps. And four,
+the one people skip. Wire at least one of these to something that interrupts a person.
+A control nobody is watching is the control that didn't fire in that incident. Detection without
+a human on the other end is just logging. All right. One last knowledge check. A team generates
+an S-bomb every build, runs composition analysis every commit, and verifies every signature.
+A library they use is taken over and ships a signed release with a backdoor.
+Which control here fires? Take a moment to review the options. Lock in your answer.
+The answer is C. None of them at the moment it ships. And if that feels familiar, it should.
+It's the XZ pattern. And it's the signing lesson that a valid signature proves who produced
+something, not that it's safe. Now with every control switched on and still failing.
+Okay. That's the supply chain. Nice work through a genuinely hard section.
+Next we'll move from what goes in your software to where it runs. Cloud. I'll see you there.

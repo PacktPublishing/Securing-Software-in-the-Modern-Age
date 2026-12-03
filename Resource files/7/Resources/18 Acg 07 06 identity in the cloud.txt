@@ -1,0 +1,131 @@
+Welcome back. We said there were five places the work of cloud security lives,
+and that the first one, the one responsibility that never transfers to your provider,
+is who can reach what. And here we're going to talk about that, identity. And here's the frame
+for it all. In the cloud, every action is an API call, and something decided you were allowed to
+make it. Identity is that something. Start with what's different about identity in the cloud,
+because it's the thing that reorganizes everything. There is no network to stand in front of.
+In an old data center, you could put a wall around the building, get inside the perimeter,
+and a lot was implicitly trusted. In the cloud, there is no inside. There's just a stream of
+requests hitting an API. So follow one request through. It arrives from a person, a service,
+or a script. The platform doesn't care which. First, it's authenticated. The platform
+establishes which identity it's calling. Then it's authorized. A policy decides whether this
+identity may do this particular thing. Then it's logged. The decision is recorded, whichever way
+it went. Authenticated, authorized, logged. Every action, every time. That's the whole model.
+There's no perimeter to hide behind, and no trusted zone. Each request stands on its own
+and has to prove every single time that the identity behind it is allowed. When the wall
+goes away, identity becomes the wall. To work with identity on any cloud, you need four building
+blocks. Same four everywhere, under different names. An account, an isolated container of resources
+with its own identifier and its own bill. A user, an individual identity with credentials attached
+to it. A group, or a collection of users. And here's the important part. Permissions attached
+to that group. Not to each person, one at a time. And then last, a role. No permanent credentials
+at all. Temporary permissions assumed only when needed, and handed back. Two of these carry a
+lesson worth stating. Groups are how you stay sane. You manage permissions in one place,
+for many people, instead of editing individuals forever. And roles are how you stop holding
+credentials. Instead of a permanent key sitting somewhere waiting to be stolen,
+you assume a role for as long as you need it, and then drop it. A permanent credential is a standing
+risk. A role is a risk you pick up and put down. Now, how does permission actually get to an
+identity? Through a policy, and there are two ways policies attach, with very different consequences.
+A managed policy is standalone. It exists on its own, and it attaches to many principles at once.
+An inline policy is embedded in a single identity and travels only with that one identity.
+Here's the consequence that matters, and it's a two-edged thing. Edit a managed policy,
+and you change access everywhere it's attached. Every user group, and every role holding it all
+at once. That's the leverage. One edit, broad effect, easy to administer. And that's also the
+risk. One careless edit, broad effect, and you've just widened access in places you weren't even
+thinking about. One policy, many principles. The same property that makes it powerful,
+makes it dangerous. So let's actually read one, because a policy is less mysterious than it looks.
+It's three fields. Effect, where we allow or deny, and a rule to memorize. Deny always wins.
+An explicit deny overrides any allow, anywhere. Then we have action, which operations this applies
+to. And a wild card here means all of them. Then we have a resource, which things it applies to.
+And a wild card here means everything of that type. So look at this example. The action is
+a wild card, so every operation on that service. The resource is a wild card, so every object of
+that type. Two wild cards. Read together, the policy says, do anything to everything.
+It grants the maximum possible reach in three short lines. And it almost certainly grants far
+more than whoever wrote it actually needed, because two wild cards is what a policy looks
+like when it was written in a hurry. Precision took a backseat to just make it work. Every major
+cloud solves the same problem, and the concepts map across all three. Only the vocabulary changes,
+so learn the shape once, and you can read any of them. On AWS, identity and access management,
+with identity center for workforce access. Policies attached to users, groups, and roles.
+On Microsoft's cloud, Microsoft Entra ID with role-based access control.
+Roles assigned at a scope and inherited down the hierarchy. On Google Cloud, Google Identity and
+Cloud IM. Roles bound to principles on a resource and again inherited down the hierarchy. Notice the
+common threads under the three names. There's always a notion of a principle, the who. There's
+always a permission, the what. And two of the three lean heavily on inheritance down a hierarchy,
+which is powerful and quietly dangerous. Grant something high up, and it flows down to places
+you may not be picturing. Different words, one model. Learn to model, and the vocabulary is just
+translation. So let me show you the single most important habit in identity by taking that
+reckless policy from earlier and fixing it. Same three fields. Watch what precision does.
+As written, it was every storage operation on every object in the account from anywhere forever.
+As it should be, one operation read, one bucket named explicitly. And only from the corporate
+network. Same three fields. Effect, action, resource. Plus a condition. Nothing exotic.
+The only thing that changed is precision. That's least privilege, and it isn't a tool you buy or
+product you enable. It's a discipline you apply to these exact three fields every time you write a
+policy. The reckless version and the careful version cost the same effort to write. The
+difference is entirely whether you bothered to name what you actually needed instead of reaching
+for a wild card. So the credential was not the problem. Its reach was. Think about what that
+reframes. When a credential leaks and credentials do leak, the damage isn't measured by the fact
+that one key got out. It's measured by how far that key could reach. A leaked credential
+scoped to read one bucket is a minor incident. The same leak on a credential with two wild cards.
+Wildly different outcome. Same leak key. And the entire difference is reach. So the discipline
+isn't really about counting your identities or locking every key in a vault. Leaks happen anyway.
+It's about making sure that when one gets out, the blast radius is small. You control the blast
+radius with precision. With the narrowing we just did. Grant a little and a leak cost a little.
+That's the entire game. To illustrate this a little better, let's head over to the board.
+All right. So I want to show how a single policy in AWS can lead to a broader compromise.
+And when these policies are over provisioned, it can lead to a broader compromise. So
+we'll start with a managed policy.
+And this managed policy, we're going to show the example of where it allows broad access.
+So we're going to say allow
+S3 asterisks on asterisks. And so what that really means is that it's basically allowing
+all access to anybody to, you know, in the S3 within that AWS account.
+And so what that means is that a user, let's say a developer,
+you know, they have just, let's call them a dev, you know, they have access for development
+purposes. Let's say there's a service account that is added that has this policy associated
+to it. It will have a role that assumes this policy maybe for
+CI CD or for CI related work and continuous integration work. And then we may have a group
+which could have many different users in it.
+And so each one of these is using that policy. And because, you know, the user, the service account,
+the role that can be assumed by the CI and in a group that has many different users in it all have
+basically complete access to everything in S3. And so what happens in this case is, in a malicious
+type of activity, this, let's say this service account has their key stolen. And it could be that
+the, perhaps the key or password was updated in GitHub or something like that and it was exposed
+publicly. How it could be that the key or password was updated in GitHub or something like that and
+was exposed publicly. How it got there, not really that important here for this particular case, but
+let's say the service account was compromised. And because that service account was compromised
+and it assumes this role or it has access to this policy, this managed policy that's been
+associated to that service account, that basically means that everything that that service account
+can touch is now exposed to whomever took that service account over. So likely you're going to
+have, you know, buckets that are exposed. So A, B, and C buckets are available to whomever stole
+that service account, perhaps backups, and any other object that's within that S3 service.
+And so, you know, the leak was one key. The service account, you know, had its key leaked,
+somebody compromised it, but the reach was essentially whatever that service account
+had access to. And it's very broad in this sense because we've allowed
+basically all access to anybody. And so if we want to look at how we try to,
+you know, better protect this, the first part is that, you know, as we break down the policy,
+you have an action, you have a resource, and you have a condition.
+And in this case, we're saying the action was S3 everything.
+The resource was everything. And we didn't apply any conditions. So we said, you know,
+the conditions are none, right? So we're basically, we have a very broad managed policy that we've
+assigned here. And what we really want to do here is instead of the asterisks here,
+we want to say, you know, in this case, we only want to allow get object.
+Because in reality, that's all that we really care for that account to,
+for any of these accounts to have access to. We just want it to get object within, you know,
+within the S3 service. And we might say the only resource that this policy allows for get object
+is reports bucket, which is a specific bucket that we're saying is allowable to
+whomever has this policy associated to them. And the condition we'll state here is,
+let's say, it's only available for the corporate network.
+And so what this actually means now is that instead of, you know, all storage read and write
+from anywhere, we're basically saying, you know, we're only allowing get object on one bucket.
+And, you know, the get object essentially just means read. And we're only allowing that from
+the corporate network. This scopes that policy way better than what we have here as an open,
+essentially, all access policy. And although that doesn't do anything for a stolen key,
+you know, for that service account, what it does is it reduces that blast radius,
+which is what we're always trying to do. We want to reduce that blast radius and reduce
+that attack service. And this is one way we can do that in the cloud. All right, let's test your
+knowledge. A developer needs read access to one storage bucket. An engineer attaches an existing
+policy that grants read access to all storage in the account because it already exists and it works.
+What's the practical consequence? Take a moment to review the options, lock in your answer.
+The answer is C, the developer now has read access to all storage in the account. And so
+does anything that assumes their identity. So that's identity. Next, we move to the second
+of our five places, the network. If identity decides who you are, the network decides what
+you can even talk to. And the two together are how you build a cloud that assumes breach
+instead of hoping to prevent it. I'll see you there.

@@ -1,0 +1,131 @@
+Hey folks, welcome back. When we walked the API top 10, we covered two of the top ones,
+BOLA and BFLA. So, broken object level authorization and broken function level authorization. They're
+one letter apart and I told you that we'd come back to these properly. So, here we are.
+We're going to cover what each one actually is, how they're different, why your scanner
+doesn't find either of them. And this is the part I care most about, how you actually fix
+them because they don't have the same fix. So, let's get into it. I want to start with this
+sentence because if you take one thing out of this lecture, it says, the app checks who you are. It
+does not check what you're allowed to touch. That's the whole problem in a sentence. Authentication
+is asking who you are. Authorization is asking what you're allowed to do about it. Two completely
+different questions and an enormous number of APIs ask the first one perfectly, tokens,
+expiry, signature validation, the works. And then forget they ask the second. So,
+think about a hotel key card. The card proves you're a guest. That's authentication and it
+works fine. But the card should only open your room. If it opens every room on the floor,
+the card didn't fail. The lock did. Nobody checked whether this guest belongs to this room. Now,
+BOLA. It sits at the top of that list. And number three is broken object property level
+authorization. Number five, broken function level authorization. So, three of the top five
+are the same failure wearing different clothes. That's not a coincidence. That's the shape of
+the problem. And remember, the code works. Authentication passes. The ownership check
+is just missing. The flaw is in the logic, not the syntax. Your scanner can be completely green,
+and this is sitting wide open in production. So, BOLA is about data, reaching data that isn't
+yours. And here's the shape of it. Step one, you call an endpoint you're completely allowed to use,
+such as viewing an order. You're the customer. You're allowed to view your orders. This is a
+legitimate call. You make 50 times a day. Step two, you change the object ID in the request. So,
+slash API slash order slash 5,000 and one becomes slash API slash order slash 5,000 and two. Step
+three, the API returns it. Not an error, not a 403. It returns order 5,000 and two in full with
+somebody else's name and address and payment details on it because it never checked that you
+own order 5,000 and two. It checked that you were logged in. It checked that you were allowed to
+hit the order's endpoint, and then it went and fetched whatever ID you handed it. So, that's it.
+That's the entire attack. There's no payload. There's no clever encoding. You just change the
+number. Now, if you recall our web application security work, this is very similar to IDOR,
+Insecure Direct Object Reference. However, BOLA is what we call it when it lives in an API. Same
+failure, and honestly, the API version is worse because a web app might have a page to render and
+a UI to constrain you. An API just hands back JSON. So, now BFLA, and its easiest way to hold
+these apart is that BOLA is about data. BFLA is about capability. Here, you don't want another
+user's record. You want to do a thing you're not supposed to be able to do, such as a restricted
+action. There's two flavors, and the first one might be obvious. You call an admin-only endpoint.
+There's a route sitting there for administrators, and you, a normal user, just call it. The second
+one is a bit sneakier. You swap the method. Same URL, same path. You've been sending GET to it all
+day. Perfectly legitimate. You send DELETE instead, or PUT, and the API does it because somebody
+wired up the authorization on the route and forgot that a route isn't one function. It's a family of
+functions. One per verb. GET on that path might be public. DELETE on that path is absolutely not. If
+the check doesn't know the difference, you have a BFLA. And step three is the same before. The API
+performs it because it never checked your role for that specific function. And keep in mind the
+direction here. This one is vertical. A standard user gaining admin capability. You're climbing up,
+not moving sideways. And here's why BFLA survives in production. It's usually hiding behind a user
+interface that simply doesn't draw a button. You log in as a normal user, and the DELETE button
+isn't on the screen. The admin panel isn't in the nav, so nobody ever clicked it. Nobody ever tested
+it. And it was assumed to be protected. But the API has no idea your UI exists. It's sitting there
+listening for requests. It doesn't care that you didn't render a button. Hiding the button is not
+access control. It never was. To illustrate this a little better, let's head over to the board.
+So let's take a moment here to separate two very similar concepts. So we have broken object level
+authorization, and we have broken function level authorization. And the difference between the two
+is really sort of how they're oriented. And so you can look at BOLA, or broken object level
+authorization, as two individuals in, let's say, an e-commerce platform or some type of application.
+And user one, their user ID is 0123, and this user's ID is 0765 or something.
+And so what happens in BOLA is that it's more of a horizontal
+type of attack, where essentially what you're trying to do as this individual is get access to
+an account that isn't yours. And so you're actually attacking the object here, not the data.
+So by attacking the object, you know, this ID, that account ID, all you're doing is simply going
+in and changing the URL or parameter with the request, the HTTP request, to change from 0123
+to 0765. And the point of that is to try to get to that object. And once you are able to access
+this particular ID, then what you gain from that is the data.
+So while you're attacking the object, the benefit here from an attacker's perspective is getting
+the data. And the question you're really trying to answer is, you know, do you own
+this? You know, that's the security question that we're trying to answer in this case,
+is does this user, you know, here, do they own this object? And if the answer is no,
+then they shouldn't have access. If the answer is yes, well then it's them, they should have access.
+So with BFLA, on the other hand, broken function level authorization, you know, we're going to
+start sort of at the bottom here. And you have a user who is actually trying to what's sort of what
+we would classically call elevation of privileges, where let's say, you know, this is a normal user.
+And in this case, they're trying to get to an admin function. And it could be something,
+let's say, you know, delete user. So the function that the that this person's trying to get to is
+a delete user function. Now, if this is just a standard user, obviously, they shouldn't have
+that ability. If they're an admin, then yes. But let's say, you know, this user is able to get to
+an admin panel within a within an application. Again, it's your ecommerce platform, whatever,
+whatever product you're hosting on on your web server. If they're able to get into and delete,
+or actually be able to access that admin function of delete user, and that could be an API call
+within the within the web app, and they may make that API call that allows them to
+process that delete user. Well, that is what we would consider a broken function level
+authorization, because they're not trying to get data, they're trying to do something that
+they shouldn't be able to do, which is a level above their standard user. So in this case,
+in this case, what you're looking at is a vertical
+attack, whereas here, it's more of a horizontal attack, you're, you know, these are equal users,
+you're just trying to access something from a user that's of equal, you know,
+authorization as you are. And here, you're trying to get, you know, above your current
+authorization level. So we would call that, you know, a vertical, you know, vertical movement.
+And again, what you're trying to get to here is the function,
+rather than here where you're trying to get to the object. So let's zoom out from one endpoint
+to a whole system, because this is where it gets real. Modern APIs expose object IDs everywhere.
+Look at the row here, users, files, orders, accounts. And that's a sample, a real application
+has dozens of these, and every list response you return is full of them. You fetch an order,
+and the JSON that comes back has a customer ID in it, and a product ID, and a shipment ID,
+and an invoice ID. Every one of those is an authorization decision the server must make,
+not the ones you thought about, all of them. Every ID that crosses that boundary in either
+direction is a checkpoint, and the server is the only thing standing at it. And miss a single check,
+one on one endpoint on one object type, and that object is open to anyone who can guess the ID.
+So you don't fix a BOLA. You either have a pattern that authorizes every reference by construction,
+or you have a ton of endpoints and hope. And this is a property you maintain, not a bug you close.
+The bottom line here is that one endpoint can have both BOLA and BFLA, and they need different fixes.
+Don't find the first one, patch it, and call the endpoint done. Ask both questions. Does this
+caller own this object? Is this caller allowed to call this function? Two questions every time.
+So let's land on what you can actually do about it. On the left here, with the BOLA fix, you want
+to verify the caller owns this specific object. Not that they're logged in. Not that they have
+customer role. That this caller owns this object. Check that the moment they ask for it. And never
+trust a client's supplied ID. The ID in the request is an input, and it's an input from someone who
+may be lying to you. With BFLA, you want to deny by default and grant function access by role on
+every call. That should ring a bell because we spent real time on it earlier in this course,
+the fail safe default. When the system doesn't know the answer, the answer is no. Most BFLA
+bugs are the exact opposite. The route is open and access control is something you remember to add.
+Get that backwards and the flaw is what happens when somebody forgets. Flip it and forgetting is
+safe. Remember to use unguessable IDs as defense in depth, not as a control itself. And here's why.
+A team gets told they have BOLA. They look at the sequential integers in their URLs and they think,
+got it, we'll switch to UUIDs. And they do. And the immediate attack gets harder because
+you can't count your way to a valid UUID. But they didn't fix anything. They just made it quieter.
+The missing ownership check is still missing and IDs leak. They show up in other API responses,
+in logs and refer headers, and in shared links, sometimes even in support tickets.
+The moment an attacker has a valid ID by any route at all, the door is open again
+because there was never a lock on it. And that brings us to the last line here,
+which is really the thesis of this whole section. The client is never the source of truth for what
+it may access. Not the ID sent, not the role in a token it's holding, not the fact that your UI
+didn't render a button. The server decides on every request every time. Trust is a conclusion
+the server reaches. It's not an assumption it starts with. All right, so let's test your knowledge.
+A logged in user calls API user me settings. It's allowed. Then changes it to API admin users all,
+and the API returns every user's record. What is this an example of? Take a moment to review
+the options, lock in your answer. The answer is B, BFLA. And I know it's tempting to think A,
+if you picked it, I get why. They did end up with the user's data. That's what came back. So it
+feels like BOLA. But here's the distinction. Classify it by check that was missing, not by
+damage that came out. What did they actually do? They reached an admin-only function that their
+role should never have been allowed to call. They didn't manipulate an object ID to reach a peer's
+record sideways. They went up. They invoked a capability above their privilege level,
+and that's a vertical arrow. That's BFLA. All right, hope you enjoyed this lesson. See you in the next one.

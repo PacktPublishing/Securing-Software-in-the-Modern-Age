@@ -1,0 +1,173 @@
+Hey folks, welcome back.
+We named the supply chain problem and laid out the six control families.
+Now we go deep on one of them,
+the one that answers what's actually wrong with what I have.
+It's called Software Composition Analysis or SCA,
+and its whole job is finding the known problems in code you already shipped or are about to.
+So what does an SCA tool actually do?
+Three things, and they build on each other.
+First, an inventory.
+It finds every component you're using,
+direct and transitive.
+That word transitive matters.
+It's not just what you choose.
+It's what your choices drag in behind them.
+Second, vulnerabilities.
+It matches those components against known issues and points you at the remediation,
+which most of the time is simply upgrade to this version.
+And third, licenses.
+It identifies your legal obligations and incompatibilities.
+That third one is the reason your legal team quietly loves this tool,
+even if they never say so.
+And keep in mind why you need it.
+Components arrive from everywhere.
+Downloads, vendors, contractors, transitive pools.
+No human is tracking all that by hand.
+To illustrate this a little better, let's head over to the board.
+So there's three foundational places that we can scan for open source packages,
+make sure that they're not vulnerable and make sure we're not packaging third party
+software that might be malicious, vulnerable or do things to our software we're not expecting.
+So three places.
+First is in the source.
+And this is the earliest place that you can really try to identify the packages that you're
+putting into your software.
+And as we stated, there's your code, your application that you build is made up of a lot
+of different software coming from a lot of different third parties.
+Not all of it's yours, obviously.
+And so we need to make sure that what we're packaging from those third parties is secure.
+So you can do that at the source level where it runs fast.
+And it's often done perhaps on laptop.
+You're not into like a real build environment at this point.
+But in your development environment, you can run scans to identify what it is that you're
+packaging into your application.
+Now, the thing is that this is the least, while it's fast, it's the least complete.
+And the reason for that is that when you look at the build, which is the next stage.
+The build is going to pull packages from basically at the build time, which means that if you
+have a range of versions that you're trying to use for a given library, the build is going
+to make the decision at build time on which ones to actually pull.
+So if you give a range of, let's say, five versions of a particular package that you're looking for,
+the build is going to take maybe the latest or one that's likely the latest.
+So you get a little bit more complete picture of what is actually being packaged in your
+application at the time.
+And it's often not what the manifest may not represent completely what the manifest from the
+development environment said.
+Because in the development environment, you might say that you want to use one particular
+version of a package.
+But in the build loop, the CI loop, it may say you have options of a couple of different
+ranges that are non-breaking ranges.
+But at the same time, the build is making that decision at that point.
+And then you have the runtime.
+The good thing about the runtime is this is basically what is actually being deployed into an
+environment. So it's going to be the most complete in the sense that.
+It has all the packages and libraries that are specific for the application to run.
+All the versions are chosen.
+This is what's actually running in a production environment.
+And so this is where base images come in that may be pulling in packages from third parties or
+you're getting your base image from a repository or registry.
+And the vendor code is coming in here.
+And it could be things that maybe the build or the package manager in the earlier process has
+never even really solved.
+So this is going to be the most accurate.
+But hardest to act on because.
+Because once you're in production, it's a little bit harder to make a change in the package at that time.
+You know, when you want to make a change, you want to do that, obviously, at the source or at the build.
+And there's not a right spot to necessarily do this.
+The point is to know where these different choke points are in the process of getting your application out to a production
+environment. Understand where those choke points are.
+Understand where you can leverage certain scanning and tools and be able to make an adjustment should
+something be found that needs to be replaced.
+Let's ground this in a real tool you can actually run for free.
+OWASP dependency check is open source and it's the reference implementation of this whole idea.
+If you want to understand SCA, this is the one to learn on.
+It scans your build dependencies across most of the common languages.
+It matches them against the National Vulnerability Database, the big public one, and it's free, well understood,
+and honestly good enough to learn the concept on before anyone asks you to pay for something fancier.
+When we get to the commercial tools later in this lecture, they're all doing what this tool does, just with more on top.
+Here are the two identifiers that make it work and matching one to the other is quite literally the whole job.
+On one side, CPE, Common Platform Enumeration.
+It names a product, vendor, product, version.
+It answers the question, what is this thing?
+On the other side, CPE, Common Vulnerabilities and Exposures.
+It names one specific vulnerability and each CPE entry lists the products it affects.
+It answers, what's wrong with it?
+So the tool takes the CPE for something you have and looks for the CPE that lists the CPE as affected.
+What is this thing and what's wrong with it?
+So match the two and you found your vulnerability.
+Simple in theory.
+Let's head over to the board again.
+So I want to return to this a little bit and understand or help sort of define how package managers
+and how these scanners actually detect issues with the code or issues with the package
+that you're potentially going to deliver to a production environment.
+So the first step is, you know, to collect.
+And collect means you're going to get the manifest, the metadata, some of the named pairs.
+You're going to collect basically the information about what is actually
+targeted to go into a production environment in terms of the packages that have been chosen.
+And then you want to build the case.
+And that means which vendor is this, which product, which version.
+You want to understand what actually is each of the packages that are inside the manifest.
+And that goes back to what we talked about with the CPE.
+You want to identify the specific package that's been that the manifest calls out.
+And you want to then guess.
+Well, you don't want to guess, but you want to know which product.
+And the challenge here is that if you guess too loosely or if you pick,
+I don't want to say pick or guess, but, you know, too loosely means that you might have a false positive.
+And false, you know, that just means that maybe you're being a little bit broad in the particular
+package. You're saying, you know, any version, you know, X dot X is vulnerable,
+but maybe this is a particular, the version that you packaged is a particular hot fixed version
+that doesn't carry the same vulnerability.
+So you want to be very narrow in making sure that that you pick the right CPE, you know,
+to know which actual CPE impacts that CPE.
+It's a lot of acronyms. And then if you guess too tight.
+You might have a false negative.
+And that means that, you know, there's a real flaw, but you never matched on the right version.
+And again, this could be that you're narrowing in on a very specific hot fixed level or something like that,
+but you miss the wider opportunity there that there's other versions of that product that are actually vulnerable.
+And so once you know, like I have the product, I got it properly scoped, it's not too tight, not too loose.
+You want to look up known flaws.
+And that's what your package manager is going to do.
+Your SCA tool is going to go out to the NBD or other types of databases and find the associated CVEs that are that are
+impacting this particular product or CPE.
+And in general, that's how these package managers look for vulnerable or known vulnerable packages within that
+pipeline that you're building.
+So if the open source tool teaches the concept, what do the teams pay for?
+Four things. And it's worth knowing what you're actually buying.
+Curated vulnerability data. Faster and broader than the public source alone.
+Reachability analysis. And this one's genuinely valuable.
+It asks, is this vulnerable code path actually called in your app?
+Because the vulnerability in your code you never execute is a very different priority than the one in your hot path.
+Next, developer workflow integration.
+So findings show up where the work happens in the IDE and the pull request.
+Instead of in a report, nobody opens.
+And combined analysis. So composition, code and runtime all in one view.
+But hold on to this. The concept is identical to the free tool.
+You're paying for accuracy, reachability and convenience, not for a different idea.
+So here's a warning. An SCA tool finds known vulnerabilities and known is the key word here.
+That has consequences that people sometimes miss.
+A clean report doesn't mean your software is safe.
+It means nobody has reported a problem yet.
+Unknown vulnerabilities look identical to no vulnerabilities.
+The report is empty in both cases.
+A malicious package published an hour ago is in no database, so it comes back clean.
+And here's something else to grab onto.
+Coverage of a database is not the same as safety.
+SCA tells you about the problems the world already knows about.
+It is completely blind to the ones it doesn't.
+That's not a flaw in the tool. It's the edge of the tool.
+And knowing where that edge is, is a skill.
+All right, it's time to test your knowledge.
+So we have two SCA tools that scan the same project.
+One reports 14 vulnerable components, the other reports nine.
+Neither tool is misconfigured.
+What is the most likely explanation?
+Take a moment to review the options, lock in your answer.
+The answer is B, they infer different product identities
+from the same ambiguous evidence.
+Each tool had to guess the CPE for some component with vague metadata
+and guess differently.
+And so they match different CPEs, same project,
+different guesses, different counts.
+So the real lesson, SCA isn't a precise science.
+It's a matching problem built on identifiers that are sometimes a guess.
+Two honest tools can disagree and neither is actually broken.
+So next we move from finding what's wrong to proving what's genuine.
+Hope you enjoyed this lecture. I'll see you in the next one.

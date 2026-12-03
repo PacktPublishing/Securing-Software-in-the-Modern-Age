@@ -1,0 +1,150 @@
+All right, folks, this is one of the two brand new categories in 2025, and it landed at number
+three, software supply chain failure.
+Let's talk about why it showed up and why it ranks so high so fast.
+First the lineage, because if you looked at an older top 10, you'll recognize an ancestor
+here, and you might assume this is just a rename.
+It actually isn't.
+Until 2021, the category was vulnerable and outdated components, and the question it asked
+was do your dependencies have known flaws?
+That's a patching problem.
+You scan, you find the outdated library, you upgrade it, you're done.
+Unpleasant at scale, but conceptually simple.
+From 2025, it's software supply chain failures, and the question is completely different.
+So has anything you trust been turned against you?
+That's a different question.
+There's no patch for that.
+Nothing is out of date.
+The dependency is current.
+It's signed, it installs cleanly, and it's doing exactly what its new owner intends.
+And the scope widened too.
+It's not just dependencies anymore, it's dependencies, build systems, and the infrastructure
+that distributes them.
+The whole path from someone's keyboard to your production environment.
+So look here at this flow.
+You have a developer's workstation, source repository, CICD build, and deployment.
+Now where are your defenses at?
+For most teams, everything points at the right-hand end, deployment, production, WAFs, runtime
+protection, network controls, monitoring.
+And that's rational because that's the end exposed to the internet.
+These attacks rarely start in production.
+They begin on the developer's workstation.
+The compromise happens at the left end, where trust originates, and then it rides the pipeline
+down.
+And here's the nasty part.
+By the time it arrives in production, it's legitimate.
+Your build signed it, your pipeline promoted it, every downstream check says it's fine,
+and every downstream check is correct.
+Three points on that flow, three shapes.
+The source, compromised development environments, somebody's laptop, somebody's credentials.
+The dependency, typo-squatting, and hijacked packages.
+Polyfill.io is the example, and we'll walk that one in detail here in a little bit.
+And then the factory, leaked secrets and compromised build tools.
+SolarWinds is the name everyone knows here.
+Attackers got into the build system itself, so malicious code was inserted during compilation
+and shipped out signed and trusted to thousands of customers.
+And the reality line at the bottom here is the multiplier.
+Modern software depends on external libraries, so one poisoned dependency propagates across
+thousands of downstream applications.
+The attacker doesn't need to know who any of them are.
+So let me pull these apart a little bit, because the three are genuinely different problems.
+With the dependency, this is a package you installed, and it's no longer what it was.
+Ownership changes, accounts get hijacked, names get imitated.
+Now think about your code change.
+The thing at the other end of your dependency line changed.
+The maintainer.
+And this one is one that surprises a lot of people.
+One unpaid person holds the keys to something enormous.
+An extraordinary amount of the world's software rests on projects maintained by a single individual
+in their spare time, for free, for years.
+So that person got tired and handed the project to a stranger who volunteered to help.
+And that's a real attack path.
+No exploit, no vulnerability.
+Somebody offered to take over maintenance, and the exhausted maintainer said yes.
+There is no scanner that has an opinion about that.
+And then the factory.
+Leak credentials and compromised build tools.
+Malicious code arrives already signed, which means every verification step downstream passes.
+And then the line that defines the whole category.
+None of these require a vulnerability in your actual code.
+You have a perfect code, fully reviewed, fully tested, zero findings, and every one of these
+still works.
+So let's look at a real example.
+The Polyfill IO.
+February 2024.
+The domain and the repository change hands.
+New owner and the original author, publicly on the record, tells people to remove it.
+He says, I never controlled this domain.
+Take it out of your sites.
+June 2024, the service starts serving malicious code selectively.
+Mobile visitors only, avoiding admin users with delayed execution.
+Built to be hard to notice.
+In June 2024, researchers publish.
+Registrars and content networks intervene within days.
+Today, tens of thousands of pages still embedded.
+Now, go back to row one, because that's the row that matters.
+The author told everyone to stop using it, in public, four months before there was any
+evidence of anything, and almost nobody moved.
+That's not a technical failure.
+That's what happens when a dependency is invisible until it breaks.
+Nobody was watching that repository.
+We had a process for the maintainer of a script when our site said something concerning.
+It was a one-line script tag somebody added years ago, and it's just kept on working.
+And here's the connection.
+A content security policy would not have saved you.
+Every site running that script had the domain on its allow list, deliberately, correctly,
+because the script was supposed to be there.
+An allow list trusts a location, and a location is exactly what got taken over.
+What would have caught it is sub-resource integrity, in other words, pinning a hash
+instead of an origin, because the file changed and the hash wouldn't have matched.
+So what should we do about all this?
+Well, implement S-bombs.
+Know what's actually running in your software.
+Validate provenance.
+Check signatures and check sums.
+Source control discipline.
+Never run scripts from unknown origins.
+Pin your dependencies, in other words, locked versions.
+Never trust the latest.
+Want least privilege on who can publish packages.
+Make sure you validate your infrastructure as code and isolate build infrastructure.
+You want to scan beyond CVEs for malware and suspicious behavior, not just known vulnerabilities.
+Look for drift using detection tools on build artifacts.
+And maintain our health.
+You want to block abandoned or zombie packages.
+Nine controls.
+We'll talk more about these later in the course.
+What I want you to see right now is the shape of them, because they all point the same direction.
+Integrity is the new perimeter.
+The boundary that matters is no longer where your network ends.
+It's whether the things inside it are genuine.
+And the question at the bottom is the one to leave with.
+It's no longer whether it's vulnerable, but whether it's what it claims to be.
+Those are completely different questions.
+Vulnerable is about flaws.
+Authentic is about identity.
+And almost every tool most teams own answer the first one.
+All right, so a quick knowledge check.
+A team scans dependencies on every build and has zero known vulnerable packages.
+A library they depend on is handed to a new maintainer who ships a release containing
+malicious code.
+What does the next scan report?
+Take a moment here to pause and think about your answer.
+The answer is C, nothing.
+There's no known vulnerability to match against.
+And I want to be clear here.
+The scanner is working perfectly.
+It's doing precisely what it was built to do.
+It compares what you have installed against a database of things known to be broken.
+Nobody has reported this one because it shipped an hour ago and was published by a legitimate
+current owner of the package.
+The package is current.
+The signature is valid.
+Version is latest.
+Scan is clean.
+So everything is green.
+Now, connect that to something that we've discussed before.
+Our tooling structurally cannot see this.
+A scanner can tell you a query is imparametized.
+It cannot tell you a maintainer handed over the keys.
+Next up, we'll discuss cryptographic failures.
+I'll see you in the next lecture.

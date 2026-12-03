@@ -1,0 +1,124 @@
+Hey folks, welcome back and in this section we're going to talk about software or data
+integrity failures. This holds the eighth place unchanged from 2021. So remember this does say
+software or data integrity failures. Those are two separate things this category covers and you'll
+see why in a moment. Let's deal with the obvious question of why this is a separate category.
+This sounds identical to previous OWASP sections that we covered. This sounds identical to supply
+chain and security and you might be drawing some comparisons there. But supply chain is about what
+you bring in. Dependencies, build tools, the pipeline, chose them once at build time by your
+team deliberately. There's a moment you can point to where somebody decided to add that library.
+This category is about what you accept. Data, objects and updates arriving at runtime.
+Trusted by code, you wrote. So the difference is when the trust decision happens and who makes it.
+A dependency is a decision a human made once on purpose. This category is about decisions your
+application makes continuously thousands of times a second in production and usually without anybody
+realizing a decision is being made at all. And the last part here is important to keep a hold of.
+One is about your sources, the other is about your assumptions. So here's the assumption. It's
+almost never written down anywhere and it's almost always present. If it arrived in the expected
+format, it must be legitimate. Applications do this constantly. Something comes in, it parses
+cleanly, all the fields are there, the types are right, so it gets processed. And when we say it
+parsed quietly, that's like saying it's trustworthy. Those are completely unrelated properties. An
+attacker who understands your format can produce something perfectly well-formed. In fact, they'll
+produce something better formed than most of your real traffic because they're constructing it
+deliberately. Format is not provenance. Structure is not trust. And connect this back to insecure
+design for a second. Nobody ever wrote a requirement saying trust anything that parses.
+No ticket said that, no architect approved that. But that's what the system does, which makes it a
+design decision that was never consciously made. And those are the hardest kind to find because
+there's no document to review. Three concrete shapes. De-serialization. These are stored bytes
+becoming live objects. The incoming data decides what gets constructed. So let's unpack that
+because it's the mechanism most associated with this category. Serialization turns a live object
+into bytes so you can store it or send it. De-serialization turns bytes back into a live
+object. Straightforward and enormously useful. Now, if those bytes came from somewhere you don't
+control, you are letting a stranger influence what your program builds in memory. Not what data it
+holds. It's what objects it constructs. In some frameworks, that's close to letting them choose
+which code runs. Unsigned updates. Code downloaded and run without verification. Anyone who could
+answer the request can ship you anything. If your application auto-updates over a channel,
+nobody's verifying, then whoever controls that channel, controls your application.
+Client side state. Totals, roles, and prices sent to the browser and back. Return modified
+and accepted as given. A third one is the most common and most mundane. And it's why the phrase
+never trust the client is a rule rather than a suggestion. If a price lives in a hidden form
+field, the price is now editable by the customer. Not because anything was hacked, because you put
+it somewhere they control and ask for it back. In each case, the application asks no question.
+That's a through line. So to illustrate this a little better, let's head over to the board.
+So one of the things I want to focus in on here in this particular section is around
+how code goes from, you know, the developer's environment out to a production environment.
+So, you know, we have our developer here who is developing code. And along the way, there's a build
+and then we also have, let's say, a test.
+And then we have, you know, delivery deploy.
+And the point here is that, you know, there's multiple different sort of stops along the way
+of going from a development environment out to a production environment where it actually gets run.
+And when we look at the code commit that happens here in the dev, the developer is working on code.
+They commit it into the CI, you know, this here is really sort of the CI part of the CI CD.
+And here is more like the CD part of the CI CD.
+And so when we look at the dev portion of the CI CD, you're really concerned here about any kind of malicious
+code that could potentially get into that repository. And so that malicious code could come from
+third parties, whether you're pulling in libraries from third parties, or you're going out the stack
+overflow and you're grabbing code and you're integrating it into your project that you're
+building now with AI and code, you know, AI assisted coding. There's been plenty of stories of,
+you know, code being suggested that is insecure or just outright malicious being injected into
+developers' projects. And so, you know, you have concerns there, we'll say AI assisted
+as well. But you have, you know, all these possible avenues of code getting into the
+developer's environment, which then goes into that build process. And the build process is
+essentially packaging that up so that it can be used, can actually be sent to a test environment
+and tested. And so you want to make sure that any of the code that you're picking up has been
+properly signed. You want to make sure that the organization that is, like if you're using
+third party software, that the organization is actually in good standing, that they're not
+just some single maintainer from somewhere, that, you know, they might be no longer available in a
+couple months because they go off and do something else and now you're stuck using a library that's
+not supported anymore. You want to make sure you're getting it again from reputable sources
+and so forth. And we'll talk more about, you know, that supply chain when it comes to
+third parties and ensuring that you have things like SBOM and Salsa and stuff like that in place.
+But the bottom line here is that the code, you know, that you're getting to build your project
+can come from a lot of different sources. You need to validate that the actual code that you're
+integrating into your build pipeline is coming from a secure source. And so the other thing too
+is when we're talking about the testing, you want to ensure that you're scanning any of the
+libraries that are coming in or the components that you're pulling into that process or into that
+build. And the goal here is to make sure that those packages are not
+including additional security issues into your overall package. So we'll say SBOM,
+open source scanning and so forth. And then when you deploy or even before the deploy,
+you know, there's going to be patching
+that needs to occur. So that means that, you know, in this patching that's really just sort of
+doesn't really fall on a specific sort of gate here. But, you know, the bottom line here is
+that you want to make sure that if you do have, you know, libraries that come out of that open
+source scan that need to be updated, that you're actually patching them, you may need to go back
+into the development process to ensure that, you know, nothing else is breaking or that you
+don't have any regressions that have been introduced by pulling in like a newer version of that
+piece of software. But the bottom line is there, you know, if you do find something in testing,
+you want to patch that software, make sure that you're using the most secure version of that
+software when you're actually going to deploy and deliver. But the other thing too, where we
+do the patching is obviously, I shouldn't say production, but, you know, before it gets out
+into a production environment or while it's in production environment, hopefully you're
+constantly scanning your open source software, making sure that there's no vulnerable versions.
+But it's possible that even after the software gets out into production, that there's going to
+be a vulnerable version of that or the version of that software that you're running could become
+vulnerable in a future date when somebody discovers a security issue with the version that's out there.
+Which means that if that is discovered, you're going back again, same thing with if you find it
+here in test, you want to make sure that you're picking up the most recent version of that
+software, you're patching it, making sure that there's no regressions, you're going through
+this pipeline again. So that patching actually needs to occur really throughout this pipeline
+to make sure that you're maintaining secure versions of the open source software that you're
+running. And that can happen again, a discovery in production environment, in your test environment,
+or even when you're doing your development itself. So how do we protect? Well, we have four options.
+One, sign what leaves, verify what returns. A signature survives the gap. If something has
+to go out to a client and come back, at least you'll know whether it changed. Two, keep state
+on the server. And this can be considered one of the strongest controls and often overlooked.
+A huge amount of this category simply evaporates if the sensitive value never leaves in the first
+place. The server can look up the price. It doesn't need the browser to remind it. Three,
+constrain what can be reconstructed. Prefer plain formats over live objects. If you're
+moving data, move data. JSON, a simple structure, not a serialized object graph that reconstructs
+arbitrary classes. And where you can't avoid it, restrict which types are allowed to be created.
+And then last, assume anything the client held was edited, not might have, was. Design as though
+every value that came back from a browser was typed by an adversary, because for the values
+that matter, eventually it will be. That fourth one is the working assumption everything else
+follows from. All right, so this one's a little tricky, so read the stem carefully. A checkout
+stores the cart total in a signed cookie. The signature is valid and the format is correct.
+The customer changes the total and the application accepts it. What went wrong? Pause and pick.
+The answer is C. The cart total should never have been stored client side.
+And I know a lot of you went to B. They never verified the signature. That's the natural answer
+and it's why the stem goes the way it did. Go back and read it. The signature is valid. Signature
+verification isn't the failure here. It happened and it passed. So what's wrong? Signing solves
+tampering. It tells you whether something changed between when you sent it and when it came back.
+That's genuinely useful, but it doesn't solve the deeper problem, which is that the authoritative
+copy of a price is sitting in a place the customer controls. And the server can just calculate the
+total. It has the cart. It has the prices. It never needed to ask the browser what the total was. The
+safest version of that whole journey is the one where the value never leaves, which is move number
+two on the last slide. All right, so next up we're going to cover security logging and alerting
+failures. So I'll see you in the next lecture.

@@ -1,0 +1,168 @@
+Welcome back. This is the end of cloud,
+so we're not learning anything new.
+We're going to stand back and see what
+the whole section was really about.
+It turns out it was about one thing.
+Here's the reframe I want to leave you with,
+and it recolors everything we did.
+This section was never really
+a list of controls to switch on.
+It was a set of decisions somebody made.
+Every single topic we covered,
+the line, the identity, the network, the key,
+each one came down to a person or a default deciding something.
+Look at the character of these decisions,
+because some of them your cloud provider makes for you.
+Fine, those are handled,
+but most of them get made once quickly by one person.
+The engineer unblocking a deploy,
+whoever ran the setup wizard,
+whoever filled in the form,
+and almost none of them are ever revisited.
+They get made in a hurry,
+and then they just stand for years unquestioned.
+That's the real shape of cloud security,
+not a wall you built.
+A pile of quiet decisions,
+most of them made once and never looked at again.
+So hold on to that because everything else
+in this wrap-up follows from it.
+So where do those decisions actually get made?
+They cluster at six moments in a system's life.
+Before you build, you decide what you hold
+and what it's worth.
+That's classification.
+When you buy, you decide which service
+and where the line falls between you and the provider.
+When you grant, who reaches what and for how long?
+That's identity.
+When you connect, what may talk to what?
+That's the network.
+When you store, who holds the key and who has a copy?
+And after you ship, what's still true and who's watching?
+That's detection and posture.
+Five out of six of those happen before anything is running.
+Almost all of your security posture is decided
+before a single request is ever served
+in design, in procurement, in setup,
+which means by the time the system is live
+and you're watching dashboards,
+the decision that actually mattered
+were mostly already made.
+Security in the cloud is front-loaded,
+whether you treat it that way or not.
+So let me show you the honest version
+of who makes these decisions,
+not the org chart, the reality.
+Because on paper, there's a careful owner for each.
+So what data we hold and its class,
+that's decided by whoever filled in the form,
+rarely revisited.
+Which service and its boundary?
+An engineer picking something that fit the problem
+in front of them that day.
+What this identity may reach?
+That's whoever was unblocking a deploy that afternoon
+and needed it to work.
+What may talk to what?
+Often nobody decided it was a default.
+And who holds the key?
+Well, whoever ran the setup wizard.
+So not one of those is a considered
+reviewed security decision.
+Everyone is a person solving an immediate problem.
+Ship the feature, unblock the deploy, finish the setup.
+And the security posture fell out as a side effect of that.
+These are competent engineers
+doing their jobs under time pressure.
+So these decisions go wrong in two very different ways.
+And the difference is the most important idea in the wrap-up.
+On the left, decided badly.
+Somebody chose and chose wrong.
+The good news about this kind, it's visible.
+It shows up in a review, a scan, an audit.
+Something is there to find.
+And once you find it, you fix it.
+On the right, never decided.
+The default held and nobody noticed.
+And this kind is invisible.
+Invisible to a review because nothing looks wrong.
+There's no bad choice sitting in the config to flag.
+There's just an absence, a question nobody asked.
+It's fixable only by someone thinking
+to ask the question in the first place.
+Almost every incident we studied was on the right.
+Not somebody configuring a control wrong,
+somebody never deciding at all.
+And the default carrying them somewhere dangerous.
+The over permissive network rule that was just a default.
+That trust policy, the checked issuer,
+an audience because that's what the wizard set up.
+The public bucket, nobody chose to make public.
+The dangerous failures in the cloud
+aren't usually the decisions made badly.
+They're decisions never made.
+And those are exactly the ones your reviews and scans
+are worth the catching because there's nothing wrong to see.
+So if this section was about decisions made carelessly,
+here are four habits that turn that around.
+And each one is a direct answer
+to something we just covered.
+One, ask where the line falls for each service
+before you build on it.
+Not once globally.
+Every service, every time.
+Two, treat every default as a decision
+somebody made on your behalf.
+A default is in the absence of a decision.
+It's a decision someone else made
+and you inherited silently.
+Three, narrow the assertion.
+Whether it's a policy, a route or a trust.
+Every time you grant something, grant less.
+This is that reachability thesis,
+the segmentation thesis, the federation thesis,
+all in the same move.
+And then four, expect to be wrong about what matters.
+And instrument for it because you will make a bad call.
+So build the detection that tells you which one.
+So what's this mean?
+Well, you wanna ask, treat defaults as decisions,
+narrow and expect to be wrong.
+Four habits and every one of them
+is really the same instruction.
+Make the decision on purpose out loud
+where someone can see it instead of a default
+making it for you silently.
+All right, let's test your knowledge.
+The cloud estate passes every benchmark check,
+has no critical findings
+and is fully compliant with its chosen framework.
+What has it demonstrated?
+Take a moment to review the options, lock in your answer.
+The answer is D, that the decision somebody thought to check
+are the right ones, nothing more.
+And here's why.
+The benchmark is a list of decisions
+that somebody chose the right to check for.
+When your estate passes it clean, that's real
+and it's worth having.
+Every check decision holds.
+But read what it does not tell you.
+It says nothing about the decisions
+nobody thought to check.
+Remember, the incidents in this section
+weren't the decisions made badly.
+Those get caught by exactly this kind of scan.
+They were the decisions never made,
+the defaults that held because nobody asked.
+A benchmark is by its nature,
+a list of questions someone thought to ask.
+Okay, that's it for the cloud.
+From the line between you and your provider,
+through identity, network, data, detection and posture,
+all of it.
+In the end, a set of decisions.
+Make them on purpose.
+Great work through the section
+and I'll see you in the next one.

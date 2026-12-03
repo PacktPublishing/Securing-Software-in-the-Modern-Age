@@ -1,0 +1,170 @@
+Welcome back.
+We talked about knowing what's wrong with your components
+and proving how they were built.
+This lecture is about the thing
+all of them quietly depends on,
+actually having a list of what you shipped.
+It's called a software bill of materials, an SBOM,
+and the whole idea is knowing what you shipped
+before you need to know.
+Let me give you a scenario.
+Critical vulnerability drops on a Friday afternoon,
+log for J or something like that.
+The only question that matters is, are you affected?
+And here's the split that defines this whole lecture.
+A team without an inventory spends days finding out,
+crepping through repos, pinging developers, and guessing.
+A team with one answers in minutes,
+same vulnerability, same Friday.
+The difference isn't skill or heroics,
+it's whether they did the boring work
+of writing down what they had before an emergency.
+That's the entire value proposition
+and everything else today is mechanics.
+So what is it precisely?
+Well, it's a formal machine readable inventory
+of your components and dependencies.
+And each of those words is doing work.
+It includes information about the components
+and the relationships, not just the flat list.
+It's either comprehensive or it's explicit
+about where it isn't.
+A good SBOM tells you its own blind spots.
+And the word to underline, machine readable.
+That's the requirement, not the nice to have.
+A PDF a human reads is not an SBOM.
+The entire point is that a tool can ingest it,
+cross-reference it against the vulnerability feed
+and answer the Friday question automatically.
+If a person has to read it,
+it doesn't scale to the moment you actually need it.
+Now here's a subtlety that trips people up
+and is genuinely important.
+There's a gap between what we intend to be in our software
+and what's actually there.
+Watch it move across the life cycle.
+Generated at design, you capture what's planned.
+At source, the dev environment.
+At build, what's actually pulled in while building.
+Analyzed, derived after the fact
+from the finished artifact.
+Deployed, what's actually present on the system.
+And then runtime, what the running system
+is genuinely loading.
+Each stage sees something the earlier one couldn't.
+A design time SBOM lists intentions.
+A runtime SBOM catches the library
+that snuck in that nobody planned for.
+Neither is the SBOM.
+They answer different questions.
+And knowing which one you're holding is the skill.
+So there's a baseline from what every SBOM should carry
+and it's worth knowing the shape of it,
+not memorizing the list.
+First, supplier name, who made the component.
+Then component name, what they actually called it.
+Then version, which release.
+Then other unique identifiers,
+the lookup keys that let a tool find it in a database.
+Then dependency relationship,
+that component X lives inside software Y.
+Author of the SBOM data.
+And note, that may not be the supplier.
+Could be whoever assembled the record.
+And last, a timestamp, when it was assembled.
+Because an SBOM goes stale the moment the software changes.
+So seven fields, that's the floor, not the ceiling.
+There are three main formats
+and here's the trick to keeping them straight.
+Each one was born somewhere different
+and its birthplace explains what it's good at.
+SBDX came from licensing and compliance world.
+So it's strong on files, licenses and provenance.
+And it's the one procurement teams
+and regulators tend to cite.
+Cyclone DX came from security, specifically from OWASP.
+So it's strong on vulnerability and exploitability.
+And it's built for automation and pipelines.
+And then SWID came from asset management.
+It's strong on what's installed where.
+Their origins explain their emphasis.
+You don't pick a favorite,
+you recognize which one you're looking at
+and why it emphasizes what it does.
+Okay, quickly, what these actually look like
+because they're less intimidating than they sound.
+Here's SBDX.
+Notice it's hierarchical.
+There's the document, the top level package, Acme web app
+and nested under it, the packages it pulls in.
+Express, Lodash, OpenSSL.
+And at the bottom a file with a generated from link
+back to its source.
+You're reading a tree of what contains what
+and their relationships from the definition earlier.
+And here's Cyclone DX.
+And I want you to notice two fields
+because they're the security first DNA showing through.
+First, Perl, package URL.
+One identifier format that works across every ecosystem.
+NPM, Maven, PyPy, whatever.
+Package NPM Lodash at 4.17.21.
+Unambiguous and a tool can match it instantly.
+Remember the CPE matching mess from the SCA lecture
+where identity was a guess?
+Perl is the industry trying to kill that ambiguity
+at the source.
+Second, hashes.
+So you can verify you actually got what the record describes,
+not a substituted copy.
+Identity and integrity baked into the format.
+And here's SWID briefly.
+You should recognize it, not memorize it.
+It's a tag, it's an ISO standard.
+And the key thing is where it lives.
+Installed alongside the software itself on the machine.
+It answers what is on this machine,
+not what is in the build,
+which is the asset management heritage showing through.
+It's the least used of the three in application security.
+So file it under recognize it if you see it and move on.
+Now the most important idea in this lecture.
+And it's a discipline that separates people who have S-bombs
+from people who use them well.
+Walk these four steps.
+One, an S-bomb says the component is there.
+Two, a vulnerability feed says that component
+has a known flaw.
+Three, and this is the gap everyone skips.
+Neither of those tell you whether
+you're actually exploitable through it.
+The vulnerable function might never be called.
+The path might be unreachable.
+The feature might be disabled.
+And four, VEX, vulnerability, exploitability, exchange,
+is how that last question gets communicated.
+So the chain is S-bomb says what's present,
+the feed says what's flawed,
+and VEX says what actually matters.
+An inventory is not a verdict,
+it's an input to one.
+All right, let's test your knowledge.
+An organization has an S-bomb for every application.
+A critical vulnerability is announced
+in a widely used library.
+Within minutes, they determine it is present
+in 200 applications.
+What have they learned?
+Take a moment to review the options, lock in your answer.
+The answer is D.
+They learn which application contains it
+and nothing yet about which are actually exploitable.
+So here's the takeaway that ties this lecture together.
+The S-bomb did exactly what it's for.
+It turned a days long scramble into a minutes long query,
+but an inventory tells you where to look, not what to fix.
+Presence, then exploitability, then action in that order.
+So next we'll put this to work
+with the tooling that manages it at scale,
+dependency track and Cyclone DX.
+I'll see you there.

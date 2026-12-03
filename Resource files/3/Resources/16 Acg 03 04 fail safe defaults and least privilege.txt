@@ -1,0 +1,192 @@
+Hey folks, welcome back.
+So let's check in on where we're at for right now.
+You know why we layer, you know what a control is, you know where controls go, and how much
+there is to defend.
+Today's question is the one hiding under all of those.
+How should a control behave?
+What should it do when nobody's decided anything?
+And what should it do when it breaks?
+Two principles answer that.
+So something to keep in mind, controls fail.
+The WAF got obfuscated passed, patching took weeks.
+That's not pessimism, that's the design assumption.
+And once you accept it, a new kind of question appears.
+Not which control should I buy, but what happens in the moment my control isn't working.
+That's what design principles are.
+Decisions about behavior that hold even during failure.
+Products come and go, principles are what you configure, the products to obey.
+So we're going to talk about two principles that come from that paper we referenced before
+from Salser and Schroeder, published in 1975.
+Before the web, before the PC as you know it.
+Every framework we covered in the NIST lecture, every product on the Log4Shelf board, all
+of it downstream of design principles, two researchers wrote down 50 years ago, and they
+still apply today.
+So principle one, failsafe defaults.
+The default answer is no.
+And here's the precise version.
+Base access decisions on permission, not exclusion.
+Don't build a list of who's forbidden and admit everyone else.
+Don't build a list of who's allowed and deny everyone else.
+The difference sounds academic until you ask one question.
+What happens to someone you never thought about?
+It's an exclusion system.
+The person you forgot gets in.
+In a permission system, the person you forgot gets denied.
+Your mistakes fail in your favor.
+And the principle earns its name in a failure case.
+When the check crashes, errors, or times out, the system must land closed, not open.
+Think about what an error actually means.
+The code that was supposed to decide never got to decide.
+If your system interprets no decision as yes, every crash, every time out, every unhandled
+exception becomes a skeleton key.
+Failsafe protects people and availability.
+When the power dies, fire doors unlock because trapping humans in a burning building to protect
+the furniture is the wrong trade-off every time.
+Failsecure protects assets.
+When the power dies, the bank vaults stay locked.
+The fire door is trapped inside a vault, and the whole point of the vault is that it doesn't
+open on a technicality.
+Neither is the right answer.
+There are answers to different questions.
+What are you protecting, and what does failure cost?
+The fire door and the vault door can be 10 feet apart in the same building, and both
+be correct.
+So here's the line to keep.
+Every failure is a choice between the two.
+Make it on purpose at design time.
+The disasters don't come from choosing wrong, they come from not choosing.
+From a default, nobody picked.
+Buried in an error handler, nobody read.
+Deciding your failure, behavior by accident.
+So what does deny by default look like on an actual day?
+Five places you'll meet it.
+One, allow list over block list.
+Permit the known, deny the rest.
+A block list is you claiming to know every bad thing in advance.
+You don't.
+An allow list only requires you to know your own system.
+The default denied firewall.
+Nothing moves until a rule says so.
+Every rule is a documented decision.
+There is no traffic nobody decided about.
+Three, new user, new service, zero permissions on day one.
+Everything they can eventually do, someone deliberately granted.
+Four, error handling.
+The exception path denies always.
+Whatever went wrong upstream, the catch block's answer is no.
+And five, feature flags off until deliberately on.
+Strip the code dark, light it up on purpose.
+One thread through all five.
+Default deny converts for getting into safety.
+For every system you build, ask it one question.
+What happens to the case I didn't think of?
+If the answer isn't denied, you've got homework.
+Principle two, least privilege.
+Every user, every process, every component gets the minimum access needed to do its job.
+No more.
+And not for longer than needed.
+That second clause gets forgotten and it matters.
+Privilege has a scope and a clock.
+Notice it says process and component, not just user.
+People privilege gets all the attention, but your app runs as some identity, touches the
+database as some account, calls APIs with some token.
+Software has privileges too, and software outnumbers people.
+Think of this as a ticket.
+A ticket admits you to one show, one seat, one night.
+It's not a lifetime backstage pass, and nobody's offended by that.
+The question when granting access is never what's convenient.
+It's how every other privileged account in history got that way.
+The question is what's required, and the honest answer is usually very small.
+So here's the part that makes least privilege interesting rather than just tidy.
+It's a control that assumes it will be needed after something else has already failed.
+So least privilege doesn't stop the breach.
+It shrinks what the breach is worth.
+So play this out.
+Your app gets compromised.
+Attackers running code, game over?
+Depends entirely on what the app's identity could touch.
+If it held a do-everything database account, crown jewels are probably gone.
+If it held a minimal account that reads three tables, the attacker owns a sliver.
+Same breach, radically different bill.
+Remember that locked is least privilege, non-root, minimal account, nowhere to spread.
+The mindset shifts underneath.
+Assume compromise, then ask how far it spreads.
+Least privilege isn't a state you reach.
+It's a state you maintain, because privilege, left alone, only grows.
+And here's how it happens.
+No one ever decides it.
+Someone joins a project, gets access, the project ends.
+Access stays.
+They change roles, new access added, old access kept, just in case.
+Five years later, they can touch half the company and every single grant made sense
+on the day it was made.
+That's privilege creep.
+Every role change adds, but nothing gets subtracted.
+So remember, compensating control.
+Temporary stays forever.
+Tax surface?
+Accumulates silently.
+Nobody's job is subtracting.
+Now privilege piles up, never shrinks.
+And keep this truth in mind.
+Security debt accumulates by default.
+Subtraction always takes a decision and nobody's paid to decide.
+So this treatment is boring on purpose.
+Review, recertify, revoke, on a schedule, out on a whim, calendar driven, because when
+someone gets around to it is how we got here.
+So what does this look like when it's implemented?
+Surface accounts scope to one job each.
+When one leaks, the attacker gets one job's worth of access and the audit log tells you
+exactly which job.
+Database accounts per function, so an app that reads can't drop.
+The report generator holds read-only on the tables it reports on, and a compromised report
+generator is a very boring prize.
+Containers run as non-root.
+That's the locked room we talked about before with Log4Shell.
+Built in one line of Dockerfile.
+Token scoped, short-lived, and expiring.
+A stolen credential with an expiry is a closing window.
+Without one, it's a permanent key.
+So remember, privilege has a clock.
+An admin writes just in time, not just in case.
+Elevate for the task, expire afterwards.
+Standing admin access is exactly the just in case the creep is made of.
+None of these are exotic.
+Everyone is available in the stack you already run.
+Knowing this and living it is the gap between most breach reports and a quiet day.
+All right, so let's put the pair together, because the two halves of one worldview.
+Fail safe defaults set the starting answer no.
+Before anyone asks, before anything is granted.
+Before the system even knows who you are.
+The answer already exists, and it's deny.
+Least privilege sets the ceiling.
+When you do grant, grant the minimum that works for the shortest time that it works.
+So one motion, start at zero, grant the minimum, return to zero on failure.
+Zero is home.
+This is the exception, deliberate, scoped, temporary, and the system falls back to zero
+whenever anything goes wrong.
+Let's recall the scaffolding.
+How much is your surface?
+Where are your boundaries?
+The what?
+The control grid.
+And now how they behave, start at no, grant the minimum.
+One question that might still be hanging.
+Once you're inside, you're trusted.
+What happens if someone takes start at zero seriously about the network itself?
+Stay with that because we're going to talk about that soon.
+All right, let's test your knowledge.
+Your payment app's authorization service becomes unreachable.
+To avoid downtime, the app is configured to approve transactions while the service is
+down.
+Which principle does this violate?
+Take a moment to read the options and lock in your answer.
+The answer is B, fail safe defaults, violated as directly as it possibly can be.
+Walk the logic.
+The component whose entire job is to say yes or no can't answer.
+And the system treats no answer as yes.
+That's failing open, the exact inversion of the principle.
+The moment the check disappears, the default must match and the default is deny.
+Here it pays out instead in a payment system.
+Okay, that's it for this lecture.
+Look forward to seeing you next one.

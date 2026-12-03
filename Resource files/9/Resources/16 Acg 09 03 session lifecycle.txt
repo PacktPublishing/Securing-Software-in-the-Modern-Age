@@ -1,0 +1,197 @@
+A session has a life. It gets issued, it gets carried around for a while, and eventually it ends.
+And here's the framing for this lecture. Almost none of that is the user's doing.
+Logging out is the obvious way a session ends, and it's real, but it's the rarest of the form practice.
+The interesting part of the lifecycle, the renewals, the timeouts, the reissues, the revocations, all happen underneath.
+And they're yours to design.
+So let's walk the life of a session from the moment it's born to the moment it's gone.
+Let's start at the end, because there are four ways a session can end, and only one of them involves the user choosing to.
+The user logs out, deliberate, clean, and you can instrument it.
+And in practice, the rarest of the four, a closed tab or a walkaway is far more common than a clicked logout.
+Next, it goes idle, so no requests came in for a while, so you end it.
+And you decide how long a while is. That number is a design choice, not a given.
+Or it reaches its limit, an absolute age.
+It's been alive long enough, regardless of how active it's been, so it ends no matter what.
+And then last, you end it. Something was learned.
+A breach, a compromised device, a report of fraud, and you kill it.
+Maybe one account, maybe one device, maybe everything at once.
+Notice three of those four are the application acting, not the user.
+A life cycle is mostly something you run on the user's behalf, quietly.
+Let's get the birth and the renewal right, because there's a subtle distinction here that a lot of designs get wrong.
+A session is issued at authentication, at login, never before it.
+A value exists before the user proves who they are. It's not a session, yet.
+And it must not be treated like one.
+Then every request after that resets a clock. And here's the distinction to hold carefully.
+Activity does not extend the session. It resets the idle clock.
+Those sound like the same thing, but they're not.
+One is about how long since you last did something.
+The other is about how long the session has existed at all.
+Keeping those two separate is a difference between a session that's convenient and one that's safe.
+And it's exactly what the next idea makes concrete.
+So let's take it over to the board.
+I want to draw out two different clocks that really pertain to a session.
+And it's sort of an easy concept, but it might be easy to just draw it out and make sure that it sort of sticks.
+But let's say you have, we're going to say there's two clocks.
+And the first one runs basically, runs to infinity, essentially.
+We'll talk about the second clock here in a moment.
+But what happens here is that there's a login, the user logs in, and then they're making requests.
+So they're clicking in the UI. They're checking different pages.
+And each one of those essentially lets the site that the user is going to that's retaining that session,
+lets the site know that it's still active session.
+So what happens is that there might be a window that says you have 30 minutes before that session expires.
+But every time you make a request, if you make a request at minute 29, that window slides.
+So now you have a new 30.
+And let's say you make another request here at, you know, minute 17.
+Now you have another 30.
+And what that means is essentially as long as somebody is clicking around in the UI, the session stays alive.
+And this window, this idle window, keeps on sliding.
+And so that's one way for somebody, if you're clicking around inside of a site, you don't want to be logged out.
+You know, especially if you're doing something active within that site, you know, you don't want to be logged out while you're doing that.
+However, you know, and this is legitimate user purpose, no problem.
+But there's another sort of timeout that you want to consider from a defender's perspective is having a absolute timeout,
+meaning that at some point in the future, and that could be something like a day, three days, a week, a month.
+You know, the point being that at some point that session does end.
+And in this case, even when the user is, you know, they get to the login and they've established their session and they make a couple of requests.
+This this window, that idle window still operates within this second clock here.
+But what happens is that again, that window is sort of sliding along.
+Once it gets that and let's say it's a let's say it's a week, you know, seven days or something.
+Once it hits that seven day, that session is is logged out regardless.
+And so, you know, that's talked about reducing blast radius and making sure that, you know, timeouts are sort of a way for us to reduce the amount of time that an attacker can have access to a given account.
+Seven days is still a long time if the attacker got the credentials, you know, or was able to compromise that session.
+One day one, you know, that's several days of access.
+But at least there's a an absolute timeout that occurs to reduce that blast radius as opposed to someone being able to just continuously click into that application and keep that session refreshed.
+Even if it's every 30 minutes, that can easily be scripted to make sure that that session stays alive.
+So you want to have an absolute timeout to ensure that if a session has been hijacked, that there's some point in which that session becomes invalid.
+Now, of course, in certain scenarios, especially in high value transactions or high value applications such as your bank, you're going to be logged out much shorter than seven days.
+It's probably something like even an hour or two or or, you know, worst case, maybe 24 hours.
+At some point, you're going to be absolutely logged out and you're going to have to log back in.
+So it really depends on the scenario.
+But you want to make sure that you maintain these two clocks to ensure that a potentially hijacked session, you reduce the blast radius on that.
+Now, issuing the identifier isn't a one time event.
+You reissue it.
+You hand out a fresh one at a specific moment.
+And there's a clean rule for when.
+At authentication, always.
+This is the one we've been building toward since the fixation attack.
+The identifier the browser had before login must not survive login.
+Issue a new one the instant the user authenticates.
+And the value an attacker may have planted becomes worthless.
+That single reflex closes the whole fixation problem.
+Next, a privileged change.
+Stepping up to admin is a new authentication.
+So treat it like one and hand out a new identifier.
+Then at role change.
+If what the session means has changed, the session value should change, too.
+And then the one that's a trap, not on a schedule.
+Rotating a live unchanged session on a timer buys you nothing.
+The trust level didn't change, so a new value protects against nothing.
+And it just adds moving parts.
+Reissue when the meaning of the session changes, not when a clock ticks.
+When you do end a session, ending it properly is more than it sounds.
+There are four separate things that have to happen.
+And skipping any of them leaves the session partly alive.
+Invalidate it server-side.
+Delete the actual state, not just the cookie.
+The cookie is a pointer.
+If the state it points to is still there, the session still works.
+Clear the client.
+Expire the cookie, too, so the browser stops sending it.
+This is housekeeping, but it stops the dead value from riding long on every request.
+End every session, not just this browser.
+A user is signed in on their phone, their laptop, maybe a tablet.
+Ending the one in front of you leaves the others wide open.
+And record it.
+Who ended it, when, and why?
+That's the audit trail that lets you answer questions later.
+Remember, that first step alone, killing this one session, is a logout.
+All four together is a revocation.
+When you say you ended a compromised session, make sure you did the revocation, not just the logout.
+Let's talk about remember me, because it's where good session discipline quietly gets thrown away.
+The instinct is to make the session last 30 days.
+Don't.
+A 30-day session is a 30-day window for anyone who steals it.
+A remember me token doesn't have to be that.
+If you built one, build it right.
+Single use.
+It gets regenerated every time it's redeemed.
+So a captured one is stale almost immediately.
+Device-bound.
+Tied to the specific thing that created it.
+So it doesn't work when lifted somewhere else.
+And not sufficient alone.
+It's never a full session for privileged work.
+It gets you back to a lightweight state and anything sensitive re-authenticates.
+So remember me isn't a longer session.
+It's a second credential.
+With its own rules and its own weaker level of trust.
+Treat it as a session that never ends and you've shipped exactly the 30-day window you were trying to avoid.
+So there are moments when a valid act of session is simply not enough to let someone act.
+And knowing which moments those are is a real part of the design.
+Changing a password.
+This is the one a stolen session must never be able to do.
+Because it locks the real user out and hands the account over.
+Changing an email or a phone number.
+Those are the recovery path and the recovery path is the account.
+Own the recovery address and you own everything downstream.
+And any high value action, a payment, a transfer, a deletion.
+Something with real hard to reverse consequences.
+For all of these you ask the user to prove themselves again.
+Right then.
+And here's why in one line.
+The session proves who logged in.
+It doesn't prove who's holding it now.
+Those are different questions and for the actions that matter most.
+You want the second one answered fresh.
+Not inferred from a login that happened an hour ago.
+One more thing the application usually ignores completely.
+How many sessions a single user has open at once.
+Most applications allow unlimited concurrent sessions and never even count them.
+Which means a stolen session can sit alongside the real users and nobody's wiser.
+Three things to do about it.
+Cap them.
+Or at the very least know the number.
+Then show them.
+Put a list of active sessions in front of the user.
+Because the user is the only person actually watching their own account.
+And they can spot the session they don't recognize.
+They make ending possible from any session for all of them.
+So when they do spot the stranger they can cut it off.
+That middle one carries the most weight.
+Your monitoring might miss a hijacked session.
+The person whose account it is will notice a login from a city they've never been to.
+But only if you show it to them.
+Now a hard limit on everything we just said about ending sessions.
+And it lands right back on the split between server held and self-contained values we talked about earlier.
+Everything so far assumed a server holding state you can reach in and delete.
+But a self-contained value isn't checked by looking it up.
+It's checked by verifying it.
+The proof is inside the value.
+Which means there's nothing on the server to delete.
+You want to end it early and there's nothing to invalidate.
+It stays valid until it expires.
+Whether you like it or not.
+There's a fix that looks like it solves this but it doesn't.
+Just make the expiration short.
+But short expiry isn't revocation.
+It's a shorter wait.
+You're not ending the session.
+You're standing around until it ends itself.
+If you need to actually revoke a value with nothing to look up.
+Can't give you that on its own.
+And that constraint drives real design decisions every time self-contained tokens come up.
+Self-contained tokens come up.
+Alright let's test your knowledge.
+An application has a 20 minute idle timeout and no absolute timeout.
+An attacker steals a session identifier and uses it every few minutes.
+When does the session end?
+Take a moment to review and pick your answer.
+The answer is A. It doesn't.
+Because the attacker's own activity keeps resetting the idle clock.
+That's the option saying it never ends.
+The attacker's request keep the idle clock alive.
+So here's the takeaway.
+An idle timeout with no absolute timeout is a session that a busy attacker can keep alive.
+The idle clock ends abandoned sessions.
+But only the absolute clock ends stolen active ones.
+That's why you build both.
+One of them is the only thing standing between you and a session that never dies.
+Okay, I'll see you in the next lecture.

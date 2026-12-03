@@ -1,0 +1,192 @@
+We covered what a container is and what holds its boundary.
+This one goes inside the image,
+the one thing on our list that was never a boundary at all,
+just a file.
+And that means what you inherited and never chose.
+Because you are shipping a great deal of software
+you did not write, did not pick,
+and in some cases can't even see.
+Let's start by killing in comparison people lean on
+because it's wrong in a way that matters.
+A container image is not a dependency.
+Set them side by side.
+A package dependency, you declare it by name and version.
+It contributes code to your build
+and its version number is by convention immutable.
+Version 2.4 means the same thing tomorrow.
+A base image you inherited, whole.
+It contributes an entire operating system, not a library.
+And its tag can be repointed at different content.
+The same name pointed somewhere new
+without you touching a thing.
+So one is a list you wrote,
+the other is a file system somebody handed you.
+A dependency is a choice you made, item by item.
+A base image is a bundle you accepted, sight unseen.
+And treating the second like the first,
+I pin the version I'm fine,
+is exactly how people end up shipping an operating system
+they never actually looked at.
+So let's look at what an image actually is
+as the registry sees it.
+Four fields and only one of them matters for trust.
+The digest, a hash, shot 256 or something like that.
+This is the only field that identifies content.
+It's immutable, means the hash is the exact same bytes
+forever.
+Then the tag, version 2.4, that's a pointer.
+And whoever owns the registry can move it,
+repoint it at different bytes, whenever they'd like.
+Then the layers, a stack, and everyone is still present.
+And then the base, somebody else's operating system
+and its package list.
+So four fields, one of them is the artifact
+and three merely describe it.
+The digest is the image, the tag, the layer count,
+the base name, those are labels about it.
+And labels can lie or move.
+When you wanna know what you're actually running,
+there's exactly one field that answers that, the digest.
+Let's open up that layer stack, top to bottom,
+because the composition tells a story.
+At the top, your application, the code you wrote,
+and only this.
+Below it, your dependencies,
+installed by your package manager.
+Below that, a build step that, say, fetched a credential,
+used it and deleted it.
+Below that, the deletion itself,
+a layer recording that a file is gone.
+And read that carefully because it's a trap.
+The layer records the file is gone, the file is not.
+And at the bottom, the base image, an operating system,
+its libraries, its package manager.
+So we have five layers, you authored one of them.
+The top layer is yours, everything beneath it,
+you inherited or a build step produced.
+And that deletion layer is the thing to fix
+in your mind right now.
+In an image, deleting a file doesn't remove it.
+It adds a new layer on top that says, this is gone.
+The file is still sitting there in the layer below,
+fully readable to anyone who pulls the image apart.
+So that means saying we deleted the secret
+is not the same as saying the secret is gone.
+Let's make that tag problem concrete.
+Pull an image by tag, app colon v2.4,
+today and again next month.
+You can get two different sets of bytes
+and nothing in your configuration changed.
+The tag got repointed, you never saw it.
+Pull the same image by digest, the hash,
+today and next month and you get the same bytes,
+always guaranteed identical.
+But look at what that guarantee costs
+because it's a trade you've seen before.
+Pin to a digest and you get perfect reproducibility
+and you will never get a security update
+because you frozen the exact bytes,
+including the vulnerable ones.
+Track the tag and you get updates,
+including ones nobody looked at,
+content that shifts under you.
+So the line is the same one from the package management.
+But now for the whole operating system,
+pinning is a trade, not a fix.
+And somebody has to move the pin,
+advance it deliberately on a schedule
+or a reproducible just becomes reliably out of date.
+So let's talk about exactly what rides along
+in that base image.
+An operating system, it's libraries, it's shell,
+it's package manager, it's vulnerabilities,
+reported against packages you never installed.
+They came with the base, it's utilities, a shell
+and a package manager that are convenient for you
+and equally convenient for an attacker who lands inside.
+And it's update cadence set by whoever maintains
+the base image, not by you.
+You patch on their schedule, whether you know it or not.
+So look at that bottom line,
+because it reframes every container scan you'll ever see.
+Most findings in a container scan are here in the base
+and none of them are your code.
+You'll run a scan, get a wall of vulnerabilities
+and reflexively feel like you did something wrong.
+You mostly didn't, you inherited it,
+which doesn't make it safe.
+Those vulnerabilities are real and reachable,
+but it does tell you where the fix lives,
+not in your code, but in choosing a smaller, cleaner base
+or a different one entirely.
+Because everything you learned
+in the supply chain section already applies here,
+there is good news.
+The tools transfer with one adjustment each.
+You have inventory of components and SBOM.
+Here it's two inventories, your code and the base.
+You have vulnerability matching
+and here most findings are the bases as we just saw.
+You have signature verification
+and here's the sharp adjustment.
+Signing an image signs a digest, not a tag.
+So sign the hash because the tag can move
+out from underneath the signature.
+And where does it all go?
+An image can be refused before it runs,
+not scanned afterward and reported,
+but checked at the gate and rejected.
+The line to carry, the apparatus is the same,
+the artifact is not.
+Same inventory, same matching, same signing you already know,
+pointing at a file system instead of a dependency list.
+You're not learning a new discipline here,
+you're applying one that you already have.
+So you're running an operating system you did not choose,
+assembled by somebody you have not met.
+And that is true of every container in production.
+Not the careless ones, all of them.
+That's just what a container is.
+But the apparatus does something.
+It reduces what is unverified, the scanning, the signing,
+the SBOM shrink, the unknown down
+to a smaller and smaller core.
+It does not remove it.
+There's always some base you took on trust.
+So the move isn't to pretend you can verify everything,
+you can.
+The move is to choose the base deliberately
+and know what it costs you.
+A smaller base is less inherited risk
+and fewer inherited tools for an attacker.
+A bigger one is more convenience and more surface.
+That's a decision.
+And now it's one you can make on purpose
+instead of one that gets made for you
+by whichever base someone copied off the internet first.
+All right, let's test your knowledge.
+A build step writes a credential into the image,
+uses it and deletes it, all in the same Dockerfile.
+The final image gets scanned
+and the credential does not show up in the scan.
+So is it in the image?
+Take a moment to review the options and choose your answer.
+The answer is B, yes.
+The deletion is a layer
+and the file remains in a layer below it.
+And here's why.
+An image is built in layers
+and layers only ever stack upward.
+You cannot reach back into a lower layer
+and truly remove something.
+So when that Dockerfile deletes the credential,
+it doesn't erase it from the layer where it was written.
+It adds a new layer on top of that
+that says this file is gone.
+The runtime, assembling the image top down honors that.
+So the running container doesn't show the file
+and a naive scan of the file system doesn't either.
+But the layer underneath,
+the one where the credential actually was written
+is still in the image.
+I'll see you there.

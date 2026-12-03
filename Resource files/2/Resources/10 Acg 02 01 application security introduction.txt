@@ -1,0 +1,159 @@
+Hey folks, welcome to this section on the introduction to secure software.
+First a little bit about myself.
+My name is Derek Fisher.
+I've been in engineering for several decades now, a little over 30 years.
+I was working in hardware, software, security, I'm an author, speaker, I also teach at the
+university level.
+And so looking forward to being able to provide everyone who's tuned into this with my experience
+in software security, in software in general, and how we can build more secure environments.
+Just a little bit about myself.
+Some of the hobbies I have, I do enjoy traveling, camping, still play video games every now
+and then, and I really enjoy being able to build and tinker whether it's with electronics
+or even with my hands outside.
+You can check me out on LinkedIn.
+You can find me also on YouTube and Blue Sky at Securely Built.
+I also have a sub stack, securelybuilt.substack.com.
+And one of the products that I'm working on is called Clarus.
+And you can find that at Clarus.careers.
+And it's intended to help individuals determine what roles in cybersecurity best suit them
+and how to get into those roles.
+So if you're interested in path and cybersecurity, go check out Clarus.careers and I would welcome
+any feedback.
+All right, so let's jump into the software development lifecycle.
+This is probably best described through a board drawing.
+So let's head over to my board.
+All right, so let's talk a little bit about how requirements get developed into a product.
+So we start out with a customer who is asking for some type of feature or something to be
+created within an application.
+This becomes a list of requirements.
+Those requirements then go into a design phase.
+So we have a list of requirements that say, I want to have my application list out a,
+let's say you have an e-commerce website and you have a requirement that says, I want to
+be able to list all the products by date that they were added to the e-commerce site, something
+like that.
+Right?
+So the requirement comes in from a client or from a customer.
+It then goes through a design phase where the team will review the requirement and say,
+what is the effort to implement that requirement into the application?
+How do we chunk up that work into different types of sub elements that we can partition
+out to different members of the team so that they can work on it independently, come together
+and have an application that goes out the door.
+So once you have the design determined, and the design often requires an architect or
+some senior engineer to come in and say, here's how we're going to chunk up that work and
+make it releasable.
+Once you come into the design or after the design phase, you're then in the development
+or what we would call the implementation.
+So in the development and implementation, this is where the work actually is getting
+created.
+So this is the coding part.
+This is the fun part where the development team starts building out what has been identified
+in the design to say, okay, here are the things that are part of the design that we need to
+develop.
+So this is, again, the fun part where the work is actually being created.
+Then you get into a testing phase.
+And the testing phase can be done within the development environment.
+So there's things like unit tests that can be done at the development environment.
+And the goal there is to try to identify any kind of issues related to the design that's
+being implemented or the design that's being implemented.
+Are there any regression issues?
+Are there any defects that we're going to come across?
+That can usually be fleshed out in testing.
+Now there's multiple different ways to test.
+As I mentioned, there's unit tests, but there's also system tests, integration tests.
+Depending on your organization, you may have a series of different tests, quality assurance
+types tests that are going to occur.
+All right, so you've developed, you've tested, everything looks good.
+Now you're out into the operational space.
+And in the operational space, this is where the product that you've designed, developed,
+implemented, tested is now out into an environment where the tires can be kicked on it.
+Now you may have multiple different environments.
+You may have a development environment, a UAT, and then a production.
+Now again, every organization is going to be slightly different on the way that they
+create their environments.
+But typically you have an environment where the developers push their initial set of artifacts
+into where there's some level of testing that occurs that has low impact and a quick feedback
+loop back into the development team.
+UAT is usually there for quality assurance individuals to do some more thorough testing.
+And then production, you obviously, that's where your clients are actually getting access
+to the finished product.
+All right, great.
+Now you have your requirements, your design, the code has been developed, it's been tested,
+it's out in operations, everything's great.
+So this is what the development lifecycle looks like in general for software.
+What we didn't talk about here is the actual security component of that, right?
+So somewhere along the line, security needs to be integrated into this product.
+So the way we normally do this in security is at the requirements phase, we look at things
+like standards and best practices, we look at frameworks.
+We may even look at things like reference architecture that's already been created.
+And the goal there is to not, what we would say, reinvent the wheel.
+So what we want to do here is we want to make sure that we pull in things that have
+already been done, that we already vetted, that we know is going to work and that the
+security is sound.
+And we want to make sure that we're building those requirements and really into the design
+as well.
+We want to build that, take these reference architecture to standards, the frameworks,
+the things that we know are tried and true, and actually create security requirements.
+So now we have not just regular requirements that are functional requirements, but we have
+what's called non-functional requirements, which are security requirements.
+The other thing we do at the design phase from a security perspective is we're going
+to do a secure architecture review, but more to the point, we're going to do something
+that's called threat modeling.
+We're going to talk more about threat modeling in future parts of this course, but threat
+modeling essentially is asking the question, what can go wrong?
+And so you look at the design that's being presented, you say, okay, based on the design
+what can go wrong with this design?
+And more importantly, what are we going to do about that?
+Now that may lead to additional security requirements, but it may just lead to additional standards
+or reference architecture.
+But the goal of threat modeling, again, is to look at the design and say, what can go
+wrong with it?
+What are we going to do about it?
+We're going to talk again more about threat modeling down the road, but from a simplistic
+point of view, what can go wrong?
+What are we going to do about it?
+And then when you're at the development phase, from a security point of view, we have a lot
+of different tools that we can integrate into the development environment.
+And we call those application security testing tools or application security tools a lot
+of different ways to kind of skin that.
+But basically what we're doing in this development environment is trying to implement different
+tools that the developer can use to ensure that they are creating secure software.
+And so some of that relies on testing, testing the code while it's in the development environment.
+So things like static analysis, or you might be using tools to scan for open source software,
+like an SCA tool.
+And again, we're going to get into that in future discussions here.
+But remember that here we're going to have an application security testing tools in place.
+We're also going to do that obviously in the testing phase, where we're going to integrate
+more tools that are there to test the application more thoroughly and testing it in different
+ways.
+So as I mentioned in the development phase, you might be looking at testing the code to
+see if there's any vulnerabilities in the code or testing the third party libraries
+that you're using, like open source.
+But in the testing environment, you might actually run a dynamic application security
+test, or you might actually do a penetration test.
+And those types of tests, whether it's a DAST or a PEN test, may also go into the development
+to the operational phase as well, especially in dev or UAT environments, where it's a little
+more likely that you're going to run tests that are going to be a little bit intrusive.
+Now once you're in a production environment, you're not doing a whole lot of testing there,
+because ideally you've tested everything prior to that.
+And in a perfect world, you have no vulnerabilities in production.
+We know that that's not true.
+In production, a lot of times what we're doing in this phase is vulnerability management.
+Now again, we're going to talk a lot about all of these different components as we go
+along in our discussion about application security.
+But this is to give you a high level of the different parts that will make up a secure
+software development lifecycle.
+And so where does security fit in with all of this software development?
+For that, let's head back over to the board.
+All right, so let's test your knowledge.
+A team adds security testing right before release, a PEN test two weeks out, SAS'd in
+the final build, nothing earlier.
+Where does this approach break down?
+Take a moment to pause here and lock in your answer.
+The answer is B. Findings arrive after the design and code are locked, so fixes are expensive
+and get deferred.
+It's much easier to resolve a security issue or a defect in general earlier in the development
+lifecycle.
+And so once you wait until you're going out to production, it's a little bit too late.
+All right, that's it for this lecture.
+Look forward to seeing you next one.
+Thank you.

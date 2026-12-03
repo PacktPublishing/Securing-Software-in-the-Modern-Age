@@ -1,0 +1,90 @@
+This one is about Kubernetes posture and the subtitle tells you how it's different from everything we did in the cloud.
+Refusing a configuration rather than reporting it.
+In the cloud posture lecture, the tool found problems in things that we are already running and put them in a queue.
+In a cluster, we get to do something better. We get to say no before the thing exists at all.
+Let's trace what happens when a developer deploys something.
+First, submitted.
+Developer applies a manifest, a description of the workload they want.
+Authenticated. The API server establishes who's asking.
+Authorized. And whether they may create this kind of object.
+Admission. Policy inspects what was asked for and may refuse it.
+Persisted. And only now does the cluster record it as desired state.
+Scheduled and run. A node pulls the image and starts the containers.
+The workload does not exist until stage five. Look at where admission sits. Stage four.
+Before persistence. Before anything runs.
+When admission inspects that manifest, there is no workload yet.
+There's only a request for one, which means admission can refuse it and nothing has to be undone because nothing was ever created.
+So when admission inspects a manifest, what does it actually look at?
+Four things. And every one of them is a callback to something we've already covered.
+The container's privileges. Privileged mode. Capabilities. Whether it runs its route.
+Those are the exact settings that dissolve the boundary. What it mounts. Host paths.
+With the runtime socket especially, that was the ask the runtime to own the host escape.
+Next, where the image came from. A permitted registry. A signature. A digest rather than a tag.
+That's the image supply chain checked at the gate.
+And what it may talk to. Network policy. Server account. And what that identity can do.
+So admission is in a new set of concerns. It's every concern from this whole section.
+The boundary settings. The mount escapes. The image provenance. The identities reach.
+Gathered into one checkpoint. Asked once at the moment of submission.
+Everything you learn to worry about enforced at a single gate.
+So let's look at a real manifest because a danger is rarely dramatic.
+Three lines. Image. This is internal app latest. A mutable tag.
+Nobody knows which bytes that actually is. It can be repointed. The manifest looks identical.
+Next, privilege true. Mostly isolation. Disabled in one word.
+End. Run as user. Zero. Route inside the container.
+And remember from the container security content, the kernel is shared.
+The root inside is a very short distance from root everywhere.
+So three lines and each one got added to make something work.
+Not one of them was malicious. The latest tag was convenient.
+Privileged. Made some tool function. Running as root avoided a permission error.
+Everyone solved an immediate problem and together they described a workload that has no meaningful boundaries at all.
+This is what admission exists to catch. Not an attack, but three reasonable looking shortcuts that add up to an open door.
+And it catches them before this manifest becomes a running container.
+So the same policy applied at two different moments and the two outcomes could not be further apart.
+Refuse that admission. This means the workload never runs. The developer sees the reason immediately in the moment they deployed.
+And there's nothing to roll back. Nothing to remediate because nothing was ever created.
+Reported after the fact. This is where the workload is running and probably serving traffic.
+A finding joins a queue ranked by somebody else and removing it is now a change with consequences.
+You're taking down something live. Same policy. Two moments.
+The entire value of posture in a cluster is moving the check left to the moment before the thing exists when no is free.
+So where do these admission policies come from? We have four sources escalating towards you.
+Build-in. The cluster's own admission controls configured per namespace, a solid baseline.
+Policy engines. General purpose, expressing rules that build-ins cannot. This is where most real policy lives.
+Benchmark checks. Assessing the cluster itself, its configuration, rather than the workloads on it.
+And then your own rules. The ones no published standard will ever contain because they're specific to your business.
+The first three are somebody else's judgment. Row four is where yours goes.
+The build-ins, the engines, the benchmarks, those encode what the community agrees is dangerous.
+And they're genuinely valuable. But they cannot know that in your environment, this namespace must never talk to that one.
+Where this registry is the only one you trust. The published standards get you most of the way there.
+The last stretch, the rules only you know you need, is the part that's actually yours to write.
+Now let me draw the line between this and cloud posture because they sound similar and they are fundamentally different.
+Cloud estate. Resources persist and slowly change. You assess them continuously after creation.
+And a finding is always about something that exists, such as a bucket that's public right now.
+With a cluster, workloads are declarative and ephemeral. They come and go, described on manifest.
+The manifest is the thing to assess. And a finding can be raised before anything exists.
+You can reject the intent before it becomes an instance.
+So assess the intent, not just the instance. That's the shift. Cloud posture reads reality and reports what's wrong with it.
+Cluster posture reads a declaration, a statement of what someone intends to run and can refuse the intent outright.
+You're not inspecting the running world and cleaning it up. You're inspecting the request to change the world and decline the bad ones.
+That's a genuinely more powerful position. You're upstream of the problem instead of downstream.
+So keep this in mind. Emission is powerful, but it's not everything.
+It reads a declaration and a declaration describes intent, which means a workload that was emitted perfectly correctly can still behave badly once it's running.
+Nothing at the gate observes what happens after it's opened.
+So this isn't a replacement for watching runtime. It's the complement to it.
+Emission is the strongest, cheapest place to stop a known bad configuration before it ever runs.
+You need emission to refuse the bad intent and runtime to watch the emitted but misbehaving.
+The gate is where you stop what you can see coming. It says nothing about what arrives clean and turns.
+All right, let's test your knowledge. A cluster's emission policy rejects any manifest requesting privilege mode.
+A team has 40 workloads running, all emitted before the policy exists.
+Six of them are privileged. What does the policy do about them?
+Take a moment to review the options, lock in your answer.
+The answer is A, nothing. Emission runs at submission, and those six are already running.
+And here's why it's the timing thesis coming back to bite.
+Emission is a gate at stage four of the submission path.
+It acts at the moment a manifest is submitted before the workload has persisted or run.
+It is not a continuous scan. It does not sweep the running fleet.
+So when you add a policy that rejects privilege manifest, that policy governs what comes next.
+Every future submission gets checked against it.
+All right, that closes out the containers and Kubernetes.
+The boundary, the settings, the image, and now the gate that refuses a bad one before it runs.
+Next, we'll step back and look at how all this gets built and shipped.
+I'll see you there.

@@ -1,0 +1,64 @@
+Hey folks, welcome back. Last time we said APIs are the doors your software opens. This time we
+look at how those doors are actually built because there are three dominant ways for software to talk
+and they don't fail the same way. REST, GraphQL, and gRPC. You don't need to be an expert in
+writing all three but you need to know their shape because the shape of the protocol decides
+the shape of the attack surface. Three ways to talk, three attack surfaces. Let's line them up.
+Here's the thing to hold on to before we start. All three of these do the same job. They move data
+between services. That's it. Where they differ is in how you ask for that data, what you get back,
+and crucially for us, what they expose in the process. And because they're shaped differently,
+they give an attacker different things to grab. Same job, three philosophies, and as we'll see
+at the end, one shared problem that none of them solves for you. So let's start with REST because
+it's the default. It's what most people picture when they think API. The model is simple. URLs,
+name resources, HTTP verbs are the actions, and status codes tell you what happened.
+You've seen the shape get, post, put, delete against something like orders 1024 items
+and back come the familiar codes 200, 401, 404, 500. From a security view, two things stand out.
+REST spreads across many endpoints, and each one is a separate door you have to defend.
+Mapping all those doors takes an attacker some effort. They guess URLs or hunt for leaked docs.
+There's no build in, list everything button. In the upside, REST is familiar ground. It's
+got decades of mature defenses behind it. WAF rules, endpoint tooling, a whole industry of people
+who understand it. Well understood and widely exposed. Now GraphQL. This flips the model,
+and the flip is the whole story. Instead of many endpoints, there's basically one,
+and the client sends a query asking for exactly the fields it wants. That flexibility is genuinely
+useful, and it's also the attack surface. Four things to notice. One endpoint. The client
+shapes its own request, which is powerful and hard to constrain. Introspection. GraphQL is
+self-documenting so it can hand and tackle your entire schema, the full map, no guessing required.
+Query cost. Because the client controls the shape, a deep or batch query can make the server do
+enormous work from one small request. That's a denial service lever. And field level checks.
+This is the sneaky one. In GraphQL, each field is resolved separately, so you can authorize the top
+level query and still forget to check the nested field. A forgotten per resolver check is an
+invisible access gap. Someone reads a field they were never allowed to see. Hold that thought,
+because that specific gap has a name. We'll get to that soon. Third one. GRPC. And this is the
+one people know least, which is exactly why it's dangerous. The wire format is binary.
+Protocol buffers over HTTP. It's compact, it's fast, and it's usually used service to service
+deep inside your system rather than facing the public. Here's the security twist, and it's
+counterintuitive. Because the format is binary, most web scanners literally cannot read it.
+So you point your scanner at a GRPC service, and it comes back clean. And you think, great, nothing
+there. But it didn't find nothing because there is nothing. It found nothing because it couldn't
+read the language. Silence is not safety. Meanwhile, GRPC has its own version of introspection
+called reflection, which can expose every service and every method to anyone who can reach it. And
+because these services are usually internal, they were often never designed to be discovered at all.
+And it's frequently paired with mutual TLS, because here the client is another service,
+not a person. So both sides present certificates. We'll come back to mutual TLS when we talk about
+authentication patterns. Let's pull all three of these side by side, because the pattern is clean
+once you see it. Ask each protocol the same three questions. How does an attacker discover it? Well,
+REST, they guess URLs or find leaked docs. GraphQL, they just run introspection and get
+the whole schema. GRPC, server reflection lists every method. Next, what's the signature abuse?
+REST, endpoint sprawl, lots of doors. GraphQL, query depth and batching to overload or overfetch.
+GRPC, reaching exposed internal methods that were never meant to be public.
+And where's the blind spots? Well, REST has the least because the tooling is mature.
+GraphQL, your REST playbook misses it. The old rules don't map. And GRPC, scanners can't even
+parse it. Same three questions, three very different answers. The protocol you choose changes what you
+have to worry about. But here's where it all comes together. And this is the line to leave with. For
+everything that's different about these three, the most important thing is what they share.
+Every one of them can be mapped, abused and overexposed, each in its own way. And not one
+of them authorizes requests for you. The protocol moves the data. It does not decide whether the
+caller should get this data. Whose data is this? Which function is this? And is it checked server
+side? That's your job in all three. REST won't do it. GraphQL won't and GRPC won't. The protocol
+is the plumbing. Authorization is the thing you have to build on top every time. And it's the same
+job no matter which pipe the request came through, which is exactly what the rest of the section is
+about. Okay, it's time to test your knowledge. Your team points its usual web scanner at a new
+internal GRPC service and it comes back totally clean. What is the most likely explanation?
+Take a moment here to review the options, lock in your answer. The answer is D. The scanner cannot
+read GRPC's binary format. So it's all nothing to report. A clean result from a tool that can't
+read the format is silence, not safety. All right, I hope you enjoyed this section. Look forward to
+seeing you next one.

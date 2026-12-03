@@ -1,0 +1,47 @@
+Hey folks, welcome back. Before we move on, let's take a breath and put this whole section together
+because we covered a lot of ground and it actually fits into one idea, defense in depth. We spent the
+section answering five questions about it and when you line those answers up, they stop being five
+separate topics and become one layered picture. So this is the victory lap, let's walk it.
+Here's the entire section on one side and I mean that, five questions. How much is there to defend?
+That's your attack surface, everything exposed, everything an attacker could reach.
+Where do you put up the defenses? At the boundaries, the seams where the trust changes,
+where data crosses from one zone to another. What do you actually put there? The control grid,
+the layered set of controls so that no single failure is the whole game. How do those controls
+behave? Fail safe and grant least privilege. When something breaks, it should break closed
+and nothing should have more access than it needs. And where do you apply all this?
+Everywhere, that's zero trust. You stop assuming that inside means safe and you verify at every
+layer. Surface, boundaries, control grid, defaults and privilege, zero trust. Five answers and together
+they are defense in depth. If you remember nothing else from this section, remember this wheel
+because everything else was detail hanging off these five spokes. Underneath those questions,
+a handful of ideas keep showing up. These are the ones I want stuck in your head. The attacker
+must survive every layer. The defender needs only one to hold. That's the whole reason defense in
+depth works and it's why we keep adding layers instead of trusting any single one. Security
+debt accumulates by default. Subtraction takes a decision and risk piles up. You have to make
+that decision on purpose or the pile just grows. The cheapest control is deletion. Remove beats
+per text. The safest attack surface is the one that isn't there. Before you defend something,
+ask whether you need it at all. And trust is a conclusion, not an assumption. You don't start
+by trusting and look for reasons to stop. You start from zero and let trust be something that
+gets earned and verified and reverified. So four sentences. If you internalize those,
+you're thinking like a defender, not just running a checklist. And there's one argument that we've
+been making because it's the practical heart of the back half of the section. Severity is not a
+priority. We got there in three moves. First, the loop. You manage vulnerabilities as a program,
+a continuous cycle, not a one-time scan. Then triage. When the scanner hands you thousands
+of findings and you can fix dozens, you shrink the pile first and then sort what survives.
+And then the signals. You confirm what's actually being exploited. You predict what's likely to be
+and you localize whether it can even be reached in your code. Confirm, predict, localize, then
+decide. And the bottom line, under all of that, severity ranks the fall, but context ranks the
+risk. The number tells you how bad it could be, where it lives and whether anyone can reach it
+tells you whether you care today. Get those two straight and you'll spend your effort on the
+right things. Last thing, and it's the thread that's going to follow us through the rest of
+this course. AI changed the pressure on everything we just talked about and it cuts both ways.
+Against us, AI floods the system with confident noise. We saw it in Disclosure, where fake AI
+generated bug reports drowned real ones. And it's the same story inside triage. Cheap, fluent, wrong
+at scale. For us, that very same capability, pointed the other way, helps us survive the flood.
+AI can shrink the fire hose, draft the first pass triage, catch what a rigid rule misses,
+as long as we keep a human in the loop to catch it when it's confidently wrong.
+Same capability, both sides of the table. The defender's job isn't to avoid the tool,
+it's to win that asymmetry. So that's defense in depth. Five questions, one layered answer,
+a handful of ideas that hold it together, and a new kind of pressure we're all learning to work
+with. You've been building a defender's mindset this whole section. Next, we take everything you
+just learned and point it straight at the part of modern software attackers love most, the API.
+That's where we go from here. Nice work. I'll see you in the next lecture.

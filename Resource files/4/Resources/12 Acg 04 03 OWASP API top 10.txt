@@ -1,0 +1,178 @@
+Hey folks, welcome back.
+In this lecture, the rest of this section leans on the OWASP API security top 10.
+This is the current 2023 list, and it's the definitive catalog of the ways APIs get attacked.
+We're going to walk all 10, but not as a flat list of 10 things to memorize.
+We're going to group them into three pillars, three families of failures, because once you
+see the families, the whole landscape gets a lot easier to hold in your head.
+So with that, let's head over to the board so I can draw this out.
+All right, so let's talk a little bit about the API gateway and the different types of
+attacks that can occur to that gateway.
+So we'll start here in the middle and just draw the API gateway.
+And you can think about the different architecture that is included when you have this gateway.
+The first thing, the obvious part, is your cloud and your server stack.
+So this is the...
+Need a spell check on this board.
+This is your server stack and your cloud stack.
+So this is all the services that you have within your deployed environment, regardless
+of which cloud environment that you're running in, AWS, GCP, so forth, and Azure.
+And so then you have your mobile applications.
+We'll make these bidirectional.
+And these are the mobile applications that are calling into your API gateway that then
+access the services or applications that you have in your cloud server stack.
+Then you have your internal microservices.
+And these are going to be all the different individual services that make up the product
+that you're providing to customers, the people that are accessing services from their mobile
+app and so forth.
+And then the last thing we'll pull out here is third-party services and APIs.
+And these are external services that call into your API gateway as well.
+You might have other options or other different parts of this architecture, but this is the
+primary basic architecture that you would see calling into an API gateway.
+You have your cloud server stack, you have your mobile applications, microservices that
+make up your application, and then you have third-party services and APIs that call in.
+So there's a few things that we can sort of draw out here in terms of the security aspects
+of what can go wrong here.
+The first point is going to be here with the mobile application.
+So we'll say, if somebody is able to change the ID of the user that they're calling into
+that API gateway, let's say they're calling a service and they're user 123, and they change
+that from 123 to like 456, and they're able to access 456's account information.
+That's a broken object-level authorization, or that's where you have a broken object-level
+authorization.
+And then we also have direct attacks to the gateway itself, and that could be in the case
+of maybe even denial of service, or maybe the API gateway only checks one time to see
+whether any of these services calling into the gateway, maybe they were authenticated
+once and the API gateway never checks again.
+Obviously, that's going to be a significant security issue.
+Then we also have the internal microservices where these internal services, an attacker
+might be able to convince the API gateway to call services that the attacker shouldn't
+have access to.
+And that's where you would get a server-side request forgery where the attacker is able
+to, again, force the API gateway to make a call to a microservice that the attacker shouldn't
+have access to.
+And then next, we would look at the third-party systems that are calling into that API gateway
+and that you may be processing data from those third parties.
+And in that case, the data coming from that third party, if you're not scrubbing that
+data or ensuring that it's the proper data, that it's coming from the right third party
+and so forth, if you're not validating and checking the authorization and the authentication
+of that third party, making sure the data is correct, that is also an additional access
+or an additional security concern.
+And then the last one we'll talk about here is the Zombie APIs.
+So in this case, it could be something like a version 1 of an API that's since been retired
+and you have newer versions of that API that are available, but the version 1 has never
+been retired.
+Well, that's an opening in the attack surface.
+So when we talk about attack surface, the more openings that you have in your overall
+system surface, the more possibilities there are for an attacker to find a way in.
+So if your version 1 of that API has never been retired and it's still sitting out there,
+and worse, maybe you don't even know that it's actually existing in the environment,
+that is an additional point of attack for a malicious attacker.
+Okay, quick point before the pillars.
+You might ask, don't we already have an OWASP top 10?
+Well, we do, but it's for the web applications and doesn't fit here.
+The web app risk list is built around browser side flaws, cross-site scripting, injection,
+the classic stuff.
+API attacks are a different animal, authorization logic and business flow abuse, not browser
+tricks.
+That's a big enough difference that APIs are in their own dedicated list.
+10 risks, 3 pillars, so here's the map.
+Pillar 1, the big one, identity and access failures.
+This is where most API damage actually happens.
+So slow down here.
+API 1 is BOLA, Broken Object Level Authorization, the number 1 API risk, roughly 40% of attacks.
+Picture says it all.
+John Doe calls the API for his own account, ID 110, gets his data, fine, then he changes
+the ID to 111, and the API hands back Catherine's account, her name, her balance, everything.
+He was allowed to call the endpoint.
+He was never allowed to see object 111.
+The server checked that he was logged in, but never checked that he owned what he asked
+for.
+Change the ID, get someone else's data.
+That's BOLA.
+API 2 is Broken Authentication, weak token management or weak password policy.
+The stuff that lets attackers do credential stuffing, brute force, or token hijacking,
+the front door lock being cheap.
+API 3, BOPLA, Broken Object Property Level Authorization, which is about excessive data
+exposure or mass assignment.
+You ask for student records, and the API returns fields you should never see, emails, addresses,
+birthdays, where you can write to properties you shouldn't.
+Object level was which records.
+And API 5 is BFLA, Broken Function Level Authorization.
+Jimmy can legitimately view his grades, then he swaps the URL from view grades to alter
+grades, and the server lets him.
+He reached a function his role should never call.
+Notice BOLA is about data, BFLA is about function.
+We spend a whole lecture on that discussion next, so keep that in mind.
+Number 2, Business Logic and Resource Abuse, the unsettling family.
+Because here the API works exactly as designed, and the abuse is doing it too much or too
+cleverly.
+API 4 is Unrestricted Resource Consumption.
+No execution timeouts, no payload size limits, no rate limits.
+So an attacker makes the API do enormous work, exhaust CPU and memory, cause a denial service,
+and run up massive cloud bills.
+And notice the amplification pattern.
+One crafted request can force hundreds of times the normal work.
+That's an application layer denial of service, one request doing the damage of thousands.
+API 6 is Unrestricted Access to Sensitive Business Flows, automating a legitimate flow
+to cause harm, such as scalper bots buying out limited inventory the instant it drops.
+Spam flooding a comment section, nothing is malformed.
+It's a real action done at inhuman scale.
+And here's the thread tying pillar 2 together.
+The valid request dilemma.
+Why do these attacks succeed?
+Because they use perfectly formatted, authenticated API requests.
+The traffic looks completely legitimate, so a traditional web application firewall waves
+it through.
+You can't catch this by inspecting individual requests, they're all valid.
+You need behavioral analytics, watching patterns over time.
+So hold on to that, because a later lecture is entirely about that.
+So pillar 3, Infrastructure and Integration Blindspots.
+The risks that hide in the plumbing and at the edges.
+API 7 is Server-side Request Forgery, SSRF.
+You trick the API into fetching a restricted internal URL, and because the request comes
+from inside, it sails past the firewall to reach internal databases and services the
+outside world should never touch.
+API 8 is Security Misconfiguration, the broad one.
+Here are your defaults, missing TLS, open cloud storage buckets, overly permissive cores
+like access control, allow, origin star, which basically tells every website on earth it's
+welcome to call your API.
+API 9 is Improper Inventory Management, the peril of shadow APIs, undocumented ones nobody
+knows about, and zombie APIs, deprecated versions still running in production without patches
+or monitoring.
+This one's the silent killer, because you can't secure what you don't know exists.
+An API 10 is an unsafe consumption of APIs.
+You blindly trust and process data coming back from a third-party API without validating
+or sanitizing it.
+You hardened your front door and then swallowed whatever your integration partner handed you.
+Alright, that's the 10 risks.
+Now the good news, you don't defend them one at a time with 10 unrelated fixes.
+They collapse into three layers.
+This is the defender's blueprint.
+At the code layer, zero trust and continuous authorization, which mitigates the whole identity
+family, API 1, 2, and 3, and 5.
+Concretely, role-based access control, and this is the key line, validate authorization
+at the object and property level on every single request, not just the login, plus short-lived
+tokens.
+If you check ownership on every request, BOLA and its cousins mostly disappear.
+At the gateway layer, behavioral rate limiting, which mitigates the abuse family, API 4 and
+API 6.
+Move beyond static IP blocking, use pattern detection for bots, and enforce timeouts, memory
+caps, and payload size limits.
+And at runtime layer, strict schemas and validation, mitigating API 7 and API 10.
+Validate and sanitize all input, keep strict URL allow lists for your third-party calls,
+disable redirects, and limit which remote origins you'll talk to.
+All right, quick knowledge check.
+An attacker changes the order ID in an authenticated API request from orders 5001 to orders 5002
+and sees another customer's order.
+Which OWASP API risk is this?
+Take a moment to review the options, lock in your answer.
+The answer is B, API 1, broken object level authorization, or BOLA.
+Here the attacker used the same normal function, viewing an order, and just pointed it at a
+different object.
+Same function, different object equals object level, which is BOLA.
+If they'd swap to an admin-only endpoint, that would be BFLA.
+That's the object versus function line.
+All right, that's the OWASP API top 10.
+10 risks, 3 pillars, 1 dominant theme, authorization failures, own list landscape, and a 3-layer
+blueprint to defend them.
+This is the reference.
+We'll keep coming back for the rest of this section.
+See you in the next lecture.

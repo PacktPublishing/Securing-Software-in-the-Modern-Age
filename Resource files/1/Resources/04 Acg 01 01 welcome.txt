@@ -1,0 +1,26 @@
+Hey folks, welcome to this course on secure software development.
+We're going to touch on a lot of different topics throughout this course,
+starting with maturity models and vulnerability management and scanning techniques.
+We're going to touch on cloud security, container security,
+even a little bit of AI security as well.
+So a little bit about myself. I've been in engineering for over 30 years.
+I started out in hardware engineering, went into software engineering, and then
+moved into cyber security probably about 15 years ago.
+Been in a lot of different industries such as healthcare, financial, and commercial end of technology.
+I am an educator. I teach at the university level.
+I've written several books. You can see them down here at the bottom.
+Threat Modeling Best Practices, Application Security Program Handbook.
+I recommend you pick them up.
+Do a lot of traveling, enjoy camping, still play video games when I get a chance,
+still enjoy building and tinkering when I have an opportunity.
+You can find me on LinkedIn. You can also find my Substack at
+securelybuilt.substack.com. You can check out my website at securelybuilt.com as well.
+If you're looking for additional training, I recommend you go out to
+see my list of training on Udemy. I have several courses out there
+including AI Threat Modeling as well as this course.
+And additionally, if you're looking for cybersecurity career guidance,
+I've been working on a product for quite some time now. It's called Clarus.
+It's an AI-powered cybersecurity advisor. And the goal is to help individuals
+understand what roles in cybersecurity they might be able to
+attain and help them close the gaps to get to that role.
+You can check that out at clarus.careers.

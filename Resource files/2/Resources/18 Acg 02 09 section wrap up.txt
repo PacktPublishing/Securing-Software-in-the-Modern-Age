@@ -1,0 +1,38 @@
+Hey folks, welcome back. This one's short. We're not learning anything new today. We covered a lot
+of ground in this section. And before we move on, I want to put the whole thing on one table,
+because everything we do for the rest of this course stands on what's in the next four slides.
+So here's the spine of the whole section in one place. An asset has value in one of three ways.
+It holds value, it provides access to value, or it produces value. A vulnerability is a weakness
+in that asset. What comes at the vulnerability is an attack, a failure, or an error. Attack meaning
+intentional, failure and error meaning not. And collectively, those are threats, which gave us
+our working definition. And it's worth saying out loud one more time. Security is anything you do
+to protect an asset that is vulnerable to some threat. One sentence and every word in it earned
+its place across three lectures. And then the payoff. Those three value words weren't decoration.
+Each one became a letter. What holds value needs confidentiality. What produces value needs
+integrity. What provides access to value needs availability. Notice the mapping reads in CIA
+order. We planted those three words back in the definition lecture, precisely so this would click
+when it arrived. That's the CIA triad, but grounded. Not three abstract words on a poster, three answers
+to the question, what kind of value am I protecting? Second big idea of the section, severity is not
+priority. Here's the whole machinery in six lines. A CVE tells you what the vulnerability is. CWE
+tells you why it happens, the weakness class underneath it. CBSS tells you how bad it could be.
+EPSS tells you how likely it is to actually be exploited. Kev tells you it's actually being
+exploited right now in the wild. And SSVC is the framework for turning all of that into a decision.
+The line under is the thesis. Severity is an input. Priority is a judgment. A critical CBSS score
+nobody is exploiting and a medium that's sitting on the Kev list are not the same emergency. And
+now you have the vocabulary to say exactly why. Five organizations. OWASP. That's where the top 10
+came from. And the Wayfinder map. And SAM from the last lecture. NIST. The SSDF. The CSF. The RMF.
+MITRE. They run CVE and CWE. First they maintain CBSS and EPSS. And CESA. The Kev catalog is theirs.
+Here's the device and I'll name it. We taught you the artifacts before the org names.
+You learned what a CVE does before you ever needed to know who publishes it. So here we're
+just putting name tags on tools you already use. Five organizations and you already speak all five
+dialects. When someone at work says check the Kev or what's the CBSS, you know the tool and whose
+tool it is. RMF. Risk decisions. Who accepts the risk and on what basis? CSF. The security program.
+The shape of everything your organization does about security. SSDF. Building the software.
+The practices at the keyboard. And SAM and BSIM. Measuring how well you're doing all of the above.
+Decisions. Program. Code. Measurement. Four altitudes. And when you hear a framework name
+from now on, your first question should be, which altitude does this one live at? And this map keeps
+growing. Later in the course, you'll meet CSA when we get into the cloud. CIS when we get to cloud and
+containers. And the compliance world of ISO and PCI. Same skill every time. Place it on the map
+and learn it. All right, that's the section. Vocabulary spine. A way to think about priority.
+Five organizations and a map of the frameworks. That foundation is what everything else in this
+course gets built on. I hope you enjoyed this section. Look forward to seeing you next one.

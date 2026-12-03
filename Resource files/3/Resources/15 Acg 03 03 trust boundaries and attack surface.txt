@@ -1,0 +1,133 @@
+Hey folks, welcome back. Two lectures ago, you learned why we layer. Last lecture, you
+learned what a layer is made of, controls, and how to tell real depth from the same control
+twice. Today, the two questions that come next, where did the controls go, and how much
+is there to defend? The answers have names, trust boundaries, and attack surface. And
+once you see them, you'll never look at an architecture diagram the same way. So let's
+get into it. All right, let's start with the word security people use constantly and
+defined rarely, trust. Trust is just this, assuming something will behave as expected.
+And that's it. And here's the uncomfortable part. Every system you will ever build, trust
+something. It trusts users to send reasonable input. It trusts the database to return what
+was stored. It trusts libraries to do what their documentation says. And it trusts the
+work, the OS, the clock. You cannot build software any other way. A program that trusts
+nothing can't do anything. But now connected to the anatomy that we discussed earlier,
+where attacks live in assumptions. Every exploit we've looked at worked by violating something
+the system assumed. Log4j assumed log text was just text. That assumption was the vulnerability.
+So here's the reframe to remember. You can't remove trust. You can only decide where to
+check it. Security isn't about trusting nothing. It's about choosing deliberately the places
+where trust gets verified instead of assumed, which raises the obvious question. Where are
+those places? They're called trust boundaries. And trust boundary is any line where the trust
+level changes, where data or a request moves from something less trusted to something more
+trusted. Outside your app, anyone can type anything. Inside your app, code acts on what
+is given. Somewhere between those two facts, a line gets crossed. And every crossing demands
+a decision, actually three. Validate the data, authenticate who's sending it, and authorize
+whether they're allowed. Not all three every time, but at every boundary. That's the menu.
+Keep in mind, a boundary with no check at the crossing exists only on paper. Your architecture
+diagram says the internal network is trusted. But if nothing at the crossing verifies anything,
+that's not a boundary. That's a label. The difference between a boundary and a label
+is a control. So where are these lines in a real system? Internet to your application.
+This is the obvious one. Everyone remembers this boundary. User application, every form,
+every request, every time. Still the source of most of the trouble in application security.
+Application to database. This one runs both ways. The app shouldn't blindly trust what
+comes back. Service to service. This one gets forgotten the moment services live on
+the same trusted internal network. More on that later. Application at third-party dependency.
+Hold on to this because we're going to talk about this in depth. And process to operating
+system. The boundary or host controls. To illustrate this a little better, let's head
+over to the board. Let's talk a little bit about boundaries. So we can start out with
+a browser. And the browser, you know, this is where the user sits. And how they access,
+let's say a web application. And in most cases, an organization is going to have a WAF. And
+that's usually the first line of defense. Then you have an app server, web app server.
+And then you have a database. And so when we start looking at the different boundaries
+that we have, you know, this is a pretty standard, very simplified flow of how a user
+accesses, let's say, a web application. And so the first stop is going to be this WAF.
+You know, and that's the internet perimeter. And the goal there is the, this is basically
+in most cases, anonymous unauthenticated access to the web app. Let's assume that somebody is
+logging in or has an authenticated yet to the web application. And if you're amazon.com or
+something like that, you have tons of people accessing your web app. Not everybody is authenticated.
+So there's a lot of internet traffic flooding that endpoint or that series of endpoints.
+And so a WAF, you know, sits in the middle and protects against that first
+level of traffic coming in from the internet. And then once you're beyond the WAF, you have
+the perimeter of between the WAF and the web application. So we'll just call this the app
+perimeter. And the app perimeter is really there to make sure that the traffic that flows to the
+web application is actually legitimate traffic. So it's not malicious. It doesn't, you know,
+it's coming from the right geographical locations. Let's say you have geofencing
+that says you're not allowing traffic from certain locations, things like that. It's,
+you know, the goal there is that you have a filtered set of traffic that's actually
+arriving at your web application, whereas the WAF is just basically taking everything in.
+And then you have the app to database to DB perimeter here. And that app to database perimeter
+is, again, trying to filter out any kind of malicious types of calls to the database. So
+you want to do things like parameterize queries, making sure that there's no SQL injection happening,
+that there's no data corruption, that the account that's calling the database or interacting with
+the database is running at a level of privilege that is not higher than it actually needs. So,
+for instance, you want to make sure that the web app doesn't have an account or the application
+server doesn't have an account that accesses the database with, let's say, rights to be able to
+drop tables or, you know, alter the database in some way, right? It's just making read and
+write calls to the actual data in the database. So along this line, you have ways of filtering down
+what actually reaches, you know, your web app, your database and so forth. But there's also
+another perimeter here that we're not, I mean, we will be talking about, but one that's not really
+obvious here in this sequence here, and that's really the third party
+libraries.
+And the third party libraries, you know, this is a perimeter as well because
+most applications are built off of other people's code and that other people's code comes in
+through components and libraries that are then packaged with the application and deployed to an
+environment. And, you know, the user that's accessing amazon.com doesn't care whether
+the code is written by Amazon developers or whether it's written by somebody else that created
+a library that Amazon uses. And so to the end user, it's all Amazon. The reality is that,
+you know, a web application is a patchwork of other people's code, including the organization
+that's deploying the application, but this is a perimeter as well. And you want to make sure
+that the code that is actually being packaged in with your application is not vulnerable. And so,
+you know, we'll talk about that more, but there's ways of ensuring that those components
+that you package up are free of vulnerabilities, primarily through things like NSBOM, SCA,
+software composition analysis, and so forth. And again, we're going to get more deeper into that
+later on, but that's an additional perimeter that we often don't think about. So the goal here is
+each one of these lines, you know, perimeter lines is a place to check where things could
+potentially go wrong and make sure that you have controls in place to protect against that.
+Alright, second concept, and this one pairs well with the first. Boundaries are where the lines are.
+Attack surface is how much line there is. Your attack surface is the sum of every point where
+an attacker can try to get in or get data out. Don't skip that second half. Exfiltration paths
+count, and you already know why. The egress rule was the quiet hero of Log4Shell, precisely because
+outbound was part of the surface too. So what's on this list? Every input, every endpoint, every
+open port, every interface, every dependency. And the arithmetic is unforgiving. Bigger surface,
+more to defend, and more ways to fail. You defend all of it. The attacker needs just one point.
+That's the weakest link, asymmetry, that we've talked about before. Now with the shape you can
+measure. So how do you actually count it? Well, we have three buckets. Network, where we have open
+ports, exposed endpoints, DNS records, cloud services. The scannable stuff. Attackers automate
+this within minutes of anything going live. Then we have software, and this is the bucket that
+application security lives in. APIs, forms, file parsers, authentication flows, and dependencies.
+Every place code accepts something from outside itself. And then humans, phishing targets, admin
+accounts, support channels. People are part of the surface. A help desk that resets passwords over
+the phone is an endpoint, whether or not it appears on a diagram. So the uncomfortable truth about
+this inventory? Most organizations have never done it completely. Surface accumulates silently,
+every sprint adds a little, and rarely is anything being subtracted. So this brings us back
+one more time to our favorite disaster, because log for shell is a prime case study.
+And this might be its sharpest lesson yet. So ask yourself, before December 2021, who listed logging
+as part of their attack surface? Logging was the boring, safe thing. But look at the definition
+you learned a little bit ago. A log statement takes text from outside and processes it.
+That's input processing. Input processing is surface. The whole industry had surface
+that never counted. And remember the Minecraft chat box? The entry point was a game chat,
+because anything the app logged was a door. Second, the dependency. Log for J was someone
+else's code running on your surface, which lands with this. Your attack surface includes everything
+you ship, not just what you wrote. Your code might be flawless, your surface doesn't care.
+So what do you do about it? Well, here's the part that saves you actual money and actual incidents.
+Every feature, port, endpoint, and dependency you don't ship is one you don't have to defend.
+No control to buy, no patch to track, no 2am page. An unused feature is pure risk with zero value.
+It can only ever hurt you. That old admin panel nobody uses, the debug endpoint from 2019,
+the dependency someone imported for one function, each is surface accumulating quietly.
+Which gives us this. Remove beats protect. The cheapest control is deletion. Every control we've
+discussed in this section costs something to run and can fail. Deletion is free forever and fails
+never. And for everything you can't remove because it earns its place, now you know exactly what to
+do. Put a boundary check in front of it. Remove what you can, checkpoint what you keep. That's
+surface management in one sentence. All right, let's put this all together. The control grid
+that we showed earlier shows what controls are. Types and functions, nine boxes. Boundaries tell
+you where they go. Every dashed line where trust changes is an address for a control. And the
+crossing menu is always validate, authenticate, authorize. And surface tells you how much, how
+many entry points you're defending and where shrinking beats guarding. So how much, where,
+what? Three questions and one question still open. Think back to the castle, the gates, the walls,
+the checkpoints. Boundaries everywhere on the outside and inside nothing. So we have a hard
+shell and soft center. Which you can now say precisely, the castle had no internal trust
+boundaries. Once you were in, you were trusted everywhere. So hold on to that because we're
+going to talk more about that later. All right, time to test your knowledge. Your team removes an
+unused file upload feature from the application. In this section's terms, what did they just do?
+Take a moment to check out the options, lock in your answer.
+The answer is B, they reduce the attack surface. By deleting the unused file upload feature,
+the team has essentially reduced their attack surface. All right, I hope you enjoyed this
+section. Look forward to seeing you in the next one. Thank you.

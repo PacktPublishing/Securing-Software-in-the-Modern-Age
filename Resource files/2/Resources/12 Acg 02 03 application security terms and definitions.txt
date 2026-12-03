@@ -1,0 +1,133 @@
+Hey folks, welcome back.
+Last lecture, we looked at the top 10, the landscape of what goes wrong, but we were
+throwing around words the whole time, asset, vulnerability, threat.
+This lecture, we go one level underneath all of it and nail down what those words actually
+mean because if we can't define security precisely, we can't build it.
+Let's get into it.
+So let's start where you would expect, what does security even mean?
+And it turns out that depends on who you ask.
+Fisher and Green in Introduction to Security put it broadly.
+Security is a stable, predictable environment where you can go about your business without
+disruption and without fear of disruption.
+Notice that second half.
+It's not just being safe.
+It's feeling safe enough to operate.
+The European Journal for Security Research comes at it from the other side.
+The ability to prepare for, withstand, and recover from deliberate malicious acts.
+That's one about resilience, assuming bad things will happen and being ready.
+And then cybersecurity narrows it to our world.
+Using networks, devices, and data and preserving the confidentiality, integrity, and availability
+of information.
+Hold on to those three words, confidentiality, integrity, and availability.
+They're going to come back in a big way a couple lectures from now.
+Three definitions, three angles, all useful, but none of them is quite the working definition
+I want us to build on.
+So let's build our own.
+Here's the definition we're going to use for the rest of this course.
+Security is anything we do to protect an asset that is vulnerable to some attack, failure,
+or error.
+That's a mouthful.
+So we're going to take it apart piece by piece.
+There are four words doing the heavy lifting in there.
+Asset, vulnerable, and then attack, failure, or error.
+Let's define each one and then we'll put the sentence back together and it'll mean a lot
+more than it does right now.
+First word, asset.
+And the definition is deceptively simple.
+An asset is anything you deem to have value.
+Anything you value.
+That's the whole thing.
+It doesn't have to be a server or a database.
+It could be a reputation, a relationship, a secret.
+But here's the part I want you to really sit with because it matters.
+Value shows up in three different ways.
+An asset can be valuable because it holds value, like a house or a diamond, or it's
+just worth something.
+It can be valuable because it provides access to value.
+Think of a key or a password.
+The key isn't worth much by itself, but what it unlocks is.
+Work can be valuable because it produces value, like a factory or a revenue-generating
+app.
+It makes more value over time.
+Holds, provides access to, produces.
+Keep those three in your back pocket.
+We're going to come straight back to them when we talk about security goals.
+This little list is doing more work than it looks like.
+So next word, vulnerable.
+A vulnerability is any weakness in an asset that makes it susceptible to attack or failure.
+The key word is weakness.
+A vulnerability isn't the bad thing happening.
+It's the opening that lets the bad thing happen.
+The unlocked window, not the burglary.
+The unpatched server, not the breach.
+But naming them is the first step to protecting against them.
+Now the threats themselves, and there are three flavors.
+The first is an attack.
+An attack is an intentional action that can reduce the value of an asset.
+The word that matters here is intentional.
+Somebody meant to do it.
+There's a person or a program acting on someone's behalf deliberately trying to take away value.
+Steal it.
+Break it.
+Deny you access to it.
+Intent is the whole distinction.
+It's going to matter more coming up.
+The second and third flavors, failures and errors.
+And these are the mirror image of an attack.
+Failures and errors are unintentional actions that reduce the value of an asset.
+Nobody meant to do it.
+The hard drive dies.
+A developer fat fingers a config and takes the site down.
+A dependency has a bug nobody caught.
+No malice, but the asset lost value all the same.
+And here's the point people miss.
+The asset doesn't care whether you meant it.
+A database that's down because someone attacked it and a database that's down because it disfailed
+are equally down.
+The cause differs.
+Intentional versus not.
+But the loss is real either way, which is exactly why we lump them together.
+So we have three things now, attack, failures and errors.
+Attacks are intentional, failures and errors are not, but all three do the same thing.
+They reduce the value of an asset.
+So we give them one collective name.
+Threats, attack, failures and errors, all of them together are what we call threats.
+Anytime you hear me say threat from here on out, that's what I mean.
+Anything intentional or not that can take value away from something you care about.
+So let's put the sentence back together because every word in it means something now.
+Maybe it's anything you do to protect an asset that is vulnerable to some threat.
+Look at how much that carries now.
+An asset, something you value that holds, provides access to or produces value.
+Vulnerable.
+It has a weakness, a threat, something intentional or unintentional that can reduce its value.
+That one sentence is the entire foundation of everything else in this course.
+Every control, every practice, every top 10 item we walk about is some answer to this.
+Making a valuable thing from the ways it can lose value.
+That's the definition.
+Now let's make sure it's stuck.
+So let's take a little test of your knowledge.
+A developer accidentally commits an API key to a public repository.
+Under the definitions we just built, is that an attack, a failure or error, a vulnerability
+or a threat?
+You have four options.
+So pause here, think about it and pick one.
+The answer is B, a failure or an error.
+Why is this not an attack?
+Well, because it was an accident.
+The impact could be severe, a leaked key is bad news, but severity isn't what makes something
+an attack.
+Intent is, nobody meant to do this, so it's not an attack.
+But why not a vulnerability?
+Well, because there absolutely is a weakness here that exposed key as a vulnerability sitting
+in the repo right now.
+But the question asked about the act of committing it, the vulnerability is the condition that's
+left behind.
+The act itself is the event.
+Different things.
+So why not just a threat?
+Well, threat is the umbrella term.
+It covers attack, failures and errors altogether.
+It's not wrong exactly, but it's not the specific answer.
+All right, next up, we're going to take these definitions and turn them into goals.
+What are we actually trying to achieve when we secure something?
+I'll see you there.

@@ -1,0 +1,157 @@
+Welcome to a new section, containers and Kubernetes.
+Before we can talk about securing any of it,
+we have to be honest that a lot of people run
+containers every day without
+a clear picture of what a container actually is.
+So that's this lecture,
+what they are before we talk about protecting them.
+Because it turns out that once you
+understand what a container really is,
+the security problems aren't surprising anymore.
+They're inevitable. To illustrate how containers work,
+let's head over to the board.
+So if the boundary is settings,
+which settings? Four things make
+a container feel like a container,
+and I want you to notice that the last one is
+different from the first three.
+First, namespaces control what the process can see,
+its own PID list, its own file system, its own network.
+Control groups control what it can consume,
+how much CPU, how much memory.
+Capabilities control what it may do.
+Here's a nice detail, root isn't one thing.
+It's broken into pieces you grant separately,
+so a container can have some root powers and not others.
+And the image is what it starts as,
+a file system, frozen, read-only.
+So three of these are kernel features, namespaces,
+control groups, capabilities.
+Those are real mechanisms the kernel enforces.
+But the fourth, the image?
+That image is just a file.
+It's not a boundary at all.
+It's the starting contents,
+and we'll spend time on that soon.
+For now, three walls and one file system
+that only looks like it belongs in the same list.
+Let me make the whole thing explicit.
+First, the boundary is a kernel feature, not a hardware one.
+Shared kernel, no silicon wall.
+Second, kernel features are configured,
+and configuration can be wrong.
+A hypervisor's wall can't be misconfigured
+into nonexistence, but a namespace can simply not be set.
+Third, every container on a host
+is one kernel bug from every other.
+They're all sharing the same kernel.
+A flaw in that one shared kernel
+isn't a flaw in one container's wall.
+It's a flaw in all of them at once,
+because it's the same wall.
+That's the trade.
+Containers are lighter, faster, and denser than VMs,
+precisely because they share a kernel
+instead of each carrying their own.
+And the price of that efficiency
+is that the wall between them is software,
+and it can be misconfigured,
+and it has a single shared point of failure.
+So you don't have to be afraid of containers.
+You have to respect what the boundary is actually made of.
+Now, containers alone are one machine's problem.
+Kubernetes is what happens
+when you run them across many machines,
+and it introduces four words you need before we go further.
+First, a pod.
+One or more containers
+that share a network address and storage.
+It's the smallest thing Kubernetes actually schedules,
+the atom.
+A node, a machine, virtual or physical, that runs pods.
+The kernel those pods share is this machine's kernel.
+The node is where one shared kernel actually lives.
+The control plane.
+It decides what should run where,
+but notice it does not run your workloads itself.
+It's the brain, not the muscle.
+And the API server,
+the single way anything talks to the cluster,
+every action from every user and every component,
+is a request to it.
+So keep that in mind, the API server is the only door.
+Everything else, you, the control plane,
+every automated component, goes through it,
+which means it's simultaneously
+the thing you most need to protect
+and the single most useful place to enforce a decision.
+One door is a risk, an opportunity,
+and we'll come back to it.
+Let's trace what actually happens when you deploy something
+because there are five stages,
+and two of them are where security lives.
+First, you submit a manifest,
+a description of what you want running.
+The API server receives it,
+and first it authenticates you, who are you,
+then authorizes the action.
+May you do this.
+Emission runs, and this is the interesting one.
+Emission can refuse what you asked for or even change it.
+The control plane schedules, picks a node with room,
+and then the node runs,
+pulls the image, starts the container.
+So we have five stages,
+and two of them are places to say no.
+Authorization is one, so you're not allowed to do that.
+Emission is the other,
+such as that's not allowed to run the way you asked.
+Everything else is mechanics,
+receiving, scheduling, running.
+But those two gates, authorization and emission,
+are where every security decision
+in a cluster actually gets made or missed.
+There are three more gaps
+that the rest of the section we'll discuss.
+The image is where the container starts,
+but we haven't really talked about what's inside that image,
+or how much of it you never choose.
+The boundary is a setting,
+but we haven't talked about what actually stops a process
+from crossing that boundary and what doesn't.
+We'll talk about that next.
+And emission can say no,
+but not what you should check before a manifest is emitted,
+or what to watch after it's running.
+So those are three gaps,
+what's in the image, what holds the boundary,
+and what to check at the gate.
+We'll cover that in the future.
+Here we talked about what a container is,
+and what it's made of,
+but the rest of the section
+we're gonna talk about how to secure it.
+All right, let's test your knowledge.
+A container runs a process that reports itself as PID1,
+with its own root file system.
+The host, at the same moment,
+shows that process as PID24601,
+with a working directory inside a shared file system.
+Which view is correct?
+Take a moment to review the options, lock in your answer.
+The answer is A, the host.
+The container's view is a restricted one
+the kernel supplies, and here's why.
+Both views are internally consistent inside the container.
+That process generally does see itself as PID1,
+with its own file system, and it's not lying or broken.
+That's a coherent, complete picture.
+But it's a picture the kernel constructed for it,
+a namespace, a restricted view handed down.
+The host view is the ground truth,
+one shared kernel, 40 processes,
+and this is number 24601 among them.
+All right, next we'll take the boundary
+and ask the direct question,
+what actually holds it, and what quietly doesn't.
+I'll see you there.

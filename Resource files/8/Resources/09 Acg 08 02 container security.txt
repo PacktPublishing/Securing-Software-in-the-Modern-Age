@@ -1,0 +1,74 @@
+Last time we established what a container is, and I left you with one sentence,
+the boundary is made of settings and settings can be wrong. This lecture is that sentence worked
+all the way out. We're going to look at exactly what holds a container in, exactly what lets it
+out, and you'll see a pattern so consistent it's almost funny. Here's where we left it,
+and I want to make sure it's fresh in your mind before we go further. One host, one kernel,
+shared, and every container on that host running on that same shared kernel, which means every
+container on a host is one kernel bugged from every other one. That's the ground we're standing
+on for this entire lecture. Now let's test that boundary and see what it's actually made of.
+And to do that, let's head over to the board. Root is a list of separate powers, and you grant them
+a line at a time. Look at three of them deliberately chosen to span the range. One lets a process bind
+a low numbered port. That's the whole power, and it's the one almost every workload actually needs,
+harmless. Another lets a process mount the file system, plus about 40 other things. It's so broad,
+it's effectively root, and it gets granted far too casually because people see admin and wave it
+through. And a third lets a process load a kernel module, which means putting its code directly into
+the shared kernel. Read what that means on this host. That's not power inside the container,
+that is the host. Grant that one, and the boundary isn't weakened, it's gone,
+which means you can give a workload the one power it needs and withhold the 40 it doesn't.
+The danger isn't root, the danger is granting root as a lump, when it was always meant to be granted
+a line at a time. So let's name the four settings that actually dissolve the boundary, from the
+bluntest to the subtlest. Privileged. Disables most of the isolation at once. It's rarely necessary,
+and it's the single most overused setting in containers. Host path mount. Hands the container
+a piece of the host file system directly. Host namespace. Drops the container into the host
+process or network view. Those walls that we talked about before simply switched off.
+And now the subtle one. Excess capability. Granting a power the workload never uses.
+Not dramatic, not obviously dangerous, just there, unused, waiting. And make sure you take this with
+you. Every one of these is a single line in a specification file, not a sophisticated attack,
+not a kernel exploit. A line of YAML. The difference between a contained workload and an
+open door to the host is one line somebody wrote, often without thinking hard about it, often copied
+from somewhere else that needed it. The boundary doesn't dissolve under attack, it dissolves under
+configuration. So let's watch an escape actually happen, start to finish, because it's less
+dramatic than the word escape suggests. First, something runs in the container, an application
+flaw gets exploited, or the image was malicious to begin with. Second, a setting is already wrong.
+Privileged. A host mount. An excess capability. It was set that way before the attacker ever showed
+up. Third, the boundary is crossed, and read this carefully, not defeated. Walked through.
+Fourth, the host is reached, and with it, every other container on it.
+This means the attacker gets code running, finds a setting that was already wrong,
+and uses it as intended. The privilege flag did exactly what privilege does.
+The host mount worked exactly as host mount works. Nothing was hacked. The escape was
+pre-authorized by a configuration, and the attacker just took the path that was already open.
+Let me put it in two columns. What holds a container? Default namespaces. Left unmodified.
+A drop capability set. A read-only root file system. A non-root user. Now take a look at
+the left column and notice something remarkable. Every one of those is free. You don't build them.
+They're the default. The namespaces are already on. Read-only and non-root are one setting each.
+This is protection you get for not doing anything. And then the right column. What does it not hold?
+A boundary is some way switched off. A shared kernel against a genuine kernel bug.
+The one thing settings can't save you from, because it's the same kernel for everyone.
+So remember, container security at its core is not a thing that you add. It's a set of doors you
+make sure nobody opened. The secure container is the one where somebody resisted the temptation
+to turn off a setting. All right, one last point, because sometimes settings aren't the answer at
+all. Some workloads simply should not share a kernel with others. Something handling your
+most sensitive data or running code you fundamentally don't trust. For those,
+tightening settings on a shared kernel isn't enough, because the shared kernel itself is
+the risk. So there are stronger options. Sandbox runtimes give each container more of its own.
+More separation than namespaces on a shared kernel, without going all the way to full
+virtual machine. And hardware isolation, a real boundary enforced by silicon,
+like we saw with the VMs, is still the strongest answer. And also the most expensive in cost and
+in density. You give up the lightness that made containers attractive in the first place. And
+that's the turn to end on. The strongest container boundary is not being a container.
+When the data is sensitive enough or the code untrusted enough, the right move isn't a better
+configured container. It's admitting a container was the wrong shape for this workload and reaching
+for the silicon wall. Knowing when to stop trusting settings is its own kind of security judgment.
+All right, let's test your knowledge. A container is compromised through a flaw in the application
+it runs. Its specification includes a mount of the host container runtime socket. What's the
+attacker's next step? Take a moment to review the options. Lock in your answer. The answer is C.
+Ask the runtime to start a new container with full host access. And here's why. The runtime socket
+is the control channel for the thing that creates and manages containers on the host. If it's mounted
+into a container, then a process inside that container can talk to it. And it can issue the
+same commands the host operator would. So the attacker doesn't need to escape anything. They
+don't need a kernel exploit. They don't need to escalate to root inside the container first.
+They don't need to defeat the boundary at all. They simply ask the runtime, start a new container
+privileged with the host's entire file system mounted. And the runtime doing exactly its job
+obliges. All right, next we go inside the image itself. The one thing on our list that was never
+a boundary at all, just a file, and as what you're actually shipping and how much of it you
+ever chose. I'll see you there.

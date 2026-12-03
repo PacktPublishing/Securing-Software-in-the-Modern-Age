@@ -1,0 +1,91 @@
+So this one jumped three places in 2025 list from fifth all the way to second. That's a big
+move and it didn't happen because misconfiguration suddenly got more dangerous. It happened because
+there's more configuration than there used to be. So A02 security misconfiguration. Let's get into
+it. 16 CWEs are in this category and I want to walk through three of them because they show you
+how wide this is. CWE 16, configuration. That's the umbrella and it's deliberately broad. When
+your category has a CWE literally called configuration, that tells you something about
+its scope. CWE 611, XSE, XML external entities, and XML parser configured to resolve external
+entities. And here's the part that makes it a misconfiguration rather than a bug.
+That's the default in a lot of parsers. Nobody turned it on. Nobody had to. And it turns a
+document upload into a file read or into SSRF, which yes is the thing we just spent last lecture
+on. Worth noting XSE used to be its own top 10 category back in 2017. It now lives here.
+Same reclassification pattern we've seen before. CWE 200, sensitive information exposure.
+This is verbose errors, directory listings, debug endpoints, things your application tells people
+that it didn't need to tell them. So around 3% of tested applications had at least one of these.
+And then the last line, which is the actual reason for the jump. More of what an application does is
+now decided by configuration, not code. Applications used to behave the way they were written. Increasingly,
+they behave the way they've been configured. So feature flags, environment variables, policy
+documents, templates. Every one of those is a decision that can be made wrong and none of
+them show up when you read the source. Part of why this category is hard to own is that it doesn't
+live anywhere. It lives everywhere. Such as infrastructure, the operating system,
+a network underneath the application, or a platform where web servers, application servers, databases
+belong. Applications, framework settings, feature flags, debug switches, and control planes,
+storage permissions, identity policies, network rules. Most categories on this list belong to
+one team. This one crosses four, which means when a misconfiguration shows up, the first
+conversation is usually about whose problem is it. And that last layer is worth calling out.
+A control plane misconfiguration doesn't need your application to be involved at all. Nobody
+exploits anything. There's no clever attack. The data is just readable because somebody set
+a permission wrong. Here's the shape of the whole category in one table. Left column, how it arrives.
+Right column, what you have to do about it. First we have debug and sample code, where it's present.
+Well, you want to remove it. Directory listing enabled, you want to turn it off. For both errors
+that are returned to the user, you want to make sure that those error messages are generic.
+Default accounts that might be active, you want to disable them or rotate them.
+Content security policy not being set, well, you want to set one deliberately.
+So now look at what every single row has in common. The safe state requires somebody to act.
+The unsafe state required nobody to act. That's fail safe defaults. This is what a whole category
+looks like when the default is the wrong one. Every row is a thing that will be insecure forever,
+unless a person specifically intervenes. We'll talk more about content security policy in the
+future, but a missing content security policy is a misconfiguration in exactly the same way
+as everything else above it. So the next thing we're going to look at is what one of those
+actually does. Let's make some of those examples concrete because the table is a little abstract.
+For instance, debug and sample code left in production. This exposes features to attackers
+that were never meant to be reachable. Sample app ships with known default credentials. They're
+documented publicly by the vendor. Next, directory listing enabled. Now an attacker can browse your
+directory structure, find compiled classes, download them, and compile them offline. That's
+a big deal. They now have your source code and they can look for logic flaws at their leisure
+with no traffic hitting you at all. Server configuration returning to much information,
+such as stack traces, framework versions, internal paths. Every one of those narrows the attacker's
+search. And a content security policy that's set to permissively. This one's different from the other
+three because the control is present. It's just not doing anything. A policy with wild card sources
+or one that allows inline scripts will pass any audit that asks, do you have a CSP? And it blocks
+nothing. Injected scripts execute, reads whatever's on the page, and ships it out to the attacker.
+That's arguably the worst version of a misconfiguration, not a missing control,
+a control that reports success and provides no protection. And it's a good preview of where
+we're going next because most policies out in the wild have some version of this problem.
+So here's what's changed and it's the reason this category keeps climbing up instead of getting
+solved. Infrastructure is provisioned from files now, not by hand. Somebody writes a template and
+that template creates a hundred things, which means one wrong default replicates everywhere
+it's applied. And then the line that traps everyone. Fixing the instance does not fix
+the generator. Picture how this actually goes. Somebody finds an exposed storage bucket,
+they fix it. They close the ticket. Everyone feels good. Three weeks later, and there are
+two more. And now people are asking whether someone's changing settings back or whether
+the platform is broken. Nobody's changing anything. The template that makes buckets
+still makes them wrong. They fixed an instance of the problem and never touched the thing that's
+actually producing the instances. Now, infrastructure as code was a genuine improvement. It made
+environments repeatable and reviewable. It also made mistakes repeatable. Same property, both
+directions. So three things we want to keep in mind here when we look at protecting against
+security misconfiguration. First, we want to harden the templates. Start from a secure baseline,
+not a blank one. Fix the generator, not just the instance. That's the previous slide made
+operational. Next, we want to reduce what's in there. Disable unused features and sample content.
+Change or remove default accounts. Every feature you're not using is a tax surface you're not
+watching. The most reliable way to secure something is for it not to be installed in
+the first place. Then you want to verify continuously. Check configuration on every
+deployment, alert on drift, and don't rely on the last review. And the bottom line is this one.
+Configuration is never finished, so checking it cannot be either. This is what separates teams
+who have this under control from teams who audited it once in March and have been assuming ever since.
+All right, time for a knowledge check. A team fixes a storage bucket that was publicly reachable.
+Three weeks later, two newly created buckets are public. What's the root cause? Take a moment
+here to pause and pick the right answer. The answer is A. The template that provisions buckets
+still defaults to public. So nothing was undone, nothing was broken. The fix was applied to one
+bucket correctly, and the thing that makes buckets was never touched. Every new bucket
+comes out on the same mold. This is the difference between remediating an instance
+and remediating a cause. And it's the reason configuration belongs under version control
+and code review like anything else you ship. Just a few points on the wrong answer. So B. The original
+fix was applied incorrectly. That sends people back to recheck work that was fine, which wastes
+the day and finds nothing. C. The storage service has a vulnerability that resets permissions.
+This is reaching for a vulnerability when the system is behaving exactly as configured.
+That's the reoccurring misread in this whole category. Nothing's broken. Everything is doing
+what it was told. And the last one, someone is deliberately changing settings back,
+is what we call configuration drift and is what templates are designed to solve. Next,
+that content security policy row from earlier, we're going to take a look at what a policy
+actually does and why most of the ones in the wild don't work. See you next time.

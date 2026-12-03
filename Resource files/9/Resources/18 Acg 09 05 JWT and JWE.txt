@@ -1,0 +1,317 @@
+You've almost certainly seen these,
+whether you knew the name or not.
+Open the Developer Tools on nearly any modern web app,
+look at the API calls,
+and you'll find a long string starting with EYJ.
+That's a JOT, a JSON Web Token.
+In this lecture is what it is,
+why the fact that you can read it is
+both the entire point and the entire cost,
+and the specific ways it goes wrong.
+So let's take one part.
+Here's one in the wild.
+It rides in an authorization header after
+the word bearer, and the word bearer
+is going to matter before we're done.
+So look at the structure,
+three parts separated by dots,
+a header, a payload, and a signature.
+Each part is Base64 URL encoded,
+and I want to be precise about what that means,
+because it's the crux of the whole lecture.
+Base64 URL is encoding, not encryption.
+It's not secret, it's not scrambled.
+Anyone who intercepts this token or pulls it out of
+a log can decode the first part
+and read them in plain text instantly with no key.
+You've made this API call a thousand times.
+The token was readable every one of those times.
+That's not a flaw, it's how JOTs are designed to work,
+but it drives everything you have to be careful about it.
+Let's open all three parts,
+because each does a distinct job.
+The header says how the token was signed,
+which algorithm, and which key, small, structural.
+The payload carries the claim,
+the actual statements the token is making,
+who this is, what they can do, and until when it's good.
+This is the part with the interesting content,
+and remember, it's readable.
+And the signature is proof
+the first two haven't been changed.
+It's computed over the header and payload together
+with a secret, so if anyone alters a single character
+of either, the signature stops matching.
+Here's the relationship to hold onto.
+The first two parts are just data,
+readable, editable, by anyone.
+The signature is the only thing that makes them trustworthy.
+Take the signature away,
+and the JOT is a sticky note anybody can rewrite.
+The whole security of the token lives in that third part.
+That leads straight to a mistake
+worth heading off directly.
+A signature proves the token hasn't changed.
+It does nothing to hide what's inside.
+Signed and encrypted are two different jobs.
+A signature is a tamper seal, not a lock.
+So the rule is blunt.
+Do not put anything in a JOT payload
+that you wouldn't be willing to publish.
+No secrets, no sensitive personal data,
+nothing you'd mind an attacker reading,
+because if it rides in the payload,
+effectively you have published it
+to anyone who gets the token.
+The signature invites you to trust the token,
+and it's easy to let that trust bleed into thinking
+the contents are protected, they aren't.
+It seals the envelope, it doesn't make the envelope opaque.
+The word JOT gets used loosely,
+so let's place it in its actual family,
+because the names blur together,
+and the distinction matters.
+The umbrella is Jose, signing and encryption for JSON.
+Under it sits a few pieces.
+The JOT itself is just the claims,
+the who, the what, and until when.
+It's not a container,
+it's the content that gets carried in one.
+JWS signs, it proves the token came from who it claims
+and hasn't been changed.
+That's the tamper seal we just discussed.
+JWE encrypts, it actually hides the contents.
+This is the piece that, if you use it,
+makes the payload unreadable.
+And JWK is just how a key is represented,
+so it can be published or pointed at.
+Pointed together, a JOT is the claims,
+and it's carried either as a JWS, signed,
+or as a JWE, encrypted,
+and in practice, almost always as JWS,
+which means almost every token you'll meet is signed,
+but not encrypted, readable, exactly like we said.
+When someone says JOT,
+they nearly always mean a signed, readable one.
+Now here's the design decision
+that opens the door to the attacks,
+and I want you to feel why it's dangerous
+before we see them.
+When a token arrives,
+how does the server know how to verify it?
+The answer is the token tells it.
+The header carries the instructions.
+It can carry ALG, which algorithm to use.
+It can carry JWK, an actual key,
+embedded right there in the token.
+It can carry JKU, a URL to go fetch the key from,
+or KID, which key to use by identifier.
+So every one of those instructions
+arrives inside the token,
+and the token came from the client,
+from the outside, from potentially the attacker.
+We have a situation where the thing being verified
+is also carrying the instructions for how to verify it.
+If the verifier follows those instructions blindly,
+it's taking orders from that very thing
+it's supposed to be checking.
+So we have one defect, four attacks,
+and they all come from that one design decision,
+the verifier trusting the token's own instructions.
+First, algorithm none.
+The token simply declares that it isn't signed at all,
+and some verifiers accept that,
+where the token talked the verifier out of verifying.
+Second, the algorithm confusion.
+The server expects an asymmetric algorithm
+where a private key signs and a public key verifies.
+The attacker switches the header to a symmetric algorithm
+and signs a token using the server's public key
+as the shared secret,
+because the public key is, by definition, public.
+The verifier trusting the header
+checks it the wrong way, and it passes.
+Third, embedded key.
+The attacker supplies their own key
+right in the token's JWK field,
+and signs with the matching private half.
+The verifier uses the attached key,
+the attacker's, and of course it verifies.
+Fourth, remote key.
+The attacker points JKU at a server they control
+hosting their own key.
+Verifier fetches it, uses it, token passes.
+So four names, one mistake underneath every one of them.
+The verifier let the token decide the rules.
+The fix is the same for all four.
+The server decides the algorithm and the key
+from its own configuration
+and ignores what the token claims about how to check itself.
+Never let the input pick the rules for its own inspection.
+So step back to the bigger design question,
+the same split we've come back to all section.
+Does the server hold the session,
+or does the token hold the claims?
+JWTs are the purest form of the second choice,
+so this is the moment to weigh it honestly.
+The server holds the session.
+The thing the client carries
+is just a key into state you control.
+Every check is a lookup, a little slower,
+one more thing to run, but you're in charge.
+Delete the state, and the session stops working instantly.
+Token holds the claims.
+Nothing is stored server side,
+so there's nothing to look up.
+Every service can verify the token completely on its own,
+no shared database, no central check.
+That's the appeal, it scales.
+But the cost is the mirror image of the benefit.
+The token is valid until it expires.
+There's no state to delete, so there's no switch to flip.
+Both are running in production everywhere,
+and neither is the safe default.
+You don't pick the token because it's modern
+or the lookup because it's careful.
+You pick based on whether you need to be able
+to stop a session faster than it expires on its own.
+That single question decides it.
+So if the client is carrying the token,
+where does it keep it?
+And every option is a trade between two dangers
+we've already met in this section.
+First, local storage.
+Readable by any script on the page.
+One injected script, and the token is gone.
+That's the script that exposure
+we've talked about before with hijacking.
+Then session storage, same problem,
+just scope to one tab.
+No safer against a script, only shorter lived.
+Then in memory only.
+The safest against theft because there's nothing on disk
+for a script to read or a tool to dump.
+The cost is that it's lost on every refresh,
+so the user re-authenticates more.
+And then last, an HTTP only cookie.
+Now a script can't read it,
+which solves the theft problem cleanly.
+But look what you just bought.
+The browser sends that cookie automatically
+on every matching request.
+And automatic sending on every request
+is the exact behavior behind cross-site request forgery.
+So the last option solves the theft problem
+by reintroducing the one before it.
+There's no free square here.
+Script, theft on one side, CSRF on the other.
+You pick your risk and defend it directly.
+To illustrate this a little better,
+let's head over to the board.
+Let's draw out a little bit of a,
+sort of a, I wanna say problematic flow here,
+but a challenging flow.
+So we start out with a auth service.
+And that auth service,
+where the client has authenticated,
+and they're given a token.
+So the client logged in.
+They've been granted a token.
+And that token, they can essentially use,
+let's say, in a couple different services.
+So I'm gonna say they're able to use that token
+on an orders service, a billing,
+and a shipping service.
+And in each case, you know, the user logs in.
+They use that to send to each one of these.
+And in all cases, it's verified
+by the independent service.
+So each independent service verifies the token
+that they've been given,
+because there's already a pre-established relationship
+saying like, any token that's been signed
+that I receive, I will treat as valid,
+because it's been signed by a trusted party
+that I trust in.
+There's no lookup, okay?
+Everything's validated here on the side,
+locally within the service.
+So if something happens to the,
+let's say the client,
+if something happens to the,
+let's say that the authorization service revokes that token
+or, I shouldn't say revoke,
+but let's say that that token's no longer,
+it's been invalidated by the authorization service.
+The client can continue to pass that token
+to any one of these services,
+and it'll still be trusted as long as it's still valid.
+And so that sort of brings us a challenge here
+where the services, you know,
+we have this ability to distribute that token
+to the services that we wanna connect to,
+but the services themselves can only validate
+that that token is valid
+based on what the client has sent them.
+They're not going back to a centralized service to validate.
+So that's sort of a short-term problem
+that we're gonna talk more about
+how we solve that in a moment.
+So before the question,
+let's nail down what a jot is not,
+because a jot that gets misused
+is usually one that got treated as something else.
+It's not encrypted unless you deliberately made it a JWE,
+which is the rare case, by default, readable.
+It's not a session.
+Nothing is tracking it.
+Nothing can end it.
+A session, in the sense we defined earlier on,
+is something the server holds and can terminate.
+A jot is the opposite of that by design.
+And it's not proof of possession.
+Whoever holds it can use it.
+It's a bearer token.
+It doesn't check that you are who you are.
+It checks that the token is valid
+and then trusts whoever handed it over.
+So put those together, and here's the honest definition.
+A jot is a signed claim about the past,
+carried by whoever happens to have it,
+signed so you can trust it wasn't altered,
+about the past because it froze the truth
+at the moment it was issued,
+and carried by whoever has it.
+All right, let's test your knowledge.
+An employee is dismissed
+and their account is disabled immediately.
+Their access token is a JWT with a 30-minute expiry.
+Verified independently by four services.
+When does their actual access end?
+Take a moment to review the options and pick your answer.
+The answer is C, their access ends within 30 minutes
+when the token expires, and nothing can end it sooner.
+So disabling the account changed the state at the source,
+but the four services don't check the source.
+Each one verifies the token on its own,
+and the token is still perfectly valid,
+correctly signed, not yet expired.
+Nothing about disabling the account
+reached out and touched those tokens
+because there's no central lookup to carry the news.
+So the access persists until the only thing
+that can end it does, the clock.
+So here's the takeaway to carry out.
+With a self-contained token, disabling an account
+and ending its access are two different events,
+and the gap between them is the token's lifetime.
+If that gap is unacceptable,
+and for a dismissed employee it often is,
+then either your tokens live for seconds,
+or they live for about a half an hour,
+will you add back a check that cost you
+the very statelessness you chose the token for?
+There's no third door.
+That's the price of a token you can read
+and verify anywhere.
+All right, I'll see you in the next lecture.

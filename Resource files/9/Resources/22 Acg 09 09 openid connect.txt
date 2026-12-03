@@ -1,0 +1,279 @@
+This lecture adds exactly one thing to what you already know, one more token, and it's
+almost surprising how much that single addition settles because the protocol we just learned,
+OAuth, had a hole in it that the whole industry fell into for years.
+And OpenID Connect is the clean fix.
+Before we get into OpenID Connect specifically, let's name the idea it's built on because
+it's an idea this whole section has been circling.
+Here's federation in one sentence.
+You sign in once with one identity provider, and then other applications trust that provider
+instead of making you sign in again.
+And instead of ever collecting your password themselves, they accept the provider's signed
+word about who you are, one login, many trusting parties.
+There are three roles, and they're worth naming because everything after this uses them.
+First, the identity provider is the one place you actually authenticate.
+It's the issuer.
+The relying party is the application that decides to trust that provider's word instead
+of checking you itself.
+It's the checker.
+And the thing that passes between them is an assertion, a signed statement about who
+you are that the relying party accepts.
+And that word assertion is the whole game.
+OpenID Connect has one, and it calls it an ID token.
+The older protocol we'll look at next has one too, and calls it a SAML assertion.
+Same idea, two formats.
+Now, if this sounds familiar, it should.
+Remember the assumption we exposed at the very start of this section.
+Everything assumed the party checking a credential is the party that issued it.
+Federation is what you build when that's deliberately not true anymore.
+The issuer and the checker are two different parties on purpose, and the entire discipline
+is about making that split safe.
+So let's start with the gap OpenID Connect exists to fill because it comes straight out
+of the last lecture.
+OAuth answers whether an application may act for a user.
+That's delegation.
+And it does it well.
+What it never answers is who the user is.
+And here's the history.
+Applications built logins on OAuth anyway for a decade.
+They took this app may act for the user and treated it as the user is signed in.
+Two different statements.
+It mostly worked, which is the dangerous kind of broken, right up until it didn't.
+And how it didn't is worth walking step by step.
+Here's the failure in three steps.
+One, an access token isn't addressed to anyone.
+Nothing inside it names the application it was issued to.
+It says the bearer may do these things full stop.
+Two, because it's not addressed, a token obtained by one application can be handed to another.
+Picture a malicious app that legitimately got an access token for itself, then presents
+the same token to a different app's login.
+That second application accepts the token, sees it's valid and from a provider of trust,
+and logs in whoever the first application claims to be.
+The attacker is now signed in to the second app as their victim.
+So a valid token from the right provider presented to the wrong application.
+Every individual checked passed.
+The signature, the issuer, the expiry.
+Nothing was forged.
+The token simply wasn't for this app.
+And nothing in plain OAuth made anyone check.
+That's the whole.
+So here's the fix, and it is this small.
+OpenID Connect adds one more token, returned right alongside the access token you already
+get.
+It's called the ID token, and it has three properties the access token lacked.
+It's signed, it's addressed to your application, and it describes the sign-in that just happened.
+Who logged in, when, and to whom.
+That's the whole of it.
+Everything else, the flow, the endpoints, the codes, is OAuth unchanged.
+OpenID Connect isn't a new protocol you learned from scratch.
+It's OAuth plus one token that finally answers who, and answers it to a specific application.
+Let's open the ID token up.
+Five claims carry it, and one of them is the entire reason this protocol exists.
+First the issuer.
+Who made this token?
+Something like login.example.com.
+You check it's the provider you actually expected, not some other one.
+Then the subject.
+Which issuer?
+A stable identifier, and deliberately meaningless outside the issuer.
+It's how this provider names this user, nothing portable.
+Then the audience.
+Which application this token is for?
+And this is the one.
+This is the claim that closes the gap.
+The ID token names its intended application, so the wrong app can now tell the token wasn't
+meant for it.
+Then expiry.
+When the statement stops being valid.
+How long you can trust it.
+And nonce.
+A value you generate, sent with your request, and check when the token comes back.
+If that sounds like the state value from the OAuth flow, it's the same instinct.
+Tie the answer to the request you started.
+So nothing can be replayed at you.
+So five claims.
+Four of them are housekeeping, and audience is the one that turned a broken login into
+a working one.
+Having the ID token isn't enough.
+You have to validate it, and there are five checks in order.
+And you've undone the protocol.
+One, check the signature against the provider's published key.
+Is it authentic?
+Two, check the issuer.
+Is this the provider you expected?
+Three, check the audience.
+Is this token addressed to you?
+Four, check the expiry.
+Reject anything that's been expired.
+Five, check the nonce.
+Does it match the one you sent?
+Skip any of these, and you're back to the gap.
+Skip the signature, and anyone can forge one.
+Skip the issuer, and you'll trust the wrong provider.
+Skip the audience, the easy one to forget, because the token is otherwise perfectly valid,
+and you're right back to accepting a token that was never meant for you.
+Validation isn't a formality here.
+It's the security.
+Now the distinction that prevents the most common mistakes in this whole protocol.
+You're holding two tokens, and they have opposite jobs.
+The access token is for the API.
+You send it to resource servers.
+It says what may be done, not who is doing it.
+And to you, the client, it should be opaque.
+Don't read it.
+Don't parse it.
+Don't build logic on its contents.
+It isn't addressed to you.
+It's addressed to the API.
+The ID token is for you, the application.
+It is never sent to a resource server.
+It says who signed it and when, and to which application.
+You read it, you validate it, and then you throw it away.
+It did its one job the moment you confirmed the sign-in.
+Get those backwards, and you make the classic error,
+sending the ID token to an API, or worse,
+using the access token as proof of identity.
+The access token is a permission slip.
+The ID token is a statement of who.
+One goes to the API.
+One stays home with you.
+Couple of practical mechanics before we close.
+First, the magic word, OpenID.
+The specific scope is what turns an ordinary OAuth request
+into an OpenID connect one.
+Ask for OpenID, and you get an ID token back.
+No OpenID scope, no OIDC, it's the switch.
+Beyond that, scopes, like profile and email,
+ask for more claims about the user, their name, their email,
+bundled into the response.
+And there's an alternative, the user info endpoint,
+where you fetch those same claims later
+using the access token,
+instead of packing them all into the ID token upfront.
+The guiding rule is the same one from the OAuth lecture.
+Ask for what you need, no more,
+because the consent screen shows the user
+exactly what you asked for.
+So an over-broad request is something the user sees,
+and something you have to justify.
+To illustrate this a little better,
+let's head over to the board.
+Let's show the OpenID connect flow,
+and it's gonna look a lot like the OAuth flow,
+primarily because it's following the same pattern,
+and this will be pretty clear here in a second.
+So first we start out with the user, we have the client,
+we have the identity provider,
+and we have the API.
+And so what happens is user says, click the sign in,
+the client here is an app or an application or mobile app,
+and the user says, sign me in.
+And so the request goes to the identity provider,
+and it has a scope of OpenID.
+And that lets the identity provider know
+that a different scope needs to be able
+to validate this user.
+So the user, just as before,
+logs in directly to the identity provider,
+the client never sees that password, all right?
+So the user authenticates within the identity provider,
+the identity provider returns a authorization code.
+And actually two tokens come back.
+And the ID token is only meant for the client.
+And so the ID token stops here,
+and the ID token is just specifying the audience.
+Who is this token good for?
+It should be for, in this case,
+we're gonna say this is client A,
+it should be for, that ID token
+should be specifically for client A,
+and the ID token is only meant for the client.
+So the ID token stops here,
+it should be specifically for client A,
+and it should be checking that audience saying,
+is this for me?
+If so, full stop.
+Where this can get challenging
+is what we call the confused deputy.
+Where if that token, if the access token,
+sorry, the ID token is been stolen,
+then there's potential for,
+this is the same ID token,
+there's potential for this token to be used
+for, let's say, client B.
+And all that takes is for client B
+to not check the audience,
+because it could be a valid token
+signed by the identity provider,
+everything else is good.
+The difference is that the token
+really is meant for client A,
+but if the attacker's able to use that for client B
+and log in as the user in client B,
+all that takes is for the client B
+to not validate the audience in that ID token.
+So assuming that the client A validates
+that the token is indeed for them,
+the audience is indeed for them,
+they use that second token,
+which is the access token,
+to actually go out to the API
+and access the resources on that API.
+Let's talk about the boundaries,
+because OpenID Connect answers one thing cleanly,
+and it's important not to ask it for three.
+It's not authorization.
+It tells you who signed in.
+It says nothing about what they're allowed to do
+once they're in.
+That's still your rules to write.
+Same split we drew in the OAuth lecture.
+It's not your session.
+OpenID Connect confirms they sign in
+at a moment in time, and then it's done.
+You still issue your own session from that point,
+carry it and end it with every concern
+from earlier in the section fully in play.
+The ID token proved it.
+The session that follows is yours to defend.
+And it's not the account,
+two providers, two different sub-identifiers,
+one actual human.
+And deciding those are the same person is your problem,
+not the protocols.
+OIDC hands you a verified who per provider.
+Stitching those into one account is on you.
+So the honest line, it answers who.
+Everything after that, what they may do,
+how their session lives,
+whether two logins are one person is still yours.
+All right, let's test your knowledge.
+An application receives an ID token,
+verifies the signature against the provider's published key,
+confirms it hasn't expired, and logs the user in.
+It doesn't check audience.
+What has it missed?
+Take a moment to review the options and pick your answer.
+The answer is A.
+It missed that the token may have been issued
+to a different application entirely.
+The signature was valid, so the token is authentic,
+genuinely from the provider.
+It hadn't expired, so it's current.
+Every check the app did passed.
+But skipping audience means it never asked
+the one question that matters here.
+Was this token addressed to me?
+Without that check, a valid, unexpired,
+correctly signed token that was issued
+to a completely different application
+sales right through.
+So the takeaway, OpenID Connect,
+fixed OAuth identity gap with a single stroke,
+one more token, addressed to your application.
+But an address only helps if someone reads it.
+Check audience every time,
+or you've rebuilt the exact hole
+this protocol was invented to close.
+The token answers who, and it answers it to you.
+If you bother to confirm, you're the one it's talking to.
+All right, I'll see you in the next lecture.

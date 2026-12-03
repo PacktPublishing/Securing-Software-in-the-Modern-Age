@@ -1,0 +1,164 @@
+Welcome back.
+In this lecture, we're going to talk about knowing when something went wrong and doing
+something about it, and that's detection and response.
+In almost every breach, the evidence was already there.
+It's just in seeing it, understanding it, and doing something about it.
+Let me walk you through one night and one account by the clock because it shows you
+exactly where detection lives.
+2.14 in the morning, a deployment role rewrites the access policy on a storage bucket.
+And right there, at 2.14, the change is recorded.
+The record exists, nobody's reading it.
+3.02, the bucket gets listed from an address nobody recognizes.
+4.40, 90 gigabytes, leave the account.
+And then 9.40 in the morning, a customer emails to ask why their invoices are public.
+Now here's the line I wanted to land on.
+Every one of those events existed at the time it happened.
+The policy changed, the listing, the data leaving.
+Three records, all written live, all sitting in a log, while it was going on.
+And not one of them read until somebody went looking afterwards.
+And Lookwood finally surfaced it.
+Not a control, not an alert, a customer.
+The one line anyone actually read came from outside the account entirely.
+So the breach didn't happen because the account wasn't watching, it happened because nobody
+was reading what the account already saw.
+Detection is not about generating evidence, you already have the evidence.
+Detection is whether anyone reads it before 9.40 in the morning.
+So let's slow down on the 2.14 event and read the actual record, field by field, because
+a long entry says both more and less than people assume.
+When.
+The timestamp.
+In the middle of the night.
+Who.
+The CI deploy role.
+And read that carefully.
+A role, not a person.
+Nobody was at a keyboard at 2.14.
+Automation acted.
+The what.
+But bucket policy.
+One API call.
+And from.
+An address, not an identity.
+Here's the discipline of reading a record.
+Look at what it tells you and be strict about what it does not.
+It tells you a policy was written.
+It does not say that bucket became public.
+That's you interpreting the call.
+And you could be wrong.
+The address is a lead, not a conclusion.
+It points somewhere.
+It doesn't convict anyone.
+The record tells you what was called.
+It does not tell you what it meant.
+And the gap between those two, between what happened and what it signifies, is the entire
+job of an investigator.
+The log gives you facts, meaning it's something you have to build.
+Now, that night actually contained two different kinds of wrong, and they matter because you
+don't find them the same way.
+The first kind, the configuration changed.
+Something no longer matches what was reviewed and deployed.
+This kind is deterministic.
+You can say exactly what's different, bite for bite, because you have the before and
+the after.
+It's usually an honest mistake, and occasionally, it's an attacker's foothold.
+The second kind, the behavior changed.
+The same resources doing something they've never done before.
+This kind is probabilistic.
+It's a judgment about what normal even is, and reasonable people can disagree.
+It's usually noise, and occasionally, it's the only warning you get.
+Map that back to the night.
+The 2.14 policy rewrite was the first kind, a config change, deterministic.
+You can point at exactly what changed.
+The 304 listing from a strange address was the second kind, a behavior anomaly, a judgment
+call about what's unusual.
+Same incident, two kinds of wrong.
+And here's the point, they're not found the same way.
+One, you catch by comparing against a known state.
+The other, you catch by knowing what normal looks like, and noticing when it breaks.
+You need both because the attacker used both.
+So when we say read the record, which record?
+There are four kinds of signals, and knowing which one answers which question is the core
+skill to know.
+API activity, who called what, when, and from where.
+That's the record we just read together.
+Configuration state, what each resource looks like now, what it looked like before, and
+what changed between.
+That's how you catch the deterministic kind.
+Network stream, what talked to what, configured over in the network, but read here as a detection
+signal.
+And threat findings, the platform's own analyst telling you it's seen the pattern before,
+the platform doing some of the interpreting for you.
+Four signals, four different questions, and the mistake that waits in an investigation
+is reaching for the wrong one, asking the network stream a question only the API log
+can answer.
+Keep these four straight because in a real investigation, you're constantly choosing
+which one to pull and the clock is running.
+Now response.
+And the theme here is that everything useful about response happens before the incident,
+not during it.
+Four things, and notice they're all past tense preparations.
+Educate the team.
+The people who respond need to know the environment already.
+Three in the morning is not when you learn where things live.
+Pre-stage access.
+The credentials and tools for the bad day cannot be requested on the bad day.
+If your responder is filing an access ticket while data is leaving, you've already lost
+the window.
+Run game days.
+A rehearsed response is the only kind that holds up under pressure because pressure is
+exactly when unrehearsed plans fall apart.
+And define known good.
+You cannot restore to a state you never wrote down.
+Put it back to normal is meaningless if nobody captured what normal was.
+Educate, pre-stage, rehearse, define known goods.
+Every one of them is work you do on a calm day so that the bad day has already been partly
+handled before it starts.
+Response isn't something you improvise.
+It's something you preload.
+Before we compare the platforms, an honest word about what detection costs, because more
+detection is not automatically more security.
+Every signal you enable produces volume, and volume produces fatigue.
+Turn everything on, and you bury the one alert that mattered under 10,000 that didn't.
+A finding is a claim about risk, not a decision about what to do.
+The tool saying this looks risky is the start of the work, not the end.
+Nobody still has to decide, and someone has to own the resource before anyone can fix
+the finding.
+A finding against a bucket nobody owns just sits there, which lands on the line to carry
+out from here.
+A finding with no owner is a finding that does not get fixed.
+It doesn't matter how good your detection is if the output has nowhere to go.
+Detection generates claims.
+Ownership is what turns a claim into a fix.
+By the second, not just the first.
+Like every domain in this section, the three major clouds do the same job with genuinely
+different shapes, and the difference here is about assembly.
+You get strong parts, and you wire them together.
+On Azure, posture and threat protection bundled into one product, priced per resource type
+with a separate first-party platform for correlation.
+On Google Cloud, posture compliance and threat detection in one product, gated by tier with
+correlation included at the top tier.
+Here's a line that captures the choice.
+One of these three, you assemble, you get the pieces and build the pipeline.
+The other two, you subscribe to.
+More of it comes pre-connected.
+Neither is wrong.
+They're different trades between control and convenience, but know which one you're buying
+because assembly means you own the wiring and subscribe means you accept their correlation.
+Same job, three postures towards how much you build yourself.
+Alright, let's test your knowledge.
+You're handed the 214 record and asked what else the roll touched before it stopped.
+The bucket's current settings are already known.
+Which signal answers the question you were actually asked?
+Take a moment to review the options, lock in your answer.
+The answer is C, the API activity log, because it records every action that roll took.
+And here's why, and it's the whole which signal discipline in one question.
+Read what you were actually asked.
+What else did the roll touch?
+That's a question about the roll's action over time.
+Only one signal records action by identity across time, and that's the API activity log.
+So that closes the domain, identity, network, data, and now detection and response.
+Next, we lift up from individual services and look at posture across the whole estate
+at once.
+Because a control you set correctly in one place, one day, is not the same as knowing
+your entire cloud is configured the way you think it is.
+I'll see you there.

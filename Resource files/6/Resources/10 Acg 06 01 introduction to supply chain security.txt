@@ -1,0 +1,111 @@
+Welcome back.
+This whole section is about a kind of attack that doesn't break in,
+it gets invited in.
+And before we can defend against it,
+we have to name the parts of it because supply chain is one of
+those phrases people use without ever pinning down what it actually contains.
+So let's lay out the whole thing end-to-end.
+On the left, your team.
+On the right, your users.
+And in between, everything that has to happen to get code from one to the other.
+Design, develop, build, package, deliver.
+Now, here's the point of the drawing.
+Every one of those stages is a place something can go wrong.
+During design, that's what you choose and what gets pulled in along with it.
+Develop, your workstations, your credentials, any source control.
+Build, the platform that compiles and signs your code.
+In the package, what gets bundled and published?
+And deliver, the registries, the mirrors, the updates.
+This isn't one attack surface, it's five.
+Chained together, and an attacker only needs one of them.
+And here's what makes this genuinely different from almost everything else in
+this course.
+In supply chain security, the organization brings the attack in.
+Sometimes willingly, legitimately, through the front door.
+Think about how every other defense we've discussed is built.
+A firewall, a WAF, a perimeter.
+They all assume the attacker is pushing at you from the outside,
+trying to get in.
+This one is the opposite.
+The attacker doesn't push, they wait.
+They compromise something you're going to pull.
+A package, a dependency, an update.
+And they let your own build process carry it across the line for them.
+And the leverage is enormous.
+Compromise one popular package and you reach everyone who uses it.
+That's why this matters out of proportion to how often people think about it.
+So before we go further, two words you're going to need for
+the rest of this section, and people constantly blur them together.
+Provenance, that's where a component came from.
+Who wrote it?
+Who contributed?
+Where it originated?
+It's a statement about origin.
+Then pedigree.
+That's what has happened to it since.
+Maintainer changes, ownership transfers, patches applied over the years.
+It's a statement about history.
+So here's the distinction that makes it stick.
+Provenance tells you where something started.
+Pedigree tells you everything that's happened to it along the way.
+And in supply chain attack,
+the damage usually happens somewhere in that chain, long after the honest origin.
+Now you don't have to imagine these attacks from scratch.
+Somebody's already cataloged them.
+CAPIC is MITRE catalog for common attack patterns, and
+category 437 covers supply chain specifically.
+Why does that matter to a defender?
+Well, because it turns a vague worry, attackers do bad things to dependencies,
+into a structured enumerated list you can actually design against.
+Think of it this way.
+Attack patterns are design patterns written from the other side.
+The attackers have their reusable playbook.
+CAPIC lets you read it.
+So let's get concrete about where in that pipeline we drew,
+compromise actually enters.
+Six entry points.
+One, in the dev tooling, the workstation, the SDK, the build kit itself.
+Two, in the source code, through repository manipulation or
+a deliberate backdoor slipped into the code.
+Three, publishing, the shipment, the distribution, the registries themselves.
+Four, the trust in signing, and this one's nasty because a compromised
+signing key makes a malicious version look completely legitimate.
+Five, the malicious maintainer, a rogue, compromised, or
+brand new persona who spent months looking trustworthy first.
+And six, attack chaining, several of these combine,
+which is what the serious incidents actually look like.
+Keep that list in mind because the defense in the rest of this section map
+onto these entry points.
+So what are we actually going to do about all this?
+The whole section comes down to three questions in order.
+First, know what you have.
+That's inventory and machine readable build materials.
+Next, know what's wrong with it.
+That's component analysis against known vulnerabilities.
+And know it's what it's claims to be.
+That's provenance, attestation, and verified builds.
+Three questions, what do I have, what's wrong with it, and is it genuine?
+And notice the first one has to come first because you cannot defend a supply
+chain you cannot see.
+Everything downstream depends on knowing what's actually in your software,
+which is exactly where we'll start next.
+All right, so let's test your knowledge.
+A developer installs a package whose name differs from the one they intended
+by a single character.
+It works as expected and also exfiltrates environment variables.
+Which of the supply chain was compromised?
+Take a moment to review the options, lock in your answer.
+The answer is A, none of it was compromised.
+And I know that feels wrong, so let's talk about it.
+This is typo squatting.
+The attacker published a malicious package with the name one character off
+from a popular one and waited for someone to fat finger it.
+So what broke?
+The selection.
+A human pulled in the wrong dependency and
+every system downstream did precisely what it was told.
+That's the whole reason this section exists.
+The attack doesn't push through your defenses.
+It waits to be pulled through them.
+And the first line of defense is simply knowing what you're pulling in.
+All right, I'll see you in the next lecture.

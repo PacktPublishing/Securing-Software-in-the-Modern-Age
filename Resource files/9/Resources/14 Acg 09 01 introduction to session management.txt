@@ -1,0 +1,99 @@
+In this section we're going to talk about session management, how an application remembers
+who you are after you log in, and every way that memory can be stolen or forged.
+Here's the whole problem in one line. HTTP forgets you and everything else in this section follows
+from that. So let's start with why it forgets. Walk through what actually happens when you log in.
+You send your username and password. The server checks them. They're correct and it lets you in.
+So far so good. Then you click a link and here's the part we're slowing down on.
+That click is a brand new request on a brand new connection and the server has never seen you
+before. It has no memory of the login that happened one second ago. As far as the protocol is concerned,
+you're a stranger who just walked up. And that's the statelessness of HTTP. It handles one request
+and forgets it completely. And every single mechanism in this section, cookies, tokens,
+all of it, exists to fix that one sentence. The server has never seen you before. We have to give
+it away to recognize you on the next request without making you log in again every time.
+So if the server can't remember you, something has to travel with every request to remind it.
+Some value that says this is the same person from a moment ago. And that value has to satisfy four
+things at once. It has to be unguessable. Enough randomness that nobody can predict the next one.
+Because if they can predict it, they can be you. It has to be unique. One live session,
+one value, never reissued to someone else. It has to be sent every time, automatically, on every
+request, without the user thinking about it. The moment it depends on the user doing something,
+it fails. And it has to be resolvable. It has to lead somewhere. Either it's a key that points
+to the state the server is holding, or it carries that state itself. That split defines a lot of
+what comes later in this section. And here's the catch. Get any one of these four wrong,
+and the other three don't save you. A value that's unique and resolvable and sent every time,
+but guessable, is worthless. They all have to hold together. Given that a value has to travel,
+where can it actually go? There are a handful of places, and each one comes with a cost baked in.
+It can ride in a cookie, stored by the browser, and handed back automatically on every matching
+request. That automatically is exactly the sent every time we just asked for, which is why cookies
+became the default home for it. It can ride in a URL. And this one's a trap. A value in a URL ends
+up in server logs, in browser history, in the referrer header the browser sends to the next site,
+and in every link anyone copies and pastes. You've leaked it four ways before you've done
+anything wrong. It can ride in a request header, which the client has to attach deliberately
+every single time. More control, more work. It can ride in a hidden form field, where it survives
+exactly as long as a user keeps submitting forms and no longer. And heads up, two of these are
+still running in production somewhere near you right now, long after we learned better.
+So you need to recognize all four, not just the one you choose today.
+So here's the first attack, and it's the one that names the whole threat, session hijacking. And I
+want to start with the idea that makes it so dangerous. They don't need your password,
+they need your session identifier. Once they have that one value, they don't have to break your
+login at all, they just become you. So where do they get it? Three places, and none of them
+involve cracking anything. First, off the wire. Any request that isn't encrypted. If the value
+travels in the clear, someone sitting on the network just reads it as it goes by and copies
+it down. Next, out of a URL, a log, a history file, a referr header, a shared link. If that
+identifier ever wrote in a URL, it's sitting in all of those places waiting to be picked up
+long after the fact. Then, out of a script. Anything running on your page can read what
+the page can read. If some piece of code makes it onto your page and the value is reachable by
+script, then it's reachable by their script too. And here's how it ends. The attacker now has that
+session. Then they send it and the server does exactly what it's told. That's the whole tragedy
+of hijacking. The server isn't fooled and nothing is broken. The identifier is real. So the server
+honors it. It has no way to tell the difference between the attacker holding your value and you
+holding your value. Steal the identifier and you've stolen the session. No password required.
+So while hijacking steals a value that already exists, the next attack is a bit sneakier. It
+hands you a value on purpose. This is session fixation and it runs in three moves. First,
+they set it. The attacker plants an identifier of their choosing in your browser before you ever
+log in. They know this value because they picked it. Second, you log in. You authenticate normally.
+Write password, everything legitimate. But the application makes one mistake. It keeps the
+identifier the browser already had instead of issuing a fresh one. Third, now it's authenticated.
+That same value the attacker chose is now attached to your logged in session and they've had it the
+whole time. They didn't steal anything from you. You logged in for them. The tell is in the middle
+step. The application didn't change the identifier at the moment the trust level changed. But think
+about that for a moment. The fix for this is just one line. Issue a new identifier at log in.
+So if this one value is what everything rides on, what does it actually have to be? You have four
+properties. Unguessable. Real entropy. At least 64 bits of it. From a source built from randomness.
+Not a counter, not a time stamp, not something a person cooked up. Next, meaningless. It encodes
+nothing about the user and nothing you could reverse engineer back into who they are. It's
+a random handle, not a fact about them. Then invisible. Never in a URL, never in a log,
+never in a cache. Everywhere it shows up is somewhere it can leak. And then accountable.
+Bound to a specific user and to an audit trail that outlives the session itself. So you can answer,
+whose was this and what did it do after the session is long gone?
+And one honest caveat on all four. The identifier is only ever as strong as whatever authenticated
+the user in the first place. A perfect identifier handed out after a week log in is a perfect handle
+on a week session. Before we jump to defenses, let's expose an assumption that's been sitting
+quietly. Everything up till now assumes the party checking the identifier is the same party that
+issued it. One application hands out the value and the same application verifies it later.
+That's the simple case and it's the one we've been describing. When that stops being true,
+when the thing that issued the identifier and the thing that trusted are two different parties,
+none of what we've said becomes false. It just stops being enough. Every property still matters.
+They just no longer cover the whole problem. The gap is where a lot of this section lives.
+Keep it in the back of your mind. So what do you actually do about all this? Here's the starting
+set, the defenses that come before any specific technology. First, generate it properly from a
+cryptographically secure random source, never a homemade one. This is the unguessable property
+made real. Next, rename it because the default name of the identifier quietly announces what
+you built the application in. And that's free reconnaissance you're handing the attacker.
+Then, regenerate it at login and again at any privilege change. That single habit is what
+kills the fixation attack we just talked through. If the value changes the moment you authenticate,
+the one the attacker planted is now worthless. Validate it. An incoming identifier is untrusted
+input, exactly like any other input from the outside. Treat it that way. And log its life.
+Creation, termination, and every failed validation. That's the accountability property turned into
+something you can actually look at later. The specific mechanisms, how cookies do this, how
+tokens do this, those come later. These come first, and they're true no matter which mechanism you
+pick. All right, let's test your knowledge. An attacker sets a session identifier in a victim's
+browser before the victim logs in. The victim then authenticates successfully. The application
+doesn't issue a new identifier at login. What does the attacker have? Take a moment to review
+the options. Lock in your answer. The answer is B. The attacker has an authenticated session because
+the identifier they set is now the victim's logged in identifier. So let's think about this. The
+attacker knew the value from the start. They chose it. The victim logged in legitimately, but the
+application kept that same value instead of replacing it. So the attacker's identifier got
+promoted to a fully authenticated one. Both of them now hold a value that points at the victim's
+session and the server can't tell them apart. The single most important reflex in session management
+is that the value has to change the moment what it represents changes. Get that one habit right,
+and a whole class of attacks simply has nothing to grab. All right, I'll see you in the next lecture.

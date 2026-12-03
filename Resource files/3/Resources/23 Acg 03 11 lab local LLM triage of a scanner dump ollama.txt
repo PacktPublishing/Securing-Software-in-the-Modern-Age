@@ -1,0 +1,50 @@
+Hey folks, welcome back.
+And this one's a lab, so we're going to get your hands dirty on the keyboard.
+You spent the whole session talking about triage, about the firehose findings, about
+AI as an assistant you keep on a leash.
+Now we're going to do it.
+You're going to run an actual language model on your own machine, feed it a real scanner
+dump and make it triage.
+And then the important part, you're going to catch it being wrong.
+Let me set up what we're going to build.
+So here's the goal, a private triage assistant that runs entirely in your own environment.
+So what does that mean?
+No cloud, no API keys, no data leaving your machine.
+And that matters because in a minute you'll see why you really don't want to hand this
+particular kind of data to somebody else's server.
+What you get out of this is simple and kind of magical the first time.
+A real scanner dump goes in and a ranked list comes out in seconds.
+So two ideas to anchor this whole lab.
+First, why local?
+A vulnerability scan is a map of exactly where your weak spots are.
+That is about the most sensitive document you own.
+And pasting it into a random cloud chatbot means handing the map to someone else.
+Running the model locally means the map never leaves your box.
+Second, why you?
+Well, the model proposes you dispose.
+The model does the fast sorting, but you are the one who decides what's real and catching
+the model's mistakes is the actual skill this lab teaches, not running the tool.
+So here's the arc, five steps.
+You'll stand up a local model with Olamma.
+You'll feed it a real scanner dump.
+You'll get back a ranked, reasoned triage that honestly looks impressive.
+Then step four, the one that matters most.
+You'll verify it against the source data and find its error because there's an error planted
+in there for you to catch.
+And finally, you'll tighten the loop by giving it a real signal and watching the ranking
+sharpen.
+The full steps and commands are all in the walkthrough, so you're not writing anything
+down right now.
+So quick logistics before you start.
+You'll want a machine with about eight gigs of RAM, and no, you don't need a GPU.
+You'll need Python and a terminal, and Docker is optional if you want to generate your own
+dump instead of using the one we ship.
+One piece of advice that will save you standing around, pull the model before you sit down
+to do the lab because the download is the slow part, not the work.
+And here's the payoff.
+By the end of this, keep a human in the loop stops being a phrase from a slide and becomes
+something your own hands did.
+You'll have watched a confident model get something wrong, and you'll have been the
+one that caught it.
+Everything you need is in the walkthrough, so go build it, and I'll see you on the other
+side.

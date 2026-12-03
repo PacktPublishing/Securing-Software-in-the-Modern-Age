@@ -1,0 +1,228 @@
+Hey, welcome back.
+We've mapped the control families that defend a supply chain.
+This lecture is about the very first step of that chain,
+how code actually gets into your software in the first place.
+Because before you can ask what's in a component,
+you have to deal with how it arrived.
+And it turns out that arrival is a lot more dangerous
+than most developers think.
+Let me start by breaking down something
+you do several times a day without thinking about it.
+When you install a package, you probably picture a download,
+bytes coming down, landing in a folder.
+That's not actually what happens.
+Installing a package can run its own code.
+Before you've imported a single thing,
+before you've called any of it,
+the active installing can execute code the author wrote.
+And here's the part that matters.
+That code runs as your build does.
+With your build's privileges,
+so on a typical build machine,
+walk through what that means it can touch.
+Environment variables, cloud credentials,
+tokens, signing keys,
+the entire source tree.
+An install script has the run of it all.
+So sit with that reframe.
+Every install is an execution decision.
+You are choosing to run someone else's code
+with your credentials on your machine.
+And almost nobody treats it as one.
+They treat it as a download.
+That gap between what it is and what people think it is
+is where this whole lecture lives.
+To illustrate this better, let's head over to the board.
+So here's a scenario that's unfortunately fairly common.
+And it's not really a malicious attack
+in the sense that an attacker isn't going directly at your CI
+and trying to compromise it.
+This is basically using the way the CI works
+in order for the attackers to take advantage of it.
+So you look at your build process,
+and you're going to have in your build,
+you're going to have certain packages
+that you're going to need.
+And there's going to be some script that runs inside of your build
+that looks for particular versions of a package.
+And let's say that you have a payment client.
+And that payment client, you're looking for anything
+with a version better than 12.0.
+So you're looking for anything greater than 12.0
+for your version of the payment client package.
+And so you're going to have a registry internal
+that's managed by your organization.
+And that registry is going to have a series of packages
+that are vetted and agreed upon
+that these are the packages that are going to be used
+for the build to create our overall application.
+And inside there, you're going to have your payment client,
+and you're going to have, let's say, 12.4.
+All right, that's the version.
+So in this case, when your build happens,
+it's going to go out to the registry.
+It's going to see there's a 12.4.
+The rules in the script says anything greater than 12,
+go ahead and grab it.
+And so attackers may know this in terms of,
+they may know that the package you're looking for is payment client.
+And that could be from maybe from log files
+that they've been able to gather,
+maybe somewhere in your GitHub repository.
+You have some public information about which library that you use.
+And so therefore, the attacker knows that your library name
+is payment underscore client.
+And there are public registries.
+So this is your private one.
+And there's going to be public registries as well.
+And that public registry is there because there's, you know,
+you may need your specific payment client package here
+that you know that you need,
+but there's going to be public packages that you need
+that you're just not going to host internally in a private registry.
+And so the attacker knows that you require a package called payment client.
+And they will actually create a package called payment client.
+And they'll number it 99.0, you know, version number 99.
+And basically, because your rules, your rules in your script says,
+you know, grab anything that's above 12.
+Yes, this is 12.4, but this one's actually higher at 99.
+And so therefore, your build is going to favor this one and pull that into your build.
+Now, again, nothing was exploited.
+There was nothing necessarily broken.
+The attackers have just taken advantage of the way that your build process actually works.
+That attack has cousins, and they all rest on the same faulty assumption
+that a name identifies a thing.
+Three shapes. First, confusion.
+The one we just drew.
+Your internal name published publicly at a higher version,
+so the resolver grabs the imposter.
+Second, typo-squatting.
+A name one keystroke away from a popular one.
+You fat finger a letter, and you get the attacker's package instead of the real one.
+And the third, the newest one, slap-squatting.
+An AI coding assistant hallucinates a package name that doesn't exist,
+confidently recommends it, and the developer types it in.
+Attackers now watch for the names AI tools invent and preregister them,
+so the hallucinated package is real by the time you go looking for it.
+Three different attacks.
+One shared assumption underneath all of them.
+That when you write a name, it points at the thing you meant.
+It doesn't, inherently.
+A name is just a string somebody can claim.
+Let me make this mechanism simple, because once you see it, you can't unsee it.
+And it has three steps.
+One, two sources.
+Your build reaches your registry and the public one.
+Two, one name.
+You ask for a package by its bare name, and both sources may answer.
+Three, highest wins.
+The resolver takes the highest version that satisfies your range, wherever it came from.
+So stack those three.
+And the imposter at version 99 beats your real one at version one point something, every single time.
+The resolver isn't confused.
+It's doing exactly what you configured.
+There's no bug to fix there.
+The behavior is the design.
+Which means the fix isn't patching the resolver.
+It's not putting it in this position in the first place.
+So how do you stop a name from meaning two things?
+Two ways, and they're different in kind.
+The first, scope it.
+Put an organization prefix on the name, so it can only mean yours.
+A namespace nobody else can publish into.
+But there's a catch people miss.
+You have to register that scope on your registry first.
+If you use the prefix without owning it, the prefix means nothing, and you're right back where you started.
+The second, map it.
+Tell the resolver explicitly which registry answers for which names.
+This family of names always comes from here.
+That family always comes from there.
+No guessing.
+No ask everyone and take the highest.
+And here's the distinction worth holding onto.
+The first one removes the ambiguity.
+The name simply can't collide anymore.
+The second one manages it.
+The ambiguity still exists, but you've told the resolver how to break the tie.
+Both work.
+One is a wall.
+The other is a rule.
+Now, a related decision that people treat as obviously good, and it's actually a trade.
+Pinning.
+When you pin with a lock file, you record the exact version and a hash of the contents.
+So you get the same bytes every time, everywhere.
+Reproducible.
+The imposter can't slip in because the hash won't match.
+That's the upside, and it's real.
+But look at the cost.
+When you're pinned, you're also frozen against fixes.
+A security patch lands upstream and you don't get it.
+You're holding the exact old version by design.
+Whereas un-pinned, you get patches as they land, including ones nobody's looking for,
+and content that can change under you.
+So pinning is a trade, not a fix.
+It buys you reproducibility and costs you automatic updates.
+In the sharp end of it, somebody has to move the pin.
+A pin that never moves is just old, vulnerable code.
+You've carefully guaranteed you'll keep running.
+The pin is only safe if a human is responsible for advancing it.
+And one quick note, because it's easy to blur.
+The hash in the lock file proves the content didn't change.
+It does not tell you who made it or that it's safe.
+It's a different mechanism from the signing we talked about in the defenses lecture.
+Same instinct, different job.
+So here's a structural move that makes most of this manageable at once.
+Run your own registry that proxies the public ones, one door.
+Every install goes through it.
+Nothing reaches a public registry directly.
+Your builds talk to your proxy and your proxy talks to the outside.
+And that single choke point buys you three things.
+It caches what you've approved.
+So a package getting deleted upstream, which happens, doesn't suddenly break your build.
+It gives you one place to enforce a decision, one policy applied to everything.
+And last, it gives you one place to see what you're actually pulling in.
+One inventory of everything crossing the boundary.
+That's the quiet power of it.
+Not that the proxy does anything magic.
+It's that it turns every developer's machine reaching out to the whole internet into one controlled door you can watch and govern.
+Last piece, and it resolves the tension.
+I told you pinning freezes you and somebody has to move the pin.
+But moving pins by hand across everything never happens.
+So how do you stay current without just auto accepting whatever ships?
+Three habits.
+First, automate.
+Update pull requests.
+Small, frequent, reviewable.
+Not one giant terrifying upgrade a year.
+A steady stream of little ones.
+Next, decide.
+A policy for what merges automatically and what needs a human.
+Trivial patch, let it through.
+Anything sensitive, a person looks.
+And then restrict.
+Install scripts off by default.
+Remember the very first slide?
+Install is execution.
+This is where you take that power back.
+Scripts don't run unless you allow them.
+Deliberately for the package that genuinely needs them.
+And the goal here isn't fewer updates.
+Freezing everything is easy and it's how you rot.
+The goal is updates that somebody actually looked at.
+Movement with a human in the loop.
+Okay, let's test your knowledge.
+A build pulls an internal package by its bare name.
+An attacker publishes a package with the same name to a public registry at version 99.
+The build is configured to use both the internal registry and the public one.
+What happens?
+Take a moment to review the options.
+Lock in your answer.
+The answer is A, the public package installs because it's the highest version that matches.
+This is a dependency confusion exactly as we drew it.
+So the lesson lands where we started.
+The resolver isn't confused.
+It's doing exactly what you configured.
+And the fix isn't a smarter resolver.
+It's making sure a name can only mean one thing.
+Alright, I hope you enjoyed this lecture.
+Look forward to seeing you next one.

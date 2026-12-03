@@ -1,0 +1,120 @@
+All right, folks, let's walk into what is in the OWASP Top 10.
+So before we get to the list itself, I want to show you the bigger picture, because the
+Top 10 is one piece of something much larger.
+This is the OWASP Application Security Wayfinder.
+Every box here is a stage of development, requirements, design, implementation, verification,
+and every bubble is an OWASP project that helps you at that stage.
+I'm not going to walk through every node, but what I want you to take away is the scale
+of it.
+People hear OWASP.
+They think the Top 10, and the Top 10 is right here, but it's one project among dozens.
+Threat modeling tools, testing guides, dependency analysis, secure coding practices.
+This whole map is free, community built, and it's a landscape we're going to be pulling
+from all along the course.
+One note, this map moves slower than the field does.
+You'll notice that the AI specific lists we'll talk about in a few minutes aren't even here
+yet.
+So if there are dozens of these standards and projects, how do you keep them straight?
+That's the problem OpenCRE solves.
+Remember that Wayfinder map I just showed you?
+OpenCRE is the connective tissue between all those boxes.
+Here's the problem it's solving.
+Security standards are fragmented.
+The Top 10, ASVS, NIST, ISO, CWE, they're all describing related things, but in completely
+different languages.
+If you're reading the NIST guidance on access control, how do you know what ASVS says about
+the same thing?
+OpenCRE links each standard's requirements to a shared common requirements.
+So you look up one thing and it services the matching guidance across every standard mapped
+to it.
+And there's a chat front end too, chat CRE, where you can just ask a security question
+in plain language and get the mapped guidance back.
+Think of it as one look up that speaks every standard's dialect.
+All right, that's the landscape.
+Now let's talk about the list everybody actually comes for, the OWASP Top 10 for web applications.
+And here it is, the current Top 10.
+And the first thing to understand is what this list actually is.
+It's not a random collection of bugs somebody thought were scary.
+It's data driven.
+OWASP collects real world vulnerability data from across the industry and ranks the categories
+by what's actually happening out there.
+At the top, A01, broken access control.
+This has been number one for a while and it covers what it sounds like.
+People accessing things they shouldn't.
+Notice O2, security misconfiguration, that actually jumped up the list and O3, software
+supply chain failures, that brought in from what used to be just vulnerable components.
+We now care about the whole chain of how software gets built and delivered.
+I'm not going to define all 10 right now.
+Every single one of these gets its own dedicated lecture later in this course, where we'll
+pull it apart and show you what it looks like in the wild.
+Right now I just want you to see the shape of the list and know that this is your baseline
+vocabulary for the rest of everything we do.
+Before we move on, I want to give you five things to keep in your head about how to actually
+read this list because people misuse it consistently.
+One, it's not a checklist.
+You don't finish the top 10.
+It's a ranking of what's most exploited, not a to-do list for you to complete.
+Two, the order shifts every release.
+Categories move up and down as the data changes.
+Misconfiguration climbed, injection, which used to sit near the very top for years, has
+dropped.
+Misconfiguration tells you something about where risk is actually living now.
+Three, these are broad buckets, not single bugs.
+Injection isn't one vulnerability.
+It's a whole family.
+Four, and this matters, it's an awareness document, not a standard.
+You don't certify against the top 10.
+When you need an actual standard to build and test against, that's something like the
+ASVS and we'll get there.
+And five, like I said, we take every one of these apart in its own lecture.
+This is the map.
+Deep dives are coming.
+Here's something a lot of people don't realize.
+The top 10 you just saw is for web applications, but that's not the only top 10 OWASP publishes,
+not even close.
+The top 10 idea has spread to every surface we build on, and I want you to see them on
+two axes at once.
+Across the top, that's what the application is, and it's a progression.
+It starts with the web app, the classic UI, a user clicks through, then the API, programmatic
+access to that functionality.
+And it fails in different ways, mostly around authorization and business logic that scanners
+just miss, then LLM applications, AI-powered features where suddenly you're worried about
+prompt injection and what the model leaks, and then agentic autonomous agents that take
+actions on their own with tools and memory and real credentials.
+Each step out, the attack surface changes.
+OWASP has a top 10 for every one of those.
+The web one, updated most recently, the API top 10, and heads up, that one's an older
+revision than what the web list is.
+They're all updated on their own cycles.
+The LLM top 10, which OWASP refreshed in 2025 under the GEN AI Security Project, and the
+newest, the agentic applications top 10, because agents broke assumptions even the LLM list
+wasn't built for.
+And then there's the other axis, down the left side.
+That's not what you're building.
+It's how you build and ship it, your CI-CD pipeline.
+As you mature from manual builds up to continuous delivery, that pipeline itself becomes an
+attack surface, poison builds, leaked credentials, overprivileged runners.
+So OWASP has a CI-CD security top 10 too.
+Here's the takeaway.
+Security follows both the product and the process, what you build and how you ship it.
+Every one of these lists maps to a section later in the course, so you're going to meet
+all of them again.
+So let's test your knowledge here.
+In the 2021 list, server-side request forgery, or SSRF, was its own category at A10.
+In the 2025 list, it's gone.
+What happened?
+A, SSRF was solved and is no longer a common risk.
+B, it was folded into A01, broken access control.
+SSRF is an authorization failure at its core.
+C, it moved to the API top 10 instead.
+Or D, OWASP dropped it for lack of data.
+Take a moment to think about it.
+The answer is B, SSRF didn't disappear, it got reclassified.
+At its core, SSRF is a server making a request it shouldn't be allowed to make, an authorization
+failure.
+In 2025, it got folded into A01, broken access control.
+Categories get reorganized, as we understand, root cause better.
+And that's it.
+Thank you for this lecture.
+Look forward to seeing you in the next one.
+Thank you.

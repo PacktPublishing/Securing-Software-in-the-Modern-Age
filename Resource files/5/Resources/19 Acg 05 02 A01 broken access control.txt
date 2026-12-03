@@ -1,0 +1,89 @@
+Welcome back. Last time we looked at the 2025 list as a whole and why it got reorganized.
+Now we start working through it and we start at the top. A01 broken access control. It's number
+one. It's been number one and it's not close. Let's talk about why. Let's start with two words that
+get used interchangeably constantly and they're not the same thing. Authentication proves who you
+are. Authorization decides what you're allowed to do. And here's the analogy. Having a driver's
+license does not mean you can enter a military base. Think about what's actually happening at
+the gate. Your license is real. It's government issued. It's verified. The guard can confirm you
+are exactly who you say you are and none of that has anything to do with whether the gate opens.
+Those are two completely separate questions answered by two completely separate systems.
+Broken access control is a failure of the second one, not the first. The system knew exactly who
+you were. It just never checked whether you should be allowed to do the thing you did.
+And most of the time when people collapse these two ideas into one, when they think logged in
+means allowed, that collapse is the vulnerability. So how big is this? Bigger than anything else on
+the list. It holds number one in 2025. It has 40 CWEs in it. And remember from the last lecture,
+40 is the maximum OWASP allows in a single category. They capped it, which tells you it
+would have been bigger if they had let it be. Stay with that for a second. 40 distinct named
+ways to get authorization wrong. That's not one bug you can learn to avoid. That's a whole discipline.
+Roughly 3.7% of test applications had at least one. And that number is lower than people expect
+for a number one category. But this is a category where a single instance is often catastrophic.
+So frequency isn't the whole story. And one more thing lives here now. Server-side request forgery
+or SSRF used to be its own category, but now it's in here. And that's the reclassification
+we flagged earlier. To illustrate this a little bit better, let's draw this out. All right,
+so let's talk a little bit about how broken access control occurs. So let's say we have
+a malicious actor here. Let me give him or her some horns there. And they're attempting to
+gain access to resources that they otherwise shouldn't have. So let's say they're going over
+the internet here. And first thing they want to do is try to access data that is in the database.
+And one way that they can do this is likely through something like a SQL injection attack
+or some other type of a SQL type of manipulation in order to gain access to data that's in that
+database that they otherwise wouldn't have access to. So for instance, maybe through the UI,
+there's access controls in place to say, you know, a general user can have access to
+certain account information. But if there's a SQL injection vulnerability within that UI,
+there's the potential there for an attacker to leverage that SQL injection in order to
+gain access to other account information. So what about the application itself?
+Well, again, the attacker may be able to do something like a force browse
+where they can manipulate the URLs in order to access, again, information that they shouldn't
+have access to. So one common example might be something like where an account number is in
+the URL and the attacker may be able to manipulate that URL in order to change the account number
+in that URL to then access a different account. Now, again, this is a case of where there is no
+access controls in place to protect against something like that. Most applications,
+ideally, will have something in place to be able to block something like that.
+Additionally, something else that might actually occur within the application, let's say, is the
+ability for perhaps the attacker to access admin functionality that, again, they shouldn't have
+access to. So this would, again, be similar to like a forced browsing situation where, you know,
+a situation where, you know, the attacker, instead of going to
+parts of the application or UI that are set aside for limited users, the attacker may know where,
+how to get access to like, let's say, an admin control panel or something like that within the
+application. And if they know what the URL is for that, and they're able to browse to that without
+the proper access controls in place, that's an example of broken access controls. So what does
+it actually cost you when things go wrong? It escalates, and we've laid that out in that order
+deliberately. Let's start with read. This is where data that was never meant for this user, somebody
+sees an invoice that isn't theirs, that's bad, it's embarrassing, and probably a breach notification.
+With write, records changed by someone with no right to change them. Now you have an integrity
+problem, and you may not know how far back it goes. Now we have destroy, where data is removed
+outside any intended permission. Last we have escalate, an ordinary account acting with
+administrative privileges. And this is where the conversation ends, because once an attacker is
+operating as an admin, every other control you built now reports to them. Your logging, your
+monitoring, your access policies, they're all being administered by the person you're trying to keep
+out. That's why the last one's highlighted. Reading someone else's invoice is a bad day.
+Privilege escalation is a bad quarter. So three moves here, and if you take nothing else from
+this lecture, take these. One, make sure you enforce authorization on the server side. Hiding
+a button in the interface is not a control. Now let's be blunt about this, because it's the single
+most common real world failure. A team gets a finding, they remove the link from the menu,
+they close the ticket. That endpoint is still there, it still answers. All they did was make
+it harder to find by accident. Two, centralize your checks. One authorization layer that every
+request passes through. Because if authorization is scattered across, let's say, 200 controllers,
+197 of them may be correct, but you'll never find those other three that are incorrect.
+Centralizing doesn't just make it easier to write, it makes it possible to audit.
+And then last, deny by default. Grant access deliberately, never by omission. And that third
+one should sound familiar. That's fail safe defaults. The absence of a rule has to mean no.
+If forgetting to write a rule means access is granted, then every future developer who
+forgets something creates a vulnerability. Make the default a safe one, and forgetting
+becomes harmless. All right, so quick knowledge check here. A logged in user changes the account
+number in a URL and sees another customer's invoice. The application checked their session
+and confirmed they were logged in. So what failed? You have four options. Pause here and take a
+moment. The answer is B, authorization. The app confirmed who they were and never checked what
+they were allowed to see. And I want to point out that the session checked worked here. It ran,
+it succeeded, it correctly identified the user, it answered the question nobody was asking.
+But back to the gate, the license was valid, the license was always valid,
+the gate should still have stayed shut. Quick word on the wrong answers here though,
+because two of them are instructive. A says authentication wasn't strong enough. That's
+the exact collapse this lecture is about. Strengthening authentication here does nothing.
+You just be more certain about which unauthorized person is reading the invoice. C says input
+validation, so sanitize the account number. And this one's worth sitting with because it feels
+right, but sanitize it into what? The number wasn't malformed. It wasn't an attack string,
+it was perfectly valid account number that happened to belong to somebody else.
+So there's nothing to sanitize. And then D, nothing failed, the user was authenticated.
+Well, that's the fallacy said out loud. Authenticated is not authorized. All right,
+next up we take that SSRF reclassification we mentioned before and actually pull it apart.
+Why did the whole category disappear into this one? I'll see you there.

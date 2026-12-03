@@ -1,0 +1,132 @@
+Here we're going to talk about a protocol that is 20 years old and still runs most of the enterprise world's single sign-on, SAML.
+And that combination, old and everywhere, is exactly why it's here.
+You're not going to build new systems on SAML, but you will walk into organizations running it,
+be handed a SAML integration to assess, and be expected to know where it breaks.
+This is the one you inherit, not the one you choose.
+Let's learn it well enough to judge it.
+At its core, SAML does the same job we just watched, OpenID connect to.
+It's a way for one system to tell another that somebody signed in.
+The difference is in the packaging. The message is XML.
+That matters more than it sounds, and we'll see why.
+It's signed, and it's called an assertion, the same word we set up last time.
+The signed statement one party makes about a user that another party accepts.
+The version is 2.0, published in 2005.
+There is no version 3, and there isn't going to be.
+This is a finished, frozen protocol, which is both its strength and the reason its flaws are so well cataloged.
+And despite its age, the majority of enterprise single sign-on running today is this.
+Old does not mean gone. It means installed everywhere and quietly load-bearing.
+Here's the reassuring part. You already know this shape.
+SAML has three actors, and they're the same three roles from the federation model, wearing different names.
+First, the identity provider, where the user signs in, and the holder of the signing key.
+Same term OpenID Connect uses, same job, the issuer.
+The service provider, the application the user actually wants, which trusts the assertion.
+This is what OpenID Connect called the relying party, different word, identical role, the checker.
+And then the principal, which is just SAML's formal word for the user.
+Same shape as last lecture, different names, and notice one thing that's missing from the list compared to OAuth.
+There's no client secret anywhere. SAML predates that whole style.
+The trust runs entirely on the signature, over the assertion, and on the browser carrying it.
+SAML has three ways to move an assertion between the identity provider and the service provider.
+And the security relevant fact is where the message travels.
+First, redirect. The request goes out writing in a URL.
+Fine for the outbound request. You wouldn't put a whole signed assertion in a URL.
+Post. The assertion comes back inside an auto-submitting HTML form.
+The user's browser lands on a page that immediately posts the assertion onward, usually without the user seeing a thing.
+And then artifact. Instead of the whole assertion, a small reference comes back,
+and the service provider goes and fetches the real assertion directly from the identity provider, a backchannel.
+Here's the line that matters. Two of those three routes, the whole signed message through the user's browser,
+and the browser, as we've said all section, is hostile territory.
+It's where the user's own extensions and anything that compromised the page can see and touch what passes.
+A protocol whose security is a signature carried by the browser lives or dies on that signature being checked correctly.
+So here's what's inside a SAML assertion. There are five parts.
+First, issuer. Who is making the statement? The identity provider.
+Then subject. Who the statement is about? The user.
+And we have conditions. The fine print. Vowed only between these two times and only for this intended audience.
+SAML's version of XPRI and the audience check we just met in OpenID Connect.
+And then authentication statement. How and when they authenticated.
+This is the piece OAuth and OpenID Connect don't emphasize and enterprises care about.
+Not just that you signed in, but how. Password, multifactor, smart card.
+And then the signature over some part of the above.
+The last one is the entire security model. Everything rests on that signature being valid.
+But the signature is over some part of the above, not necessarily the whole thing and not necessarily the part someone later reads.
+So here's the flaw that opens up and it shows up under three names you'll see in findings.
+The first, and the one the other two are variations of, is signature wrapping.
+Picture the SAML response as one XML document. Inside it, a legitimate assertion.
+Say user equals Alice. And the signature covers exactly that element.
+Alice signed in. That's her assertion. The math is perfect.
+Now the attacker doesn't forge anything and doesn't touch the signed element.
+They just add a second assertion elsewhere in the same document. User equals admin, unsigned.
+And here's where XML turns on you. Two different pieces of code read that document.
+The signature checking code finds Alice's element, validates it, and says valid signature, this document is good.
+And the application logic goes looking for the assertion to see who the user is and grabs the other one, the admin one.
+The signature was checked over one element. The identity was read from a different element.
+Both steps succeeded and they were looking at different things.
+The second name is canonicalization tricks. Before XML gets hashed, it has to be normalized into a canonical form.
+If an attacker can make that normalization step change the content while the signature still passes,
+they've broken the link between what was signed and what gets read a different way.
+The normalization itself becomes the weak point. And the third is parser differentials.
+Two different XML parsers in two different parts of the system disagree about how to read the same document.
+So one parser builds the tree that gets checked and a different parser builds the tree that gets used.
+Same bytes, two interpretations. Three names, one underlying flaw.
+The thing that was signed and the thing that was believed are not the same thing.
+Every SAML attack is a way to open a gap between those two.
+There's one more term you'll hear and it sounds catastrophic so it's worth being precise about what it actually is.
+Golden SAML. Here's what happens.
+An attacker who has the identity provider's signing key can forge any assertion they like for any user, any privileges.
+And every service provider accepts them because they are cryptographically indistinguishable from real ones.
+There's no way for a service provider to tell a forged but correctly signed assertion from a legitimate one.
+That's the nightmare scenario and it's real.
+But here's the correction and it matters for how you think about it.
+Golden SAML is not a protocol flaw. It doesn't break SAML.
+It requires the attacker to already hold the identity provider's signing key,
+which means they've already fully compromised the identity provider itself.
+At that point, the game was already over.
+Golden SAML is what they do with that access, not how they got it.
+So the defense isn't patch SAML.
+It's protect the identity provider's signing key like the crown jewel it is because whoever holds that key can mint identity itself.
+It's the same lesson as every key we've discussed.
+The algorithm holds, guard the key.
+So what do you actually do with SAML as the person assessing it?
+There's a clean rule and two equal and opposite ways teams get it wrong.
+First, the rule. New integrations default to the newer protocol
+and need a written reason to be SAML.
+An existing SAML stays put until there's a real business trigger to move it.
+Boring, but correct.
+Now the two failure modes. On one side, ripping it out early.
+Someone gets a modernization mandate and tears out working SAML sign on for its own sake.
+The result is broken authentication for real users and a stalled program, all to replace something that was doing its job.
+On the other side, reaching for it by habit.
+Standing up new integrations on SAML today because the run book exists and it's what the team knows.
+Both of those are the same mistake in opposite directions.
+Deciding by sentiment instead of by fit, SAML is old, rip it out, and SAML is what we do, use it again, are both feelings, not assessments.
+The job is to decide each case on what it needs and to make the other person show you the reason, not the reflex.
+Let's put all three of the protocols from the last lectures side by side because keeping them straight is most of what this part of the section was for.
+First, OAuth. This answers, may this application act for this user?
+It was built for delegated access to an API, permission, not identity.
+OpenID Connect answers, who is this user?
+It's signed in, built directly on top of OAuth.
+The same stack, one more token.
+And SAML answers, who is this user and how did they prove it?
+Built for Enterprise Federation, browser-based, and it carries that how did they authenticate piece the others treat as optional.
+So here's the relationship to hold.
+Two of the three, OAuth and OpenID Connect, are the same stack, one built on the other.
+SAML is a separate stack that does the same job as OpenID Connect from a different error.
+So when you're choosing, it's not three options on a menu.
+It's the modern stack versus the enterprise one you inherited.
+And OAuth versus OIDC isn't a choice at all because OIDC just is OAuth doing identity.
+So get that map in your head and the alphabet soup, stop being confusing.
+All right, let's test your knowledge.
+A service provider receives a SAML response and validates the signature successfully and logs the user in as a subject it reads from the assertion.
+What is the risk?
+Take a moment to review the options and pick your answer.
+The answer is D, the element it validated and the element it read may not be the same one.
+So everything in that sentence sounds fine, validates the signature successfully, logs in the subject it reads.
+But those are two separate operations on the same document and nothing in the description guarantees they touch the same part of it.
+That's signature wrapping exactly.
+The signature check passes over the legitimate element and the login reads a forged one, the attacker added elsewhere.
+Both steps succeed and the user gets logged in as someone they're not.
+So here's the takeaway.
+In SAML, the signature is valid and the assertion is trustworthy are not the same statement.
+And the distance between them is where 20 years of attacks live.
+The thing that was signed and the thing you believe have to be provably the same element.
+Check that they are or a valid signature is just a valid signature over something you aren't even looking at.
+Alright, I'll see you in the next lecture.

@@ -1,0 +1,77 @@
+Welcome back. Everything in this section so far has rested on one quiet assumption,
+that you can look inside your components. This lecture is about what happens when you can't,
+when the things you are shipping is an AI model, and you genuinely cannot read what's inside it.
+It's called an AI Bill of Materials, and it's inventorying what you cannot read.
+So here's the wall the whole section walks into. You can read a library source code.
+If you really need to, you can open it up and you can see what it does.
+You cannot read a model's weights. A few gigabytes of floating point numbers
+tells you nothing by inspection. There's no view source of a neural network.
+And sit with what that does to everything we built. All section long,
+provenance, knowing where something came from, has been one control among several.
+You could always fall back on inspection, scan the code, analyze the components,
+check the build. With a model, that fallback is gone. You can't inspect the artifact.
+So provenance stops being one option among several. It becomes the only one. The entire
+weight of trust shifts on to where did this come from and what happened to it, because that's all
+we've got. So an AI bomb is the same family of artifacts as an S-bomb, but a genuinely different
+shape. Put them side by side. An S-bomb lists packages, versions, licenses, things that are
+code. It answers, what is in this build? An AI bomb adds models, data sets, training configuration,
+things that are not code at all. And it answers a different question entirely, not what is in this
+build, but what shaped this behavior. Because a model's behavior doesn't come from lines of code
+you can read. It comes from data you probably can't see and a training process you may never have run.
+Same instinct, right down what went in, pointed at a completely different kind of ingredient.
+So what actually goes in? Well, we have three columns. Watch the third one especially.
+The model itself, its architecture and family, the training and inference configuration,
+the license terms on the weights. And yes, weights have licenses. The data, which data sets trained
+it, how that data was collected and handled, and its known gaps and representation limits.
+And the behavior, performance and evaluation results, bias and safety considerations,
+stated limitations and intended use. That third column, behavior, has no equivalent in a software
+build materials. A library doesn't have bias considerations or intended use. A model does,
+because a model can be wrong in ways that have nothing to do with a bug. That column is the
+whole reason AI needs its own kind of inventory. Now here's the problem that makes this genuinely
+hard. And it's about a line drawn through the middle of the model's life. So follow the chain.
+A base model is trained on data you cannot inspect by someone else at a scale you'll never
+reproduce. It's published, weights uploaded to a public hub, someone fine tunes it, adapted on
+their own data, and then it's shipped in your product answering your customers. So here's the
+line. Everything up to fine tuning is what you inherited. Everything from your product outward
+is what you're accountable for. And the cruelty of it, your customer holds you accountable for
+the whole chain, including the part you inherited and cannot see. You're answerable for training
+data you never had access to. That gap between what you inherited and what you're accountable for
+is the central problem an AI bomb is trying to manage. Just like S-bombs, when you capture
+the record matters. But here the stakes are higher, and I'll show you why in a second.
+Three moments. At selection. What you choose and what it claimed about itself. Capture the base
+model's card. Its stated training data, its license, the day you picked it. At fine tuning,
+what you changed and what you trained on. Your data, your process. At release, what's shipped
+and how it evaluated. And now the line that's harsher than its S-bomb equivalent. Anything not
+recorded at the time is gone. There is nothing to re-derive from it. With software, if you lose
+that record, you can often re-scan the binary and rebuild it. With a model, there's no binary to
+re-scan for training data. The weights won't tell you. If you didn't write down what the
+base model claimed on the day you selected it, and that model card later disappears from the hub,
+that information is permanently gone. Record at the time or lose it forever.
+So you might reasonably ask, why is this suddenly a topic? Three forces all landing at once. First,
+regulation. The EU AI Act's technical documentation requirements for high-risk AI systems
+are coming and everyone serious is preparing now. And the transparency rules, labeling AI-generated
+content. Those are live as of this year, so regulation is no longer theoretical. It's a
+countdown. Two, formats. The two established bill material standards both added AI coverage. And
+notice, it's the same split personality from a couple lectures back. Cyclone DX from the security
+world for your pipelines. SPDX, the ISO standardized one, for regulatory findings. Same origins, same
+emphasis, now pointed at models. So you don't need a new tool chain. Three, procurement. Buyers are
+now asking for an AI inventory as a condition of the deal. That last one moves faster than any
+regulation. When your customers won't sign without it, you build it. So let me pull this whole
+lecture together with a clean before and after because this is the shape to remember. What's
+unchanged? Same bill materials format. Same pipelines and platforms. Same question, am I affected?
+Same discipline problem. You have to record things before you need them. What changed? New
+component types for models and data sets. New generation points at selection and tuning, not
+just build. A new answer to am I affected because you cannot inspect the artifact to find out.
+And a sharper discipline problem, you cannot reconstruct what nobody recorded.
+So here's a sentence to carry out. The machinery carries over, the evidence does not. Your SBOM
+tools, formats, and habits all still apply. But the thing they're documenting flip from something
+you can inspect to something you can only trace. Same machine, unreadable ingredient.
+All right, time to test your knowledge. A team ships a product built on a model they fine-tuned
+from an open weight base. A customer asks what data the model was trained on. The team has their
+own fine-tuning records, but nothing about the base model. What can they do? Take a moment to
+review the options, lock in your answer. The answer is B, nothing technical. They can only
+report what the chain documented and the chain broke upstream. So this lesson lands hard. The
+team did their part, they recorded their fine-tuning, but provenance is a chain and a chain breaks at
+its weakest link, upstream out of your reach. You inherited a gap and no technical trick closes it.
+Only documentation that someone upstream either did or didn't create.
+All right, next we'll wrap up this whole section. I'll see you there.

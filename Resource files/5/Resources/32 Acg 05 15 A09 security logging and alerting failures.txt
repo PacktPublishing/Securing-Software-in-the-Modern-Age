@@ -1,0 +1,123 @@
+Hey, folks. Up next, we're going to talk about security logging and alerting failures.
+Ninth on the list in the same position as 2021. However, the name changed.
+So, in 2021, this was security logging and monitoring failures.
+In 2025, it's security logging and alerting failures.
+One word, and I want to argue it's a bigger change than it looks.
+Monitoring is a passive verb. It describes a capability.
+You can have monitoring. You can have dashboards, retention,
+a platform somebody's paying a lot for, and have nothing happen.
+Monitoring can exist while nobody is looking at it.
+In 2021, the question was essentially, is anyone watching?
+Alerting is an active verb. It names an obligation to interrupt somebody.
+Something has to fire, and it has to reach a person, and that person has to be able to
+act on it. The 2025 question is, does anything make someone act?
+And OWASP's own justification for the rename is unusually blunt for a standards body.
+They say the change emphasizes the alerting function needed to
+induce action on relevant logging events. And then they say this.
+That's a standards organization telling you that the thing most teams are proud of,
+comprehensive logging, is close to worthless on its own.
+Small on the page, large in practice.
+Here's the other thing that sets this category apart, and it's structural.
+Every other category is a way in. This one is what happens next.
+Look at what we covered. Broken access control, a way in.
+Injection, a way in.
+Misconfiguration, supply chain, authentication failures, all routes to compromise.
+8 of the 10 entries on this list describe how somebody gets where they shouldn't be.
+This one starts after that's already happened. It doesn't govern whether you get compromised.
+It governs how long it lasts. And that's why it feels less urgent than the others,
+and why it's more expensive than most of them.
+Nobody gets a bonus for the incident that got caught on day one instead of day 100,
+because the incident that got caught on day one barely looks like an incident.
+The failure here isn't that nothing was recorded, usually everything was recorded.
+The failure is that nobody found out.
+Now let's be honest about how this actually goes wrong,
+because there are two failure modes and they point in opposite directions.
+First, nothing fires. The event was never logged in the first place,
+or it was logged and nobody ever wrote a rule for it.
+This is the obvious one. It's the one every treatment of this category covers,
+and the implied fix is add more alerting.
+The second one, everything fires.
+This is where alert volume becomes so large that nobody can triage.
+Real signals arriving alongside thousands of false ones and getting treated exactly the same way.
+And the second one is where mature teams actually fail.
+Not immature teams, mature ones.
+Teams that did the work, built the pipeline, wrote the rules, hooked up the notifications.
+Everything fires correctly and a queue that cries wolf a thousand times a day
+trains every human being who reads it to stop reading it.
+OWASP names this explicitly.
+Too many false positives make it impossible
+to distinguish the important alerts from the unimportant ones.
+Then the line at the bottom, which is the one I want you to take away.
+The second failure looks like a working system.
+Green dashboards, alerts firing, everything instrumented.
+Someone could give a very confident presentation about that setup with metrics,
+and it would all be true.
+And the attacker would still be in there
+because the alert that mattered was number 430 and a queue nobody finished.
+So we have four specific failures.
+One, auditable events are never recorded.
+Logins, failures, high value transactions, basic stuff missing more often than you think.
+Two, logs exist but carry no context.
+Enough to know that something happened, not enough to know what.
+This is the most common and the least visible.
+A log line that says authentication failed is technically a log.
+Which user? From where? Against which resource?
+How many times in the last minute?
+During an investigation, a log without context is almost as useless as no log.
+And it's worse in one way.
+It gives you the confidence that you have coverage.
+Three, sensitive data lands in a log.
+Now the log is a target.
+If you're writing personal data or tokens into logs,
+that log now needs the same protection as your database.
+And it almost certainly isn't getting that.
+Because logs get shipped to third-party platforms,
+copy to analyst environments, and retain for years.
+Worth noting though, log data exposed to the wrong reader
+is an access control failure that happens to live inside a logging system.
+The last one here, alert rules are stale.
+They describe last year's attacks.
+And nobody owns this.
+Detection rules get written once during a project by somebody who has since moved teams.
+And then they quietly describe a threat landscape that has moved on without them.
+There's no error, nothing fails, they just stop being relevant.
+So how does a category like this even make the top 10?
+Let's look at the numbers because they're strange.
+Among the fewest CVEs of any category on the list,
+almost impossible to test for automatically.
+And yet here it is for the third consecutive cycle.
+Remember the methodology from the very first lecture in this section.
+Eight categories come from the data, two from the community survey.
+This is one of the survey entries, and it has been for three cycles running.
+And it's the same story as supply chain for the same reason.
+A scanner can tell you a query isn't parameterized.
+No scanner can tell you that nobody read the alert.
+There is no automated test for organizational attention.
+So it barely registers in the data, and practitioners keep voting it back on
+because they keep watching it be the difference between an incident and a catastrophe.
+And it's worth generalizing.
+The things hardest to measure are not the things that matter least.
+They're just the things that never show up in a report.
+And things that don't show up in a report don't get budget,
+which is exactly why they need people to vote for them.
+All right, so let's test your knowledge.
+A company logs every authentication event to a central platform with two years of retention.
+During an investigation, they discover an attacker had valid access for four months.
+The logs contain every one of those sessions.
+What failed?
+Take a moment here to pause and pick your answer.
+The answer is C.
+Nothing in the logging turned into something that required a response.
+So every technical component performed exactly as designed.
+Events were generated, they were transmitted, they were stored,
+they were retained well past the window.
+And when somebody finally went looking, the evidence was that the logger
+finally went looking, the evidence was all there, complete in order.
+The evidence was there the entire time, all four months of it.
+What was missing was anything that would cause a human being to go looking for bananas.
+What was missing was anything that would cause a human being to go looking before month four.
+No rule fired or one fired and went into a queue or it fired and went into a box nobody owns.
+That's the distinction between monitoring and alerting.
+And it's exactly why OWASP says great logging with no alerting is of minimal value.
+Next up, we'll jump into mishandling of exceptional conditions.
+So I'll see you there.

@@ -1,0 +1,210 @@
+Hey folks, welcome back and welcome to a brand new section.
+Everything so far has been vocabulary, frameworks, and maps.
+Starting now, we get to the ideas you'll actually build with.
+And the first one is the oldest idea in security, don't rely on one defense.
+It's called defense in depth, and by the end of this lecture,
+you'll see why an application security course cares so much about it.
+Let's get into it.
+One sentence on this slide, and I chose it carefully,
+A vulnerability in software can be exploited by a threat,
+increasing the overall risk to the system.
+So read that again. You already know almost every word.
+Vulnerability, a weakness in an asset, threat, attacks, failures, errors, collectively.
+That's the spine from the last section doing its job.
+But there's one word in the sentence that we have not formally defined yet,
+and that's risk. I'm planning it here on purpose.
+We're going to use it informally for a while, and much later in the course,
+it gets an entire section of its own.
+How to actually rate and measure it.
+And when we get there, remember this sentence was where it entered.
+So before we can talk about defenses, we need to break an attack into its moving parts,
+because attack from our spine is really three things in a trench coat.
+The vulnerability, the fall itself, maybe a zero day nobody knows about,
+maybe something publicly disclosed, an exploit code written to take advantage of that fall.
+The fall is the broken lock. The exploit is the key somebody cut for it.
+And the payload, the bad stuff.
+That comes through the door once the key turns.
+Three parts, the fall, the key, and what comes through the door.
+Now let's watch all three in the wild, because in December 2021,
+the whole industry got a master class, Log4Shell.
+The vulnerability was a feature, not even a bug, a feature in Log4J,
+a logging library that sits inside thousands of applications.
+Log4J could interpret special lookup strings in the text it logged,
+including one that told it to fetch data from a remote server,
+CVE 2021 44228.
+It scored a CVSS 10.0, not 9 point something, 10.
+And it went on to CESA's Kev list almost immediately,
+because exploitation in the wild started within hours of disclosure.
+Sofarity and exploitation, agreeing with each other completely.
+Remember, they don't have to.
+The exploit was a single crafted string, and that's it.
+It was pointing at your server, making it reach into anything
+that the application might log, such as a username field,
+a request header, a chat message.
+And when the app logs it, the library reaches out,
+fetches your code, and runs it.
+The first demonstration was in Minecraft.
+Typing a string into the game's chat box could take over the server.
+So keep that in mind, because it tells you something important.
+The attack traveled inside completely legitimate traffic.
+No port scanning, no malware file, no firewall alarm.
+Just text the application itself, chose the process.
+And the payload, whatever the attacker wanted.
+Crypto miners showed up first, then ransomware crews,
+botnets, remote access tools.
+Once the exploit works, the payload is a shopping decision.
+And here's the thing about the three-part anatomy.
+It's universal.
+A few months before Log4Shell,
+the same pattern ran against the Windows print server.
+Different layer of the stack entirely.
+Same flaw, key, door structure.
+The anatomy doesn't care where it lives.
+All right, flaw, key, door.
+Hold on to Log4Shell. We're not done with it.
+So how do you defend against something like that?
+The industry's oldest answer is something that resembles a castle.
+An outer wall, an inner wall, towers covering the gaps between them,
+a gatehouse, a keep at the center.
+Whoever built this did not believe in one wall.
+So keep one question in your mind as well.
+What happens once an attacker is inside the walls?
+Hard shell, soft center.
+It's the castle's famous weakness.
+And we'll meet that modern answer later.
+For now, let's talk about the layers.
+So here's a working definition from Forcepoint.
+An approach to cybersecurity in which a series of defense mechanisms
+are layered in order to protect valuable data and information.
+If one mechanism fails, another steps up immediately to thwart an attack.
+In plain English, stack your defenses so that no single failure is fatal.
+Notice a definition doesn't promise any layer is perfect.
+It assumes layer failures.
+And that assumption is the whole philosophy.
+In a perfect world, you'd have no vulnerabilities in production.
+And we know that's not true.
+Defense in depth is what taking that seriously looks like in architecture.
+So to illustrate defense in depth a little better, let's head over to the board.
+Let's talk a little bit about Log4Shell.
+And this was an attack that happened several years ago against a very popular
+logging library that's used called Log4J.
+And what happened was an attacker was able to send a specially crafted string
+to an application that then was put into the application logs.
+And the app logs were using Log4J to log events.
+And so what happened was the attacker knew that they could trigger some type
+of logging activity within the application.
+It would get sent to Log4J to be stored as an event.
+And so what the attackers realized was that when Log4J read that event,
+it would actually go off and do a J.
+The attacker was able to get it to do a JDNI lookup.
+And that lookup would then redirect the application to pull or call an endpoint
+that the attacker controlled.
+So what that typically meant was that the JDNI lookup would make a call to an
+attacker's controlled endpoint and actually pull malicious code.
+We'll just say malcode.
+So it was able to call that attacker endpoint.
+The attacker controlled that endpoint, had code there that the JDNI lookup would
+call and bring back down to the host that made that initial call,
+which meant that when that code arrived, the payload in that attacker's,
+that was sitting at the attacker's endpoint, that code would then come down,
+payload would run on that user's endpoint or the organization's endpoint.
+And then you'd have impact.
+What was stolen?
+What could happen?
+That could be running ransomware, could be stealing secrets,
+could be doing anything else.
+Basically, once the code was executed, brought back down to the user's environment,
+all bets were off.
+You had malicious code running.
+So this is a pretty significant issue that occurred.
+So we've talked about what defense in depth looks like and how an attacker has
+multiple different pathways to make this work.
+And defenders, we just need to make sure in a defense in depth type of environment
+that we have something blocking this, at least one of these steps,
+because if one of these steps gets blocked,
+then you have effectively been able to stop the event from occurring.
+So what we started to do during this event was look at the different pathways
+for blocking this.
+The first thing was setting up WAF rules.
+And the WAF rules were essentially looking for malicious strings
+that would then be added to the log4j events.
+And if we're able to stop that right here, then the rest of this doesn't run.
+So we integrated WAF rules to be able to look for malicious strings
+that were specifically targeting log4j logging events.
+And most of the WAF vendors at that time had these rules rolled out pretty quickly.
+And then, of course, the next step was patch.
+So if you had a vulnerable version of log4j, obviously patched to the non-vulnerable version.
+And that was a little bit easier said than done because as patches rolled out,
+this was a very critical vulnerability at the time.
+It was rated as a CVSS 10, which is the worst it can get.
+So there was a rapid release of patches from log4j.
+And some of them broke other issues.
+So there was several patches that were released over a short period of time.
+But ideally, you patch to a non-vulnerable version.
+And that stops the procession of the potential attack path here.
+And if that didn't work, then what you could do is be more surgical about
+the code that was actually running in log4j.
+So the good thing about open source software is that you can modify the code.
+If you have it, you download it, you run it in your environment, you can modify that code.
+So you could surgically remove that JD&I lookup if you didn't need it.
+In most cases, most organizations did not need that lookup.
+So you remove that code.
+Patching doesn't work.
+WAF rules don't work.
+Remove the code.
+And again, the whole goal here is to try to stop the attack from progressing.
+If that didn't work.
+And again, we're talking about defense in depth.
+So most organizations did all these in combination.
+But you could block outbound calls to the LDAP, primarily LDAP calls to certain endpoints, right?
+You're not blocking all LDAP calls, but you're blocking certain LDAP calls to particular endpoints.
+So this then means that that malicious code never actually gets viewed or pulled down,
+anything like that, because you've now blocked that network access.
+And then, as always, when we talk about what we have running in our environment,
+we want to make sure that we have least privilege.
+Because if the code does, let's say all these other controls fall apart,
+you don't have the time.
+You haven't had the time to put all this other stuff in place.
+Most organizations have this.
+Some of this stuff here is reactive, right?
+You're creating WAF rules to be able to block specific calls.
+You're patching specific software.
+You're removing dead code from that open source software.
+You're blocking specific calls.
+But here, when it comes to least privilege, this is something that's just security hygiene.
+So you want to make sure that if payload does get downloaded and executed on a host that you control,
+that it doesn't have a high level privilege.
+Because then that means it's able to install, run, execute whatever it's trying to do with impunity.
+And if you're running in a least privileged type of environment
+where you don't have elevated accounts that can be used on that host
+to be able to execute privileged activity,
+then you've essentially made it impossible for that malware to actually execute with at least escalated privileges.
+That's what you're trying to avoid.
+And then, of course, the last thing, what can it do?
+We'll call this Secrets Management Data Security.
+Obviously, you want to make sure that there are no secrets, keys, passwords, things like that sitting in text files,
+that the malware, if it's just doing scraping or searching for files and trying to exfiltrate files and data,
+that at least your secrets, your API keys, your passwords, your encryption keys,
+any data that's sensitive is all well protected.
+And that means that what's the impact here? Well, hopefully nothing.
+The other thing, too, is that when we really talk about understanding the impact here and what could happen,
+having an SBOM or just, you know, an inventory, we'll say,
+knowing what you have is part of the part of the battle.
+A lot of organizations really struggle to understand, are we running the vulnerable version of Log4j?
+If so, where's that? If so, who owns it?
+Those kind of things you don't want to be figuring out when you're under pressure to try to resolve a critical vulnerability
+in a short period of time. You want to make sure that you have that information readily available day one.
+All right. Time to test your knowledge.
+An employee receives an email with a malicious attachment.
+Opening it triggers a flaw in the document reader, which silently installs ransomware that encrypts the file server.
+In attack anatomy terms, what is the ransomware?
+Take a moment to review the options, lock in your answer.
+The answer is C, the payload.
+The ransomware is what came through the door once everything else worked.
+Walk the anatomy backwards and you'll see each wrong answer is a real confusion worth clearing up.
+First, the vulnerability, that's the flaw in the document reader, the broken lock.
+The exploit, that's the crafted attachment, the key cut for the specific lock.
+And then the threat is the whole thing coming at your asset, the attacker and their campaign.
+Calling the ransomware the threat isn't crazy, it's just imprecise.
+Remember, flaw, key, door, and the thing that walks through it.
+Hope you enjoyed this lecture. See you in the next one.

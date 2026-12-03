@@ -1,0 +1,220 @@
+Here's a problem you've lived with even if you never named it.
+You want to let one app do something on your behalf in another. Post your calendar, read your contacts, pull your photos.
+How do you let it act for you without handing it the keys to your whole account?
+That's the question OAuth answers. Letting something act for you without handing over your password.
+This is the 2.1 version, which is the accumulated lessons of a decade folded into one cleaner set of rules. So let's walk it.
+Picture the world before OAuth, because the fix only makes sense against it.
+You wanted an app to access your account somewhere else.
+So you gave it your username and password. In the moment you did, that app had everything you had. Full access, no limits, forever.
+There was no way to say, only on my calendar, not my email.
+No way to grant it for a week, and no way to take it back short of changing your password,
+which broke every other app you'd done the same thing with.
+OAuth's answer is one word, delegation.
+Limited access, granted deliberately, without ever sharing a credential.
+You let the app do a specific thing, you can see what you've granted, and you can revoke that one grant without touching your password.
+That's the whole promise. Everything else is machinery that makes it safe.
+OAuth is a delegation protocol. It answers exactly one question. May this application act for this user?
+That's it. Whether the app is allowed to do the thing on your behalf.
+What it never answers is, who is this?
+Delegation is not identity. Those are different questions, and OAuth only ever answered first.
+And here's where this bites, because it connects to something we flagged at the very start of this section.
+Early on we said, everything assumes the party checking a credential is the party that issued it.
+And when that stops being true, none of it becomes false. It just stops being enough.
+OAuth is exactly that world made real.
+The authorization server issues a separate resource server checks. Two different parties.
+And every single time OAuth got used as a login, as a way to answer who is this user,
+somebody quietly assumed it answered a question it never did.
+That assumption has caused real breaches.
+OAuth has four actors, and the confusion in most OAuth diagrams comes from blurring them, so let's keep them crisp.
+The resource owner. That's you. The user. It's your data. You're the one who owns the decision to share it.
+The client. The application that wants access. And note carefully, the client is the app itself, not the browser.
+The browser is just the channel the user acts through.
+The authorization server. This is where you actually sign in, and it's what issues the tokens.
+This is the issuer.
+And then the resource server. It holds the data and accepts the token. This is the checker. Different box, different party.
+One line ties the security of the whole thing together. The client is the one that never sees a password.
+You type your password into the authorization server, never into the app. That separation, the app never touching your credential, is the entire point of the design.
+Four endpoints do the work, and it helps to know what each one produces rather than memorizing call sequences.
+The authorization endpoint. This is where the user signs in, and what it produces is an authorization code, not a token yet. A code.
+The token endpoint. You bring it that code, and it gives you back an access token and a refresh token. This is the exchange.
+The introspect endpoint. A resource server asks it whether a token is still valid. It's the checker's way of double checking.
+And the revoke endpoint. It ends a token before it would expire on its own.
+Remember how much trouble revocation was for self-contained tokens? This is OAuth giving you an explicit off switch.
+And the detail that matters for everything after. The user only ever meets the first one.
+You touch authorize, where you sign in. The token, introspect,
+and revoke endpoints are all back channel. Application to server. No browser, no user.
+And that's a deliberate split between the front channel, the user sees, and the back channel they don't.
+So let's look at the actual request that starts the flow.
+The one that goes to authorize, because four parameters carry it,
+and one of them is security control that's optional to make the flow work, which is exactly why it's the one most easily left out.
+Client ID. Which application is asking.
+Identifies the client to the authorization server.
+Redirect URI. Where to send the answer back.
+And this one is an exact match always. The authorization server checks the redirect against a pre-registered value character for character.
+Because if it lets a close enough URL through, an attacker could redirect the answer to themselves.
+Response type equals code. What kind of answer you want.
+In 2.1, code is the only useful answer. The alternatives that return tokens directly are gone.
+And we'll see why.
+And state. A value you generate. Unguessable. That you check when the answer comes back.
+Its job is to tie the response to the request you started. So an attacker can't feed you a response to a flow you never began.
+If that sounds like CSRF defense from earlier in the section, it's the same idea applied here.
+And because the flow runs fine without it, it's the one most easily admitted.
+Leave it out and everything works in the demo. On your machine. It just also works for the attacker.
+Now the piece that makes the authorization code safe in the first place.
+PKCE.
+Or Pixie.
+Here's the problem it solves.
+The authorization code travels back through the browser. And the browser is a crowded, leaky place. A malicious extension. A logging proxy.
+A redirect that goes one hop too far.
+So something else may catch that code in transit.
+The fix is elegant. Before the app even starts to flow and invents a fresh secret.
+And it sends only the hash of that secret up with the request.
+The real secret stays on the client and never touches the browser.
+Then the exchange. When the app redeems the code at the token endpoint, it has to present the original secret.
+The server hashes it and checks it matches the hash it saw at the start.
+Put those together and watch what it does to the attacker. They intercept a code. Fine. They have the code.
+But redeeming it requires the original secret. And that secret never went through the browser. So they never saw it.
+And intercepted code is worthless without it.
+To illustrate this a little better, let's head over to the board.
+Let's draw out the oauth flow.
+Specifically with using Pixie as well. So first we have our resource
+owner. And that's going to be
+a person. An account.
+Then we have the client, which is
+the app
+that your the resource owner is going through. We then have an auth server.
+And we have the resource server.
+And so the resource server.
+And so the resource server
+and the auth server.
+You know, the resource server is where the resources are but that that are owned
+by the resource owner that the client wants access to. So we start out with a access request.
+And the access request is just basically
+client wants access.
+You know, the client wants access to something that the resource server owns that the resource owner
+or the resource server has that the resource
+owner owns.
+And so in this case the client's going to create a secret.
+And hash it.
+You're going to hash that secret.
+And the resource, they're going to be redirected.
+The client's going to redirect the resource owner
+over to the authorization server with that hash of the secret.
+As well as other data such as the client ID, redirect URI,
+a state and a code challenge.
+And a code challenge.
+And so this is going to go over to the authorization server where the user is going to
+log in.
+And provide,
+basically provide
+their authorization for the access to the content that's on the resource server.
+And so
+the thing to notice here is that the client has no idea, doesn't see the credentials at all.
+The login and the authorization action happens between the resource owner and the authorization server.
+And so once that login is completed,
+the
+authorization server
+says consent has been requested and granted, sign in has been approved. And so
+what that means is that
+so once the resource owner has
+granted consent, logged in, they're authorized, authenticated.
+They've said that yes, we're granting, me as the resource owner, I'm granting access to the
+resources on this resource server to this particular client.
+And what that means is that the client now has the ability to go to the authorization server in order to fetch a token.
+And in this work, in this flow,
+the client is actually sending the original secret.
+And
+what that means is that the authorization server, because they saw the secret in this initial
+login, they're able to validate, they're able to hash that secret
+the same way that we did up here.
+And hopefully it checks out to what was
+passed in that step above.
+And if it does, then the authorization server knows that it came from the right client and the right resource owner.
+And it issues a access token to the client.
+And what that means is that with the access token, the client is now able to go out to the resource server
+and request the resource
+or the resources.
+Resource server will return that back to the client.
+So a few things
+that help with
+this flow is that one, you know, the client here creates that
+secret so that
+it can be validated by the authorization server down
+here. But the other more important part is that, you know, this is a front channel and this is back channel.
+Meaning that
+here there's the browser is
+in the flow. Here, this is all server to server
+interaction. So it's a little more
+a little more secure in the back end here.
+These are already established connections between servers. The front end here where you have a browser, you have the potential for
+malicious browser plugins or bad behavior within the browser itself, which can sort of muddy the water.
+In this case, we have that secret that can be hashed. It gets validated to ensure that nothing's been tampered with
+during this flow.
+And it allows for
+the resource owner here to grant consent to the client to be able to access the resource
+resources on the resource server
+through this authorization flow.
+One more token type and it's the most valuable thing in the whole system. So it gets special rules.
+Access tokens are deliberately short-lived. We made them that way on purpose so a leaked one expires fast.
+But you don't want to send the user back to his sign-in every few minutes.
+The refresh token is how you avoid that. It mints new access tokens without bothering the user.
+Because it's so powerful, it's fenced in. It only ever goes to the token endpoint, never to a resource server, never near your data.
+And 2.1 puts a hard requirement on it.
+A refresh token has to be sender constrained, bound to a key the way we just covered or else single use and rotating.
+Rotation means every time you use a refresh token, that use invalidates the previous one.
+And that gives you a detection property worth having.
+If an old refresh token ever gets presented, you know something is wrong. A legitimate client always has a newest one.
+So an old one showing up means somebody kept the copy. The system detects its own theft.
+So remember a refresh token mints access tokens.
+So it's worth more than anything it produces.
+Guard it like the master key it is.
+So what actually changed from the old OAuth to 2.1?
+The headline is subtraction. 2.1 mostly remove things and every removal closes a hole.
+First,
+the implicit flow was removed, which returned tokens straight into a URL. And we've seen all section what putting your credential in a URL does to it.
+Then the password grant was removed, where the app collected your password after all quietly undoing the entire point of OAuth.
+Plain PKCE or PXE was removed.
+The unhashed variant because it could be downgraded. So it's S256, the hashed version only.
+What's left is short authorization code with PXE, the flow we just drew, for any time a user signs in.
+Client credentials for server to server where there's no human at all.
+And device authorization for screens with no keyboards like a TV.
+Two flows cover almost everything you build and a third handles the edge case. That's the whole surface now. Smaller and safer for being smaller.
+Two words get used loosely here and the gap between them is where a lot of over-permissioning lives.
+A scope is what the application asked for. Consent is what the user agreed to.
+Ideally those match. In practice, they drift.
+On the user side, the consent screen stands between the user and the thing they actually came to do.
+Which pushes toward a fast approval rather than a careful read. On the application side,
+asking again later is friction, which pushes toward requesting more upfront than the task strictly needs.
+Both incentives point the same way toward broader grants than anyone intended.
+Put those two together and you have the consent screen as a security control operated by somebody with no incentive to read it.
+It's the one place in the whole flow where the user is supposed to make the security decision
+and it's exactly the moment they're least equipped and least motivated to do.
+Which means as the person building the client, asking for the narrowest scope you can is on you, not on the consent screen.
+Let's close the loop on boundaries because most OAuth trouble is one question being asked of a protocol that answers a different one.
+It's not authentication and never said who the user is. That's the whole delegation, not identity point from the start.
+And it's the mistake that turned OAuth into a login system that it was never designed to be.
+It's not authorization policy. Scopes are coarse. Read your calendar.
+And your real rules are finer than that. Which calendar?
+Whose? Under what conditions?
+OAuth gets the token to the door. Your application still has to decide what it's actually allowed to do inside.
+And it's not a bound credential. By default, the access token is a bearer token. Whoever holds it uses it.
+Unless you made it send or constrain the way we covered.
+OAuth doesn't hand you that binding for free. It hands you a bearer token and lets you choose to constrain it.
+So to be honest summary, OAuth answers one question well.
+May this app act for this user and it gets asked to answer three.
+Every time you reach for OAuth, check which of the three you actually need because it only truly gives you the one.
+Okay, let's test your knowledge.
+An attacker intercepts an authorization code as it returns through the browser. The application uses OAuth 2.1 with Pixie.
+What can the attacker do with the code?
+Take a moment to review the options and lock in your answer.
+The answer is D, nothing. Because redeeming the code requires a secret that never traveled through the browser.
+The attacker really did catch the code. That part succeeded and before Pixie it would have been enough.
+But redeeming a code at the token endpoint now requires original Pixie secret.
+And that secret never left the client. It went nowhere near the browser the attacker was listening on. So they hold a code that cannot exchange.
+So let's close out this lecture.
+OAuth 2.1 is more than anything a decade of learning which parts are more dangerous and taking them away.
+And Pixie is the clearest example turning the authorization code from a secret you had to protect in transit
+into one that's useless to anyone but the client that started the flow.
+Just carry the boundary out with you. OAuth got the app permission to act for you.
+It never said who you are and it never wrote your authorization rules.
+All right, I'll see you in the next lecture.

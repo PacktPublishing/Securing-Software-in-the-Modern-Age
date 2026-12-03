@@ -1,0 +1,30 @@
+Hey everyone and welcome back and I just wanted to kind of show example here of the JSON Web
+Token. Just some samples here to get you familiar. The other thing I wanted to show here real quick
+is that on the OWASP cheat sheet series there is some information on JSON Web Tokens and it'll
+provide you some of the information that we've gone through in the lessons but additionally it'll
+give you some other security considerations around using JOTs. So it'll tell you like what
+the symptom is here, how to prevent it, give you some implementation examples and then it'll go
+into the next vulnerability or security issue and follow that pattern. So it is a good resource for
+not just for JSON Web Tokens but as you can see here there's a lot of different cheat sheets
+available that you can take a look at. So what I wanted to show here is that here this is JWT.IO
+and you have the ability to create or decode or encode JOTs. So the first thing I want to show
+here is that if I just change this payload here, let's say we're gonna change the name,
+just want to show you that in real time it's gonna re-encode it. So if I put in here let's
+say it's change it to Jane Doe, you could see here that the encoded values have changed. You
+can also additionally add a secret here to sign it. So if I want to sign it with hopefully a
+stronger secret but this is now signed with our quote-unquote secret here. You then have
+the ability to share this. You can copy and paste this and send it to somebody. So I do want to show
+you a quick little example here of the other way around here. If I take a JSON Web Token and pop
+it into that site to actually get the information out of it. So put it in comes back as shows the
+payload data here. Now if you go back and look at this site he states that the signature is
+actually just a SHA-256 hash of the encoded content. The encoded content is just a header
+and a payload together. So basically there is no secret. So you'll see here it's an invalid
+signature because right now we have your 256-bit secret in here and that's not the actual secret
+that's being used by. So if I get rid of that you'll see here that says signature verified
+and we're good. So this is just an example of showing how you can get a JSON Web Token. You
+can get the information out of it. So this is the reverse of what I showed earlier. Just one word
+of security here is that you know this is a public website so you want to be careful what you do put
+in here. If this information then your payload is potentially secret or sensitive you want to
+make sure that you're not putting it into this public website where it could potentially get
+logged into you know somewhere where you might have some concern. So and with that I hope you
+enjoyed this and I look forward to speaking to you again. Thank you.

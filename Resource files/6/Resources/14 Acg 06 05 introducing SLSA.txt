@@ -1,0 +1,62 @@
+Welcome back. Last lecture, SCA told us what's wrong with our components. Before that, we learned
+what signing can and can't prove. This lecture answers the question that was left hanging,
+the one signing simply cannot answer, and it introduces a framework called Salsa.
+So let's put these two side by side because the gap between them is the reason Salsa exists.
+A signature says two things. This artifact came from us and it hasn't changed since we signed it.
+And that's real and it's useful, but look at what it says about how the artifact was made.
+Nothing. Absolutely nothing. Provenance is the other side. It says which source the artifact
+was built from, which build platform produced it, and what went into it and how. Signature answers,
+is this really from you and unaltered? Provenance answers, how did this actually come to exist?
+And here's why the gap is dangerous. An attacker who's gotten inside your build process gets a
+valid signature for free. They're building from within your trusted environment. So of course,
+the output is signed. The signature proves nothing about the attacker sitting in the middle.
+Provenance is how you start to see the middle. So what is Salsa? First, say it out loud, Salsa.
+Do that once and it stops looking like a random string of capitals. It stands for supply chain
+levels for software artifacts. Three things to know. It's a framework of checklists maintained
+by OpenSSF. The same open source security foundation we'll keep running into. The core
+bargain is this. Producers hardened their build and in exchange, consumers get something they
+can actually check. That's the elegant part. It's not just be more secure. It's be more secure in a
+way someone downstream can verify. And it's organized in the tracks, each with its own levels,
+which is where we go next. So here are the two tracks and they answer different questions.
+First, the build track is about how your artifact was produced. Level 0, no provenance at all.
+You're flying blind. Level 1, provenance exists and the build is scripted, not somebody typing
+commands by hand. Level 2, a hosted platform producing signed provenance. Level 3, an isolated
+builder generating provenance and attacker can't forge. Each rung, harder to tamper with.
+The source track is about the code going in. Level 1, the source is identified. Level 2,
+its history is retained and attested. Level 3, controls are continuously enforced.
+And here's the important structural bit. An artifact holds a level on each track independently.
+You can have a beautifully hardened build, build L3, sitting on top of barely governed source. So
+hold that thought because it's the crack the next slide drives straight into. A perfect build of
+poisoned source is still poisoned. For years Salsa was mostly about the build track, proving what
+happened to your code after you started building it. But think about what that leaves out. Build
+provenance proves what happened after the source was trusted. It says nothing about whether the
+source deserved that trust in the first place. If the poison was already in the source when your
+pristine, isolated L3 builder picked it up, your builder faithfully, verifiably, with non-falsifiable
+provenance compiles the poison and hands you an attestation swearing it did everything right.
+Which it did. That's exactly why the source track had to exist. To start asking the question,
+the build track couldn't. Now some good news because this can all sound like a mountain to
+climb. A lot of you were already producing this without knowing it. Hosted build platforms now
+generate artifact attestations. That's build level two. Package registries increasingly use trusted
+publishing, which produces provenance as a byproduct. So consumers can check where a package
+actually came from. And verification tooling, such as policy engines, can consume those attestations
+and gate promotion on a minimum level. So in other words, don't deploy anything below build
+level two. So for many teams, the first step isn't building this from scratch. It's realizing you're
+already generating it and starting to actually check it. So let's connect this back to the SCVS
+from a couple lectures ago, because this can often get mixed up and the distinction is clean
+once you see it. SCVS from OWASP assesses an organization's practices. Six control families,
+three levels. It's a maturity rating that you assert about yourself. It asks, are we mature at
+this? Salsa from the OpenSSF assesses a single artifact or track with levels in each. It's an
+attestation a machine verifies. It asks, is this specific thing what it claims to be? One rates the
+org and you assert it. The other rates the artifact and a machine checks it. And they meet in exactly
+one place, the build environment. That's the hinge both frameworks care about from their two
+different directions. All right, it's time to test your knowledge. A team has Salsa build level three
+provenance for every artifact they ship. One of their dependencies is handed to a new maintainer
+who publishes a release containing malicious code. The team builds and ships as normal. What does
+their provenance tell them? Take a moment to review the options and lock in your answer.
+The answer is A, nothing useful. The artifact was built exactly as claimed from the source as
+claimed. And I know that stings because they did everything right. This is the poison source gap.
+Tier three provenance is a perfect verifiable record. They built poison correctly. The build
+track proves how you built. It can vouch for what you built from. That's the source tracks job.
+And it's why this section doesn't end with get provenance and relax.
+Next, we go to the machine readable inventory that all of this stands on,
+the software build materials. I'll see you in the next lecture.

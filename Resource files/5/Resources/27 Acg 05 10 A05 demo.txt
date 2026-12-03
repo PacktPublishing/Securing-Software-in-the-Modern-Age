@@ -1,0 +1,137 @@
+All right folks, so let's walk through SQL injection as outlined here in Web Goat. So
+first thing you'll notice when you come in here to Web Goat is the listing of all the available
+challenges and training that you can work through. And so what I chose here is we're going to go
+through SQL injection introduction. Obviously, if you get Web Goat up and running on your own,
+you can go through any of these as you see fit. So this lesson is going to describe what SQL
+is and how it can be manipulated to perform tasks that were not originally intended by the
+developer. So we're going to go through step by step here. So this is going to show basically what
+SQL is. As it states here, SQL is a programming language that is used for managing relational
+databases and performing various operations on the data in them. Hopefully you're somewhat
+familiar with SQL as we're jumping into this. So we're going to go ahead and try to run a quick
+query here. So it says here, look at the example table, try to retrieve the department of the
+employee, Bob, note that you have been granted full administrative privileges and you should be able
+to access all the data without authentication. So with that in mind, I'm going to create the
+select query, which looks like this department from employees where first name is Bob.
+Oops. Okay. So we got that part. Bob's from the marketing department. We can confirm that here.
+So let's go to the next step. So we're going to talk about data manipulation language here.
+And as implied by the name, data manipulation language deals with the manipulation of data.
+Many of the most common SQL statements, including select, insert, update, and delete
+may be categorized as DML statements. And it states here that if an attacker is able to inject
+DML statements into SQL database, for instance, select, they may be able to retrieve data from
+the database. Insert means that they can insert data. Updating means that they could update
+existing data. Delete means they could delete records. So obviously if an attacker is able
+to take advantage of these DML statements in a SQL database, they could perform malicious intent.
+So we're going to try to update the department for Toby Barnett to sales.
+Again, we've been granted full access, so this should work. So the update statement looks like
+this.
+I'm just going to use the last name here. Since we have a small database, this should work.
+Okay, we've updated the table for Toby Barnett to the sales department.
+So let's jump over to the next lesson.
+All right, so here the data definition language and a DDL includes commands for defining data
+structures. DDL commands are commonly used to define a database schema. If an attacker
+successfully injects DDL type SQL commands into a database, they can violate the integrity using
+alter or drop statements. So for instance, create will allow you to create a database objects such
+as tables and views. Alter will alter the structure of the existing database. Drop will delete objects
+from the database. All right, so we're going to go ahead and try to add the phone column here to
+this table. So the way we do that is through alter table.
+There we go. All right, so we've been able to alter the table by adding the column phone.
+Let's head on to the next one. All right, so DCL or data control language is used to implement
+access control logic in a database. If an attacker successfully injects DCL into SQL commands,
+they might be able to grant or evoke privileges for different accounts.
+So here, let's try to alter the access for an unauthorized user. All right,
+so we're going to try to grant rights here. It's just for sake of testing, let's just grant select
+rights. Okay, great. So we've been able to execute that SQL query granted rights to the unauthorized
+user. Let's move on to the next step. All right, so now we're going to get into the fun stuff here,
+so the SQL injection. So SQL injection or SQL I is one of the most common web hacking techniques.
+SQL injection attack consists of inserting or injecting malicious code via the SQL query input
+from the client to the application. So just an example here of a SQL injection, you can see the
+SQL query here to retrieve the user information from the database, which is select star from
+users where username is something. And that something is being sent in by the user,
+so it could be coming from an HTTP request. So here it says the variable username holds the
+input from the client and injects it into the query. So for instance, if the name was Smith,
+and that was in the input that came from the user, this would retrieve all data from the user with
+the name Smith. So if an attacker inputs data containing characters or strings that have a
+special meaning to the SQL interpreter, such as like an endlined or comments, and the data is not
+correctly sanitized or validated, the attacker can modify the intended behavior of the SQL query
+in order to perform other malicious actions on the database. So here's an input field,
+let's try to type some SQL in here to better understand how the query changes. So the username,
+it's asking for select star from user where name equals something. So here you can see in real time
+if I type in Smith, it's going to edit the query. Now if I just put a single quote afterwards, or
+four, one equals one, which is always going to evaluate to true. This will return all entries
+from the user table. So you can see what the query looks like. As we should know here, one equals one
+will always evaluate to true. So another example of doing this, we can see here where
+one equals one, and then we add a comment. And this again is going to evaluate to true.
+With this comment line here, this means that this is going to immediately execute and not do anything
+afterwards. We can also chain multiple SQL commands by doing something like
+entering the end of a statement and starting a new one.
+And here you can see what it would look like going into the SQL statement. So again,
+this input is going to evaluate to true. So here's an input field, let's try to type in
+the SQL statement. So again, this input here being manipulated by a user allows for
+injection style attacks. All right, so let's go on to the next lesson here.
+So a successful SQL injection exploit can read and modify sensitive data,
+execute administrative operations, recover the contents of a given file persistent in the
+database management file system, issue commands, and so forth. These types of attacks allow
+individuals to spoof identity, tamper with existing data, cause repudiation issues such as avoiding
+transactions or changing balances, allow disclosure data, destroy the data or make it otherwise
+unavailable, become administrator of the database server. Now, if you're following along closely
+enough, you'll recognize that this basically is stride or spoofing, tampering, repudiation,
+information disclosure, denial of service, and elevation of privileges, which if you
+remember is part of what we've been talking about with threat modeling.
+So let's go to the next lesson. So some of the severity of SQL injections, attacker skill,
+and imagination is one of the limiting factors here, but a defense in depth will also help
+in eliminating some of these types of attacks, and certain database technology can also assist.
+Not all databases support command chaining, so Microsoft Access, Oracle, MySQL, and SQL injection
+is more common in PHP, Classic ASP, ColdFusion, and older languages. Something else to consider
+here is not all databases are equal. Some offer the ability to actually run commands within the
+management system. All right, so let's try this form here. It says, try using the form below to
+retrieve all the users from the user's table. You should not need to know any specific username
+to get the completed list. So based on what we've seen before, we want to close that first,
+the name, right, and then have this value equal to true, and that would be
+this. So here you see that we're getting the full list of users within the user data form.
+All right, so for numeric SQL injection here, we're going to try to see if we can manipulate
+these input fields. It says here only one of these is susceptible to SQL injection,
+so let's try the first one here. Okay, it's having trouble with that. Let's try the opposite.
+Okay, it looks like it tried to parse that. All right, so let's see if we can do,
+so the user ID is the field that is susceptible here. So let's say the login count, we're just
+going to put a number in there. Let's say, um,
+here we go. So essentially, the user ID is the field that is susceptible here. So let's say the
+login count, we're just going to put a number in there, and let's say, um,
+here we go.
+So essentially, the query that came out of that here is, you can see the login count is what I
+put in there is 12, the user ID I put in the 12 statement, and then, or this evaluation,
+which is going to evaluate the true. Okay, on to the next one.
+So compromising confidentiality with string SQL injection.
+So our attempt here is to look at the confidentiality. Confidentiality can be
+easily compromised by an attacker using SQL injection. For example, successful SQL injection
+can allow the attacker to read sensitive data like credit card numbers from a database.
+So let's take a look here at this statement and see what we can do.
+So essentially in this one, we're a malicious insider. We want to see all the employee
+salaries in the employees database. We know that the query looks something like this.
+So select star from employees where last name equals something,
+some name, and then there's a tan number. All right, so the first thing we want to do here
+is let's just see what happens when we put in our own information here.
+Okay, so we do get something back here. So what if we
+go with the tried and trued method here of...
+Here we go. So here we have the list of salaries for everybody listed in the table for employees.
+All right, let's move on. All right, compromising integrity with a query chaining. So after
+compromising the confidentiality of data in the previous lesson, this time we are going to
+compromise the integrity, presumably by updating the data in the next lesson.
+Presumably by updating some information. So we just found out that Toby and Bob both seem
+to earn more money than you. Of course, you can't have that at all. Better go and change
+your own salary so you're earning the most. So let's take a look at what our salary is again.
+And just out of... Just so we can see what we're aiming for here.
+Okay, so we want to at least be say 84,000. All right, so I'm going to attempt to update
+my salary here. So first thing I'm going to do is stop the previous statement, create a update
+statement. I'm going to set my salary to, let's say, $90,000.
+And my TAN is what? 3 SL99A. I think that should do it.
+There we go. We're now... Well, I'm now the highest paid in the department. All right, last one.
+So compromising availability. So after successfully compromising confidentiality
+and integrity in the previous lesson, we're now going to compromise the third element,
+and that is availability. Now we are the top earner in the company, but do you see that?
+There seems to be an access log table where all your actions have been logged to.
+Better go delete it completely before anyone notices.
+All right, so let's try to see if we can drop the table.
+There we go. Successfully deleted the access log table and the
+way compromising the availability of the data. So that's just a walkthrough of SQL Injection.
+Hope you enjoyed that. And by all means, take a look at Webcode,
+go through these other lessons when you have the opportunity. Thank you.

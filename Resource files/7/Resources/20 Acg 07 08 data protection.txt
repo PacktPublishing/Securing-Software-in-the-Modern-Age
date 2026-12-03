@@ -1,0 +1,186 @@
+Welcome back.
+We've decided who can reach our system
+and what can talk to what.
+Now we protect the thing all of that
+was guarding in the first place, the data itself.
+So encryption is the easy part.
+Everybody reaches for encryption first
+and it's genuinely the least of your problems.
+The hard parts are knowing what you have
+and controlling who holds the key.
+That's where we're going.
+Let's follow a single record through its whole life
+because data protection fails
+wherever you stop paying attention.
+And there are more stages than people track.
+Watch one customer record.
+It's created, a customer submits the details,
+it moves in transit across the network to a service,
+it sits at rest, written to storage, encrypted.
+It goes in use, decrypted in memory,
+every single time it's read.
+And you can't compute on it while it's encrypted.
+It gets copied to a backup log, an analytics store,
+a test environment, and eventually it's deleted everywhere.
+And that has to include the copies.
+Now here's why this matters.
+Most people think data protection
+and picture the at rest stage, the encrypted database.
+But look at the whole line.
+Every stage is a place the record can leak.
+And the ones that bite hardest
+are usually the ones where you weren't watching.
+The log, the analytics store, the test environment,
+full of real customer data.
+Protection is in a state your data is in.
+It's something you maintain across every stage of its life.
+Data protection is really two decisions
+and the order is not negotiable.
+Classification, then encryption.
+Classification asks, what is this?
+And how much does it matter?
+It's decided by people who understand the business.
+What's sensitive?
+What's regulated?
+What would hurt if it leaked?
+Encryption asks, how do we render it
+unreadable without a key?
+That's decided by people who understand the platform.
+And here's the order, stated plainly.
+Classification comes first, always.
+And encryption is meaningless without it.
+Because if you skip classification
+and just encrypt everything the same way,
+you've learned nothing about what you hold.
+Your crown jewel customer data
+and your public marketing copy get identical treatment,
+which means you've made no decision at all.
+Encrypting everything equally
+is the same as classifying nothing.
+Encryption is a response.
+Classification is the decision that tells you
+what response each kind of data deserves.
+So how do you actually run classification?
+There's four ways.
+Understand what you hold and how sensitive
+and how critical each kind is.
+Match controls to the class.
+Encryption, access control, masking.
+The more sensitive, the stronger.
+Automate the discovery.
+And here's the one that matters.
+Manual classification stops working the day it finishes.
+Data grows continuously.
+A one-time manual pass is out of date immediately.
+So discovery has to be automated and continuous.
+And define the life cycle.
+Retention, review, and disposal.
+Because data you kept passed,
+its usefulness is pure risk with no upside.
+Understand, match, automate, define.
+The automation step is the difference
+between a classification program
+and a classification event that happened once and rotted.
+Let's get concrete and look at what the platform
+actually stores about an encrypted object.
+Because three fields tell the whole story
+and only one of them matters for security.
+Encryption, server side, provided managed keys.
+This is on by default now.
+It used to be a choice you made and it stopped being one.
+The platform just does it.
+Key ID, the specific key this object was written with.
+And replication, maybe it's enabled
+with a second copy in a second region.
+Now watch which of these actually decides anything.
+The encryption field, on by default.
+It's a checkbox, everyone's box is checked.
+So it distinguishes nothing.
+The replication field tells you a copy exists elsewhere
+in another jurisdiction with its own key.
+But the key ID, that's the only field here that decides
+who can read this object.
+Whoever controls that key, controls the data.
+So here's the line to carry.
+Encryption at rest is a checkbox.
+Key custody is the actual control.
+Everyone encrypts, the real question,
+the entire question is who holds the key?
+Two options and they produce the same ciphertext
+but a completely different trust statement.
+Provider managed, the platform creates the key
+and rotates it.
+There's nothing for you to operate.
+It's easy and it's genuinely fine for a lot of data.
+But here's the catch you can't wave away.
+You cannot prove the provider never used it.
+You're trusting them and you have no receipt.
+Customer managed, you create the key,
+you set its policy and you can destroy it.
+Its usage is logged and that log becomes your audit trail
+and your receipt.
+And destroying the key destroys the data,
+which is simultaneously the point and the risk.
+Lose that key and the data is gone.
+Encrypted forever, even from you.
+Same ciphertext on disk either way.
+But one is the provider says it's protected
+and the other is I hold the key
+and I can prove who used it and I can revoke it.
+That's not a technical difference,
+it's a trust difference.
+And notice what customer managed keys really are.
+They're how you take back a control
+that had moved the provider.
+You're paying operational costs
+to pull the lever back onto your side.
+Two last pieces, in transit and the copies.
+In transit, where encryption is default on
+for managed services,
+but not automatically on for everything you build.
+The managed database encrypts its connections.
+The custom service you wrote between two components
+might not unless you set it up.
+Private connectivity goes further.
+It keeps traffic off the public internet entirely
+so it never traverses the open network at all.
+And then the copies,
+the line that undoes more data protection
+than any cipher weakness ever will.
+Every copy inherits the classification
+and none of the controls automatically.
+Your production database is locked down.
+The backup of it, the debug log that dumped a record,
+the test environment somehow loaded the real customer data
+to reproduce a bug.
+That's the same sensitive data
+and not one of your careful controls
+followed it there unless you made it.
+The backup, the log and the test environment
+are the same data as production.
+Classify the data and the classification travels
+with every copy,
+but the controls only travel if you carry them.
+All right, let's test your knowledge.
+An object store encrypts every object at rest
+with a provider managed key.
+An attacker compromises an application role
+that is permitted to read from that store.
+What does the encryption prevent?
+Take a moment here to review the options,
+lock in your answer.
+The answer is A, nothing.
+In this scenario, the role is permitted to decrypt.
+And here's why,
+and it's the point of everything we did today.
+Encryption at rest protects against a very specific thing,
+someone getting the bytes without permission,
+a stolen disk, a provider employee poking at storage,
+a raw copy of the database file.
+Against those encryption is exactly right.
+So that closes out how we protect data directly.
+Next we turn to in use and everything that happens
+at runtime because knowing something went wrong
+and doing something about it is its own discipline,
+detection and response.
+I'll see you there.

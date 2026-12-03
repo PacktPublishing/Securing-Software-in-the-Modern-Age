@@ -1,0 +1,122 @@
+Hey folks, welcome back. We built our definitions, met the thread actors,
+and learned how vulnerabilities get named and scored. Now we'll pull it together and ask the
+question underneath all of it. What are we actually trying to achieve when we secure something? That's
+our goal. And then, how do we choose ways to get there? That's our principles. Goals and principles.
+Let's get into it. Let's pick up a thread we left hanging a few lectures back. We said security is
+anything we do to protect an asset. Be careful with that word, anything, because it's not unlimited,
+and here's why. Security can be understood as a set of goals, and those goals are defined by one
+thing. How we measure an asset's value. The goal of security, boiled all the way down, is to protect
+an asset's value from threats. And value matters because, and this is the key idea, not everything
+is valued the same, and not everything needs the same level of protection. You don't put a bank
+vault around your grocery list, so before we protect anything, we have to ask how is it valuable?
+Not everything is valued the same or needs the same protection, which leaves us with the two
+questions that drive every security decision you ever make. What are we protecting and how much?
+So, how do you actually find your security goals? Three steps and a funnel down to action. First,
+determine what assets you want to protect. You can't protect what you haven't named.
+Second, learn how that asset works and how it interacts with other things, because value rarely
+sits in isolation. An asset is connected to other assets, other systems, other people. Third,
+determine how that asset's value can be reduced and noticed directly and indirectly. Sometimes the
+attack isn't on your asset at all, it's on something your asset depends on. And when you've done those
+three, they funnel into the thing we actually care about. Steps to mitigate the threats. That's the
+payoff. Asset, interaction, value, all pouring down into a plan. Now the big one. When we protect
+an asset's value, it turns out value shows up in three ways and each one has a matching goal.
+This is the CIA triad and it's the backbone of the entire field. Confidentiality, ensuring sensitive
+information is accessible only to authorized individuals. In other words, keeping secrets
+secret. Integrity, ensuring data is accurate and unaltered, safe from unauthorized modification,
+deletion, or corruption. Making sure it hasn't been tampered with. Availability, ensuring data
+and services are accessible to authorized users when they need them. It doesn't matter how secret
+and accurate your data is if you can't get to it. And here's where it's all connected. Remember way
+back when we said an asset can be valuable three ways. That it holds value, produces value, or
+provides access to value. Watch how cleanly this maps. When you protect something that holds value,
+you're protecting its confidentiality. When you protect something that produces value,
+you're protecting its integrity. And when you protect something that provides access to value,
+you're protecting its availability. Holds, produces, provides access. Confidentiality,
+integrity, availability. That wasn't an accident. We planted those three words lectures ago so that
+this would click into place. That's the CIA triad. So to illustrate this better,
+let's head over to the board. All right, so let's talk a little bit about how we
+view different types of attacks against systems. So one of the things that we're kind of fond of
+doing in security is laying out a basic structure for how we approach different risks and threats
+that are posed to our systems and applications. We're going to talk a little bit more about
+this stuff as we progress here, but let's start out with what we would say is the who.
+I'm going to lay out a little bit of a grid here. Next thing we're going to talk about is the what,
+the how, the why,
+and then what are the countermeasures or mitigations that we're going to put in place.
+So we're going to use these to basically look at a simple way of looking at the threats that are
+posed to our system. So let's say we are a banking institution and our job is to obviously enable
+banking features for our customers. Now, because we're a bank, there's going to be a lot of interest
+in the things we do from, let's say, cyber criminals.
+Okay, so cyber criminals are going to be extremely interested in,
+you know, the money obviously that we house within our bank.
+So what are they going to be trying to target? What are they looking for? Well, let's say they're
+looking for account numbers or at least getting into accounts. And so we know we have cyber
+criminals, we know that they're after accounts, whether let's say they're trying to access
+one of our customers' accounts. How are they going to do that? Well, maybe they're going to craft
+a phishing email that they're going to send to one of our customers. It's going to look a lot like
+our, you know, an email that would come from our banking system. It's going to go to a customer
+that's a customer of ours, so they're going to think that it's legitimate. And why are they going
+to do this? Well, obviously they want the money. And so looking at this, there's a couple things
+that we're going to, again, talk about throughout the remainder of our course here, but it's important
+to know who your threat actors are because that helps you determine a few things. The amount of
+potential attackers there are, what some of their methods are, or what we would call the TTPs.
+So there are tools, techniques, tactics, and processes that they use to get into certain,
+to do certain activities. So cybercrime, cybercriminals, advanced persistent threats,
+again, we're going to talk about these, but they have very specific ways of trying to get into
+systems. And so knowing who helps you really identify some of the countermeasures that you
+can put in place. So we know that we have cybercriminals that are interested in our
+bank in trying to compromise an account from one of our customers. The way they're going to do that
+is they're going to try to target our customers with a phishing campaign. The reason they want
+to do it is because, well, they want the money. And so what are we going to do about that type
+of activity? There's a few things that we can do, but the simple answer is usually the best.
+And one way for us to mitigate this is to implement multi-factor authentication. And what that means
+is that if a attacker, a cyber criminal, sends a phishing link to a customer of ours,
+and they click on that link and they try to log in and, you know, it's a fake website,
+let's say, that the cyber criminals have created. And the whole purpose of that is to try to get
+legitimate credentials from the person that they sent the phishing email to. Well, if they try to
+log in and, you know, let's say it's a fake website, the cyber criminals are then able to
+get their username and password because the person entered it into a fake site. The criminal's not
+going to be able to turn around and try to access, and here's the bad guy, bad person, trying to
+access this bank. They're not going to be able to do it with just the username and password
+because MFA is enabled, meaning that unless they have access to the MFA,
+they will not be able to log in. And furthermore, the person that the phishing email went to
+will get an MFA alert even though they didn't try to log in. So this is, you know, this is a basic
+foundational way for us to try to determine without going too in-depth, you saw we did this
+in a few moments, without going too in-depth of looking at, you know, basic modeling or understanding
+of what the different threats and risks are to our applications by asking a simple question of,
+you know, who would do something, what can they do, how are they going to do it, why are they
+going to do it, and what can we do to protect against that. We've got well-defined goals,
+and we've got mechanisms. The actual tools and controls we use to hit those goals.
+But here's the thing, some mechanisms are just better than others. Why? Because they fit security
+principles. Principles are the design wisdom that helps us select or design the right mechanisms
+to reach a goal. Two engineers can both solve that same problem, but the one who follows
+sound principles builds something that holds up. So let's look at where principles sit and then
+what they are. Here's the whole structure of this course in one picture, three layers. At the top,
+the goal, that's the CIA, what we just covered. It's what we're trying to achieve. In the middle,
+the principles, the eight we're about to talk about. They're the guidance for how to achieve
+the goals. And at the bottom, the mechanisms, the concrete controls and implementations.
+And that bottom layer, that's the rest of this course.
+Everything from here forward lives in that mechanisms band. Goals tell us what,
+principles tell us how. Mechanisms are what we build. Keep this pyramid in mind,
+it's the map for everything ahead. So these eight come from a foundational 1975 paper from
+Salzer and Schroeder, the protection of information and computer systems. 50 years old,
+and everyone still holds. I'll give you each in a sentence. Economy of mechanism. Keep it simple.
+Complexity is the enemy of security. The more moving parts, the more places to hide a flaw.
+Failsafe defaults. When something fails, it should fall back to the most secure state,
+not the most open one. Default to no. Complete mediation. Check every access to a resource for
+authority. Every time. No shortcuts because you checked once already. Open design. No security
+through obscurity. Your system should be secure even if everyone knows exactly how it works.
+Secrecy of design is not protection. Separation of privilege. Two keys are better than one.
+For high value actions, require more than one condition to be met. Least privilege. Give
+someone exactly the access they need to do their job and nothing more. You met this one in our
+terms lecture. Here's where it earns its place as a principle. Least common mechanism. Minimize the
+components that multiple users share because shared components are shared risk. A leak in one
+path can spill into another. Psychological acceptability. Security has to be something
+people can actually live with. If it's too hard, people route around it. They write the password
+on a sticky note. Design so that the expected human behavior is also the secure one. So eight
+principles. When you're choosing between two ways to build something, these are how you tell the
+better one from the worst one. All right. A ransomware attack encrypts a hospital's patient
+database. The data isn't stolen or leaked and it isn't altered, but doctors can't open patient
+records during the outage. Which part of the CIA triad is most directly compromised? Take a moment
+to read the answers and lock in. The answer is C, availability. Authorized users can't reach the
+data when they need it. That's availability straight down. It's the leg people forget because
+it's not about secrecy or tampering. It's about access. Okay. That's it for this lecture. I'll see
+you in the next one.

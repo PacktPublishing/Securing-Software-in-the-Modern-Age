@@ -1,0 +1,294 @@
+Hey folks, welcome back.
+Last time we pulled apart the two big authorization failures
+and I left you with a fix stated as a question.
+Does this caller own this object?
+And can this caller call this function?
+Fair enough, but I never told you
+how the API knows who the caller is in the first place.
+So we're going to talk about that here.
+Four mechanisms.
+API keys, OAuth2,
+Jots,
+and mutual TLS.
+What each one is, where each one fits,
+and how each one gets misused.
+And then a pattern that sits under all four,
+which is the part I most want you to leave with.
+Two words here that get used interchangeably.
+Authentication, who you are,
+and authorization, what you can touch.
+You've met both before,
+but this changes when you move them inside an API.
+Look at the bottom of this slide.
+No session, no browser.
+Often no humans on the other end at all.
+Just another service calling you at 3 in the morning.
+And that matters more than it sounds.
+In a classic web app, a session cookie
+was quietly doing a lot of work.
+You logged in once, the server remembered you,
+and every page after that leaned on that memory.
+An API has no memory.
+Every request arrives cold and has to
+re-prove both from scratch.
+Who are you and what may you touch
+over and over, thousands of times per second.
+Which is exactly why those two
+authorization failures dominate the risk list.
+It isn't that the API developers
+are careless, it's that the API
+has asked the authorization question
+far more often than a web app ever was.
+And it only takes missing unit once.
+So, simple as one first.
+An API key is a unique string
+the client sends on every request.
+Usually in a header like
+X API key. And that's it.
+That's the whole mechanism.
+And it works fine where it fits.
+Machine-to-machine, public, and developer-facing APIs.
+If you've ever signed up for a weather API
+or a maps API,
+and were given a long string to paste into your code,
+that's this.
+Now, understand this.
+It's a static, shared key.
+Static, meaning it doesn't change.
+Shared, meaning two parties have it.
+Secret, meaning it stops working
+the moment it is in secret anymore.
+A key is essentially a password that never expires.
+Gets copy-pasted between developers
+and has no idea who's holding it.
+So, rotate it,
+scope it, and never put it
+in a URL or in your code.
+Two of those get skipped constantly.
+And we'll come back to the why in a few minutes.
+And the pattern in the last bullet here
+is a good one to steal.
+Two keys, not one.
+A limited, publishable key
+that's safe to expose in a browser or a mobile app
+next to a full access secret key
+that never leaves your server.
+Different blast radius, different handling.
+Here's the thing to hold onto though.
+An API key tells the server which client
+is calling.
+It says nothing whatsoever about
+what that client should be allowed to reach.
+OAuth 2, and I want to correct something
+before we start, because this is the single
+most common misunderstanding in this space.
+OAuth is not a login protocol.
+Look at the title.
+Delegated Authorization.
+The problem it solves is this.
+You want some app to read your calendar.
+You do not want to hand that app your password.
+OAuth is the machinery that
+lets you say, this app, this much
+access, on my behalf, and I can
+take it back.
+Three steps here. The user approves,
+and notice the words under it. Consent,
+scoped, revocable.
+All three matter.
+The app gets a token, limited to exactly
+the scopes that were granted, and then
+the API checks that scope on every
+call server side.
+Two flavors worth naming.
+Authorization code with PKCE
+for anything where a human is approving.
+Client credentials for service
+to service where there's no user to ask.
+And take a look
+at that middle line carefully, because it's
+a conversion thing that people get stale on.
+PKCE
+is mandatory now, and the old
+implicit flow is deprecated.
+Do not use it. If you learned
+OAuth five or six years ago, the implicit flow
+was the recommended answer for single-page
+apps. That's not true anymore.
+It's been removed.
+Last point here. Tokens are bearer
+credentials. Bearer means exactly what it
+means on a train ticket. Whoever holds
+it can use it. The token doesn't know
+it's been stolen. It just works.
+Jots, or JWT.
+These are three-part
+dots separated. Header
+says which algorithm. Payload carries
+the claims, things like subject,
+expiry, issuer, audience.
+And then signature is proof
+it hasn't been changed. Now
+keep in mind here, you can read it without a secret.
+That Base64 payload is
+not encrypted. It's encoded.
+Anyone holding that token can paste
+it into a decoder and can read every claim in it.
+And people do put internal
+user data in there because it looks scrambled.
+Base64 is
+not encryption.
+Then the traps. Accepting
+algorithm equals none is the famous
+one, and it's worth understanding why.
+The token itself declares which algorithm
+to verify it with, and a
+naive library just believes it. So
+the attacker sets the algorithm to none,
+strips the signature, and the library just
+accepts it. The fix
+is that the server decides which algorithm
+is acceptable, never the token.
+Reject anything unexpected.
+Next would be skipping the
+expiry, issuer, and audience checks.
+A valid signature only
+tells you the token wasn't tampered with.
+It doesn't tell you it's still in date, that you
+issued it, or that it was meant for you.
+A perfectly genuine token
+minted for a different service will pass
+the signature check just fine.
+Which brings us to the next thing. Decoding is
+not validation. And because it's a bearer
+token, you can't easily take it back
+once it's out. Hence
+the fix. Keep lifetime short
+and use refresh,
+sign asymmetrically, and reject
+any algorithm you didn't ask for.
+Alright, last mechanism, and it's
+the strongest one on this list.
+Normal TLS, the thing your
+browser does on every HTTPS page,
+proves the server to the
+client. You know you're really
+talking to your bank. Your bank has no idea
+it's really you. That's where
+mutual TLS can come in and
+close that loop. Both sides present
+a certificate, both sides verify the other.
+Take a look at the
+diagram. Each proves the other.
+And notice where this happens, the transport
+layer. Before your application code
+has run a single line, before a token
+is parsed, the connection either
+established or didn't.
+That's built for a very specific world.
+Service to service, zero
+trust internal networks, where no human
+ever logs in. It's the
+practical expression of the idea we built
+earlier in this course. That being inside
+a network buys you nothing.
+Keep in mind that it's strong, but it needs infrastructure
+to manage it.
+Which is why it can be difficult to deploy.
+It needs certificate infrastructure to
+manage, issuing certificates, rotating
+certificates, revoking
+certificates, and every service you run.
+Nobody's first mutual
+TLS outage is a breach. It's
+a certificate that quietly expired at
+2 in the morning. Now here's the payoff.
+With API keys,
+OAuth, Jots, mutual TLS,
+these are four mechanisms wildly different
+in strength, and every single one of them
+is answering the same question.
+Who are you? Not one of them
+tells you what the caller may touch.
+OAuth scopes gets closest.
+And scopes are coarse.
+Read your calendar is not the same
+as read this calendar entry.
+So you can implement all four of these
+perfectly, with rotated keys,
+and asymmetric signing, and full mutual
+TLS, and still sitting on the exact failure
+we've discussed before. Because you
+built step one beautifully and never built step two.
+So authenticate
+the caller, then authorize every request,
+server side. Authentication
+tells you who, it never tells you what
+they may reach. And bottom line,
+the client is never the source of truth for what
+it may access. Not the ID
+it sent, not the role claims, not
+the certificate presented. All that is
+input. Trust is a conclusion the server
+reaches on every request. It is
+never an assumption it starts with.
+Alright, quick round of the five ways
+this falls over in practice. And you've
+heard most of these coming.
+Credentials in the URL. Tokens
+and keys end up in server logs, browser
+history, refer headers,
+and at support ticket someone pasted
+a full request into.
+Put them in the headers.
+No expiration. Tokens that just
+live forever, which turns a single leak
+into permanent access.
+Then client side checks.
+Trusting the browser or the app to
+police itself, when both are fully under
+attackers control.
+Then secrets and code. Committed into
+the repo or the config. And now
+they're in the git history forever, which
+is a different problem from being in the current file.
+Last, one
+method only. Real systems layer
+them. It is an API key
+or OAuth or mutual TLS. It's
+mutual TLS between your internal
+services, OAuth for your user facing
+flows, short-lived signed tokens
+carrying the claims, and authorization
+checks underneath all of it. Picking
+one and calling it done is how you end up
+with a single point of failure that also happens
+to be your front door.
+Alright, let's test your knowledge. A single page
+web app needs users to log in
+then call an API on their behalf.
+You must not expose a long-lived
+secret in the browser. Which pattern fits
+best? Take a moment
+to review the options, lock in your answer.
+So the answer is A.
+Authorization
+codeflow with PKCE
+using short-lived tokens.
+Alright, so we have four mechanisms and you can now
+tell them apart and place them.
+Keys for simple machine-to-machine,
+OAuth when user is delegating
+access, JOTs to
+carry the claims, validated
+properly rather than just decoded,
+mutual TLS when both ends are services
+and you can run the certificate plumbing.
+And the thing underneath all four,
+every one of them answers who
+and none of them answer the what.
+Authenticate the caller, then authorize every
+request, server-side. Get the
+second half wrong and the first half won't save you.
+Alright, hope you enjoyed this lecture.
+See you in the next one.

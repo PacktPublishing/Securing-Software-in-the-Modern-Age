@@ -1,0 +1,196 @@
+Hey folks, welcome back.
+We spent a few lectures now on the triage problem.
+Too many findings, not enough hands,
+and the constant danger of working hard on the wrong thing.
+This lecture asks the obvious modern question,
+can AI help with that?
+The honest answer is yes, quite a lot.
+Also, it'll lie to you with total confidence,
+so you have to know exactly where to trust and where not to.
+That's the whole lecture, using AI to
+survive the fire hose and knowing where it lies to you.
+Let's start with why AI even fits here,
+because it's not obvious until you reframe the problem.
+The triage situation is thousands of findings coming in
+and capacity to properly handle dozens.
+Sorting that pile down is, at its core,
+pattern matching at scale.
+You're looking at a flood of items
+and going, this kind of matters, that kind of doesn't.
+These are three of the same things,
+and pattern matching at scale happens
+to be one thing modern AI is genuinely reliably good at.
+So the fit is real.
+It's not hype.
+The shape of the problem matches the shape of the tool.
+But here's the gap AI actually fills,
+and it helps to put three things on a line.
+On one end, your scanner, fast but rigid.
+It can only find what somebody could encode as formal rule.
+On the other end, a human analyst, sharp,
+genuinely smart about context, but slow,
+and no human is reading 10,000 findings today.
+AI sits in the middle, fast like a scanner,
+but fuzzy like the human.
+And that middle spot is valuable
+because so many false positives
+are things that are obvious to a person,
+but nearly impossible to write as a rule.
+Something like, oh, that finding doesn't matter
+because that code never runs in production.
+A human sees that almost instantly.
+A rule engine can't express that.
+It's exactly the gap the model fills.
+So concretely, where does it earn its keep?
+Well, four places.
+DDo, it collapses the same finding
+that you reported five different ways
+across three tools into one.
+Enrich, it automatically pulls in context
+what asset this is, whether it's exposed,
+whether it's reachable.
+So you're not doing that look up by hand.
+First pass, it drafts the, is this real
+and is it reachable here?
+Assessment for a human to check,
+which is a huge headstart.
+And denoise, teams that do this
+report their false positives rate dropping sharply.
+Notice that through line in all four.
+AI is doing the first pass.
+It's not making the final call.
+Hold that thought because the next slide is the catch.
+Because there is a catch and I want you to take it seriously.
+This is an assistant, it's not an Oracle.
+Four failure modes and every one of them is real.
+It's confidently wrong,
+fluent professional sounding output
+is not the same as correct output.
+And the model gives you both
+and exactly the same competent voice.
+It's weak on the novel, it's great on the patterns
+and shaky on the genuinely new situations.
+It's inconsistent.
+So same input, ask on a different day
+and you can get a different answer.
+And the sharp one, it's tackable.
+The model is reading your finding data
+and that data can contain attacker control text.
+A malicious string in a finding
+can carry an instruction to the model.
+Prompt injection can ride in on the very data
+you're asking it to triage.
+So no, you don't hand it the keys.
+Now step back and notice something
+because this connects to where we just were.
+Last lecture, we watched AI wreck vulnerability disclosure,
+fluent fake AI generated bug reports
+flooding the programs faster than humans could debunk them.
+That was AI against us.
+This lecture, it's the same capability working for us,
+helping us triage the flood.
+Same tool, both sides of the table.
+The exact ability that lets a model generate
+a thousand convincing fake reports
+is the ability that lets it sort a thousand real findings.
+It was never going to be one or the other.
+So the defender's job isn't to avoid the tool
+and hope it goes away.
+It's to win the asymmetry, use it better on defense.
+Then the other side uses it on offense
+with the human keeping it honest.
+So how do you actually deploy this safely?
+Not turn it on and trust it.
+You earn the trust in stages.
+Stage one, shadow mode.
+The AI runs alongside your existing process
+and acts on nothing.
+What it would have done.
+Stage two, gated.
+It makes recommendations,
+but a human signs off before anything actually happens.
+And stage three, calibrated.
+You've watched it long enough against your own baseline
+that you trusted on the routine stuff
+because that trust was earned, not assumed.
+And underneath all three, one rule that never relaxes.
+Never auto act on unverified AI output.
+The model processes, a human disposes.
+That's not a limitation you ought grow.
+It's the design.
+Here's how real this has gotten.
+The government rewrote its patching rules
+around exactly this pressure.
+Look at the shift.
+The old model is set your patch deadline by CVSS score,
+one clock for everything on the list.
+The new directive throws that out
+and sets the deadline with four real risk variables instead.
+Is the asset exposed?
+Is it on the known exploit list?
+Can the exploit be automated?
+And does it give total control?
+Depending on how those land,
+you get anywhere from three days for the worst tier
+down to defer to your next upgrade for the least.
+And notice what those four variables are.
+Is it exploited?
+Can it be automated?
+What's the impact?
+How exposed is it?
+That's the decision tree we drew a couple of lectures back.
+The one that walks you to an action instead of a number.
+It's the same logic now written into federal policy.
+The decision tree wearing a directive's hat.
+Two things worth pulling out.
+First, why it changed.
+Exploitation now moves in hours, not months.
+The proof came within two days of the rule dropping.
+A maximum severity flaw went from a public proof of concept
+to attackers actively backdooring exposed systems
+in about 40 hours.
+A patch cycle can't move that fast,
+which is the whole point.
+And second, the clever part, for the tightest deadline,
+the rule accepts a mitigation, not just a patch.
+Pull the vulnerable box off the internet
+and the exposed answer flips.
+And your clock relaxes because you've cut the risk
+another way while the patch catches up.
+That's the cheapest control idea we keep coming back to.
+Remove the exposure, don't just protect it.
+Now sitting in a government directive.
+Quick look at where this is all going
+because it's moving fast.
+The frontier right now is a gentic triage.
+AI that doesn't just score a finding
+but actually investigates it, chases it down,
+gathers the context itself.
+Local models are bringing this in-house
+so your sensitive, vulnerable data
+never has to leave your environment
+for privacy and cost reasons.
+And you'll get hands-on with exactly that set up soon.
+And across all of it, the human role is shifting
+from being the sorter who reads every finding
+to being the reviewer who checks the machine's work.
+The volume work moves to the machine.
+The judgment stays human.
+That's the pattern and it's not going backwards.
+All right, time to test your knowledge.
+Your AI triage tool confidently downranks a finding
+to low priority, not reachable.
+It's usually right.
+So what's the correct response?
+Take a moment to review your options
+and lock in your answer.
+So the answer is B, spot check its reasoning
+against the actual code path.
+Keep in mind that AI is a genuine force multiplier
+for triage.
+It fills the gap between the rigid scanner
+and the slow human and it earns its keep
+but it's an assistant, not an oracle.
+Use it, just don't trust it blindly.
+All right, that's it for this lecture.
+Look forward to seeing you next one.

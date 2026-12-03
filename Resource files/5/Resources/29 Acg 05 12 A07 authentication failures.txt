@@ -1,0 +1,123 @@
+Alright folks, welcome back and in this one we're going to talk about authentication failures.
+So small note on the name before we start.
+This used to be called identification and authentication failures.
+It got shortened this cycle and that's a tighter description of the 36 weaknesses it actually
+covers.
+But today we're just going to cover how authentication fails and one thing you've probably been told
+it turns out to be wrong.
+So let's talk about the three places that it breaks and they're not equally weighted.
+First the credential, reused from somewhere that was already breached, guessable, default
+or never changed.
+Next we have the second factor, could be absent entirely or a form that can be intercepted
+or phished.
+And then last the session, this could be issued weekly or never invalidated, visible in the
+log URL or a referrer.
+That last one catches people, put a session token in a URL and it ends up in your access
+your proxy logs and the referrer header of whatever site the user clicks to next.
+But look at the line underneath because that's where this lecture actually starts.
+Most incidents here begin with a credential that leaked somewhere else.
+So somewhere else, not your application, not your database, a completely different company
+that your user also had an account with that got breached possibly even years ago.
+And the reason that works isn't that people pick bad passwords, it's that they pick the
+same password twice.
+It's a fundamental different problem and almost nothing in a typical password policy addresses
+it.
+To illustrate this a little better, let's head over to the board.
+Let's walk a scenario here that's not that complicated to understand here, but it's sometimes
+a little bit confusing when you hear the term credential stuffing.
+And so what credential stuffing really means is just the ability for an attacker to reuse
+credentials across a different landscape of possibilities.
+And so it really starts out with a user who uses a weak password or just reuses a password.
+And the reuse here is sort of the big one because what happens is let's say a user reuses
+their password for LinkedIn, they reuse that on Google, they use it on their bank account,
+they use it in all their social media platforms or whatever.
+So let's just say their password is, you know, being clever, uppercase P.
+Let's say that's their password and they're using that password, let's just say everywhere.
+And so what happens is because that password is being reused and there's no, let's say
+no MFA enabled on certain websites, when they go to that website, let's say it's their bank,
+they log in with this password and there's no MFA, so they just log in.
+And so what ends up happening is that an attacker, so this is our evil attacker,
+you know, let's say that they're able to get ahold of or breach a database from a site that this
+user uses. And, you know, there's been plenty of cases where sites are obviously compromised,
+passwords are stolen. And the only real defense of that is let's say, you know, there's a password
+in here. And we'll talk more about how attackers get the actual password from a breach database.
+But let's say, you know, they compromise a certain website, they get the password
+for this user and, you know, and it works in whatever site that was. So let's say it's,
+you know, site one that this password was breached from. And, you know, this here is
+site two, right? It's the second site, maybe it's a bank, something like that.
+And because this user is using the same password in site one as they are in site two,
+the attacker is able to then try to use that password on that second site. And so that's
+essentially a more manual process for credential stuffing. But where it gets interesting,
+I'm going to try to draw a robot here. That's my robot. But let's say there's, you know,
+there's automated attacks that can do this. And so instead of site two, there's site three and four
+and five. And really what happens is that the attacker uses that username password, you know,
+they have the password. And generally, usernames are not hard to figure out. It's the password
+that's sort of the more critical part of a username password pair. But, you know, if the user's
+login is their email address, that's not hard to discover for a particular user you're trying
+to target. And so because there's no MFA on this site, you know, just to reiterate that,
+you know, there's no MFA that's being used. The attacker can use a bot or, you know, it doesn't
+have to be a bot sort of a easy way to think about this, but it's an automated script or something
+like that, that goes and just iterates over all these sites, reusing that same username.
+Oops.
+You know, that same username and password across every possible site that the attacker
+thinks that this user might be logged into. And it doesn't even really matter that much, you know,
+what the sites are, but eventually one or two of these might actually be a hit where that combination
+works. If this user uses the same password everywhere, well then all of these will be a hit,
+meaning that the attacker has just blasted that username password combination across all
+these different sites and found a hit in all of them and is now able to basically impersonate
+this user on those sites. And so, you know, that again, this is sort of defeated. I don't want to
+say easily defeated, but it's defeated enough using something like MFA. But the more important
+part about this is to make sure that this password, when it is compromised, because
+not a day goes by that you don't hear about stories of databases being breached and passwords being
+compromised, you know, and the recommendation, of course, is to update your password, which
+doesn't mean changing the one to a two here. You know, you want to make sure that you actually have
+very unique and unique, long, and varied passwords used for every single site you use,
+and to never reuse a password for multiple sites for exactly this reason.
+So we have some basic assumptions that tend to backfire. We require a mix of uppercase digits
+and symbols, and we try to expire those passwords every 90 days. We verify identity with a security
+question. But currently, federal guidance now prohibits all three of these. It doesn't discourage,
+it actually prohibits. So let me take them in turn, because the reasoning matters more than the rule.
+Composition rules were meant to defeat guessing. What they actually produce is a password like
+password one exclamation point, because when you constrain everybody the same way, you constrain
+the attacker's search space too. Everyone capitalizes the first letter, everyone puts the
+digit and the symbol at the end. You didn't add entropy, you told the attacker where to look.
+Forced expiry was meant to limit the window of exposure. What it actually produced is spring
+2024 becoming summer 2024. People don't invent a new secret every 90 days, they iterate the old one
+in the most predictable way available. And there's a second effect. If a credential is compromised on
+day one, rotating on day 90 gave the attacker three months. So both rules made outputs more
+predictable, which is the exact opposite of what they were for. And in the previous revision of
+this guidance, the language was should not. In the current one, it's shall not. That's a move from
+vice to requirement. Somebody looked at the evidence and decided this was no longer a matter
+of preference. And the security question? Well, in insecure design, when I listed password recovery
+by security question as an example of a design flaw, that should stick. Here's the standard
+agreeing. Knowledge-based verification is prohibited outright because the answers aren't secret.
+They're facts about you and facts leak. So what do you do instead? Let's look at the two columns
+here. On the left, we have things we should stop doing. On the right, things we should be doing.
+First, stop enforcing composition rules, favor length, and screen against breached password
+lists. Length beats complexity. A long passphrase is both stronger and easier to remember,
+which means people stop writing them down. Next, stop forcing periodic rotation. Change only on
+evidence of compromise, which means you now need to have evidence of compromise. And that's a
+monitoring investment, but it's one that actually helps. Next, stop relying on text message codes
+for high value accounts. Use phishing resistant factors. But be careful with this one. An SMS
+code is meaningfully better than a password alone. It's also interceptable, which is why
+current guidance no longer counts it towards the higher assurance levels. Better than nothing,
+but not good enough for everything. Next, stop returning different messages for a bad
+username versus a bad password. Return one message for every failed attempt. This is the small one
+people forget. Saying that user doesn't exist or wrong password hands an attacker half the answer
+for free. Now they know which accounts are real. And the last row is the whole argument. Stop trying
+to make the password stronger. Make the password matter less. Every row above is an attempt to
+make a shared secret survive being shared. And a shared secret is the problem. That's the direction
+the entire industry is moving. Not towards better passwords, but towards passwords carrying less of
+the weight. So let's do a quick knowledge check. A company requires 14 character passwords with
+mixed case digits and symbols rotated every 60 days. An attacker signs into 200 accounts
+using a credential list from an unrelated company's breach. Why did the policy not help?
+Take a pause here. Pick your answer. The answer is B. The policy governs how a password is built,
+not whether it was reused elsewhere. And it's important to stress this. Every one of those
+200 passwords met the policy perfectly. 14 characters, mixed case, digits, symbols,
+rotated on a schedule. If you audited that company against their own standard,
+they passed with room to spare. They were also being used on a site that got breached.
+Password policy operates on construction, where credential stuffing operates on reuse. Those two
+things never meet. You can turn the policy dial all the way up and it will not move this outcome
+at all. If we go back to the chain, nothing was defeated, nothing was cracked, and the login
+worked exactly as designed all 200 times. Next up, we're going to talk about software or data
+integrity failures. So I'll see you in the next lecture.

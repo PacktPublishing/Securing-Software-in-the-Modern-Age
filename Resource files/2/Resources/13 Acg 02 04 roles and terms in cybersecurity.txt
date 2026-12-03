@@ -1,0 +1,253 @@
+Hey folks, welcome back.
+Last lecture, we built our core definitions,
+asset, vulnerability, threat.
+This time we're widening the vocabulary.
+There's a whole set of terms and a whole cast of characters
+you'll hear all through this course
+and all through your career.
+I want you to have names for them before we go further.
+Two parts, first the terms, then the people.
+Let's get into it.
+First, the language.
+These are the words that show up on every security team
+in every audit, in every architecture review.
+I'm gonna move through them fairly quickly.
+You don't need to master each one today.
+A lot of these get their own deeper treatment later.
+Right now, I just want them on your radar
+so the word isn't new the next time you hear it.
+We start with the big three.
+And if you remember nothing else from this lecture,
+remember these, confidentiality, integrity, availability.
+The CIA triad.
+Confidentiality is keeping information away
+from people who shouldn't see it.
+Integrity is protecting data from being changed
+when it shouldn't be.
+And availability is making sure
+that people who should have access actually can
+when they need it.
+Now, I'm deliberately keeping these short
+because these three are so central
+that they get their own dedicated lecture coming up
+where we tie them directly back
+to how an asset holds its value.
+So don't worry if you want more in depth here, it's coming.
+For now, just lock in these three words,
+confidentiality, integrity, and availability.
+Next, cluster.
+And the first three of these travel together
+so often they've got their own nickname,
+the three A's or triple A.
+Authentication, proving who you are,
+logging in, showing your badge.
+Authorization, once we know who you are,
+what are you allowed to do?
+Authentication is the identity,
+authorization is permission.
+People mix these two up constantly,
+so hold on to these differences.
+Accounting, something called audit,
+is the record of what you actually did,
+who did what, when.
+So, who are you, what can you do, what did you do?
+Authentication, authorization, accounting, the triple A.
+Two more here, non-repudiation,
+a fancy word for simple idea.
+You can't later deny you did something
+because there's proof.
+Think of signature you can't disown.
+And least privilege, one of the most important principles
+in all of security.
+Give someone only the access they need
+to do their job and nothing more.
+The less access floating around,
+the less there is to abuse.
+So last cluster of terms,
+and these are design principles.
+How do you build systems that hold up?
+Separation of duties.
+No single person should control
+an entire critical process end to end.
+Classic example, the person who requests a payment
+shouldn't also be the one who approves it.
+It takes two, so one bad actor can't act alone.
+Defense and depth.
+You also hear it called layered security.
+Don't rely on one wall.
+Stack your defenses, so if one fails,
+the next one's still standing.
+Then, a pair that sounds similar and mean opposite things.
+And people trip on this.
+Fail safe versus fail secure.
+Fail safe means when the system fails,
+it fails to a state that protects people,
+like doors that unlock in a fire so everyone can get out.
+Fail secure means it fails to a state
+that protects the asset.
+The lock stays locked when the power's cut.
+Same failure, opposite default,
+depending on what you're protecting,
+the people or the thing.
+And last, single point of failure.
+Any one piece that, if it breaks,
+takes the whole system down with it.
+When you hear that phrase, you're a warning.
+That's the spot you need a backup.
+So that's the vocabulary.
+Now let's meet the people, the threat actors.
+Because a hacker isn't one thing.
+The person defacing a website for fun
+and the nation state team living quietly
+in a network for two years are wildly different threats.
+And you defend against them differently.
+So let's line them up.
+And as we go, watch two things climb.
+How skilled they are and how hard they are to stop.
+So first up, the entry level, script kiddies.
+Skill level, low.
+These are folks using tools other people built
+without necessarily understanding how they work.
+Point and click attacks.
+Their motivation is usually fame, boredom, curiosity,
+a challenge, not a grand plan.
+And their methods are the off the shelf stuff.
+Basic denial of service, defacing a website,
+poking at systems nobody bothered to patch.
+Now, one modern wrinkle worth flagging.
+It used to be that low skill meant low ceiling.
+That's changing.
+AI tooling is raising the floor.
+The AI that was deployed two years ago
+can now get a lot further with an assistant
+doing the heavy lifting.
+So don't dismiss this tier.
+We'll come back to how AI reshapes
+the threat landscape later.
+Next, hacktivist.
+Hacking plus activism.
+Skill level varies anywhere from low to high.
+What defines them isn't skill, it's motive.
+Political, social, or ideological.
+They're trying to make a statement.
+Methods overlap with the script kitty toolkit.
+Defacement, denial of service, data leaks.
+But pointed at a target they see as unethical or oppressive.
+The goal is attention and disruption
+in service of a cause, not money.
+Now one that's different and kind.
+The insider threat.
+This isn't someone breaking in, they're already inside.
+An employee, a contractor, a partner,
+someone you gave access to.
+And notice the skill level, it varies.
+And here's the twist that ties back to our last lecture.
+An insider threat can be entirely unintentional.
+Remember failures and errors?
+Someone fat fingers a config, clicks the phishing link,
+mishandles data, no malice at all.
+Or it can be a knowledgeable insider acting deliberately.
+Revenge, money, coercion.
+Same category, both ends of the intense spectrum
+we talked about.
+That's what makes insider so hard.
+They already have the keys, whether they meant to or not,
+the damage comes from inside the trust boundary.
+So the catch-all term hackers,
+and I want to reclaim this word a little bit,
+because the movies ruined it.
+Skill varies low to high.
+Motivation ranges all over.
+Intellectual challenge, curiosity, money, malice.
+The key thing, hacker.
+It isn't automatically a villain.
+There are ethical hackers, white hats,
+who do exactly what an attacker does,
+but with permission to find holes before the bad guys do.
+That's a whole profession,
+and honestly, a lot of you taking this course
+are headed for it.
+And there are black hats,
+doing the same work for malicious ends.
+Same skills, the difference is authorization and intent,
+which notice is the same intent line we keep coming back to.
+Cyber criminals.
+Skill, medium to high.
+And their motivation is simple and singular, money.
+This is organized crime run like a business.
+Fishing at scale, ransomware, financial fraud,
+identity theft, selling stolen data on the dark web markets.
+They operate in groups.
+They specialize, they've got their support desk,
+and I'm not joking, and they invest in staying hidden.
+When you hear about a ransomware gang
+taking down a hospital or a pipeline,
+this is who you're picturing.
+They're in it for a profit, and they're good at it.
+And at the top, the advanced persistent threat, APT.
+Skill level is generally very high.
+These are frequently nation state teams
+or groups operating with that level of resource and patience.
+And look at the name because it tells you everything.
+Advanced, top tier techniques,
+including zero day vulnerabilities,
+nobody's patched yet because nobody knows they exist.
+Persistent, this is the part people miss.
+They're not smashing grab.
+They get in quietly and they stay months, sometimes years,
+sitting in a network watching, extracting.
+And threat, the goal is usually espionage,
+intellectual property, strategic advantage,
+not a quick payday.
+You do not fully keep an APT out
+with a firewall and good passwords.
+Defending against this tier is a different game entirely,
+and it's why everything else in this course exists.
+So let's put all six together
+because this picture is the whole point of the lecture.
+Line them up, top to bottom.
+ScriptKitty, Hacktivist, Insider, Hacker,
+Cyber Criminal, APT.
+Now watch the two arrows.
+On one side, defense.
+As you go down this list, defending gets harder.
+ScriptKitty, you stop with basic hygiene.
+Patch your systems, done.
+An APT, that's a dedicated funded long-term adversary,
+enormously harder.
+But here's the twist, the other arrow.
+As defense gets harder going down,
+the likelihood goes the other way.
+They're far more likely to get hit by a ScriptKitty
+or a run-of-the-mill criminal
+than you are to be personally targeted by a nation state.
+The easy to defend threats are the common ones.
+The hard to defend ones are, thankfully, more rare.
+And that tension, likelihood versus difficulty,
+is exactly how you make security decisions.
+You don't spend nation state money
+defending against ScriptKitties,
+and you don't pretend basic hygiene will stop an APT.
+You match the effort to the threat.
+All right, so let's test your knowledge.
+A data center uses electronic badge locks
+on its server room doors.
+The security team configures them
+so that if the power is lost,
+the doors lock and stay locked.
+No one gets in without a physical key.
+What principle is this?
+Take a moment to view the options and lock in your answer.
+The answer is B, the system fails into a state
+that protects the asset, the servers,
+even at the cost of access.
+That's fail secure,
+the default option when power's gone is locked.
+Safe sounds right,
+but fail safe protects people, not the asset.
+It would unlock the doors so no one's trapped in a fire.
+Same failure, opposite default.
+The question protected the servers, not the people,
+so it's a fail secure.
+All right, that's it for this lecture.
+See you in the next one.

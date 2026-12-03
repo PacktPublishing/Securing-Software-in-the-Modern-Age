@@ -1,0 +1,85 @@
+All right, so here's the end of the containers in Kubernetes section.
+So we're not learning anything new.
+We're going to compress this whole section down to one thing it was actually about.
+And it really is one thing.
+Everything else we covered falls out of it.
+So everything we did wrestled the one property of how containers work.
+Not a principle, not a framework.
+Just one fact.
+A container is a process sharing the host kernel.
+And that's it.
+That's the foundation.
+And everything else you learned is a consequence of that one fact.
+The boundary being fragile.
+That's because it's a shared kernel walled off by settings instead of hardware.
+The settings that switch that boundary off, one line at a time, that's a consequence.
+The image you inherited, whole, and mostly didn't choose, that's a consequence.
+The evidence that's gone before you can look at it, another consequence.
+Not one of those was a separate thing to memorize.
+They all derive from a process sharing a kernel.
+So the line to carry off of here, learn the fact and you can derive the rest.
+If you understand why a shared kernel walled off by settings behaves the way it does, you
+don't need to memorize the consequences.
+You can reconstruct them.
+Let me actually walk the derivation because it's a clean chain.
+Each step is the word so from the step above.
+Start with the fact.
+A container is a process with a restricted view of a kernel.
+So the boundary is made of settings.
+And settings can be switched off, one line at a time.
+So those settings live somewhere you can inspect, in a manifest, submitted, checkable,
+at a gate before anything runs.
+So the image matters because it's inherited whole and most of it you did not choose.
+So the instance is not the thing to watch because it may be gone before an alert is
+even read.
+So you name what persists, the workload, not the container that happened to be running.
+So we have six steps, each one so from the one above it.
+That's the entire section as a single line of reasoning, fact, boundary, settings, image,
+evidence, workload, and every arrow between them is the word so.
+You didn't learn six unrelated topics, you learned one fact and followed it downhill.
+Now an honest accounting because that one fact is powerful, but it has a hard edge.
+Look at what it explains on the left.
+Why the boundary can be misconfigured, why the blast ray is a whole node, why images
+carry more than you choose.
+Why detection has to name the workload, the fact answers every one of those why questions
+cleanly.
+But look at the right-hand column, what it does not explain, why anyone would switch
+a boundary off, how much you should care about a node-sized blast radius, which base image
+is right for you, what behavior is actually worth alerting on.
+The right column is judgment and nothing in this section supplies it.
+The fact tells you how containers work and what follows from that.
+It cannot tell you what to do about it in your environment.
+That's risk tolerance, business context, your own threat model.
+So don't leave thinking the fact is the whole answer, it's the part you can derive.
+The right column is the part you have to decide and that's yours, not the sections.
+So there are two ways teams get this wrong in practice and they're opposite errors.
+On the left, treating a container like a virtual machine, assuming hardware-grade isolation
+that isn't there, and then discovering the shared kernel during an incident when one
+compromise reaches everything on the node.
+On the right, treating a container as untouchable, assuming the defaults are hardening, never
+looking at a manifest, and then discovering switched off settings during an audit long
+after they shipped.
+So one overestimates the boundary and then one never checks it.
+And notice they're both failures of the same fact.
+One direction assumes the boundary is stronger than settings on a shared kernel, the other
+never checks what those settings actually say.
+So get the fact right and you avoid both.
+You respect that the boundary is real but soft and you actually read what's holding
+it.
+So if you carry one thing out of this entire section, carry this.
+It's a process.
+It shares a kernel, everything else follows.
+That's the whole thing, stripped to its bones.
+All right, one last question.
+A team runs a benchmark scan against their cluster, fixes every fail it reports, and
+declares full compliance.
+Which of this section concerns does that actually address?
+Take a moment to review the options and pick your answer.
+The answer is C, cluster configuration only, not the images, not the workloads, not behavior.
+And here's why, and it's the whole one fact, many consequences idea as a final check.
+A benchmark scan assesses the cluster's own configuration, its settings, its controls,
+plain options, the hardening of the platform itself.
+That's generally worth doing and fixing every fail is real work with real value.
+All right, that closes out containers and Kubernetes.
+So one fact, a process sharing a kernel and everything else derived from it.
+I'll see you in the next section.

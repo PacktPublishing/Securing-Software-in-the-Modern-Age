@@ -1,0 +1,119 @@
+We took the jot apart and ended on an uncomfortable fact. A token you can read and verify anywhere
+is also a token that works for anyone holding it, friend or thief. The token can't tell. This
+lecture is the fix for exactly that. Send or constrained tokens. We're holding this string,
+stops being enough. Let's see how you close that gap. So let's name the problem precisely first
+because the fix only makes sense after it. A bearer token is a password with an expiry.
+That's the whole thing in a sentence. Whoever holds the string gets the access. The token doesn't
+check who's presenting it, only that it's valid. And think about everywhere that string ends up.
+Your application logs, a proxy in the middle, a browser extension the user installed,
+a screenshot pasted into a support ticket. Every one of those is a place the token can leak,
+and none of them requires breaking anything. So here's the sharp edge. Once an attacker has
+the token, they are indistinguishable from the client that legitimately earned it. Same string,
+same access, no way to tell them apart. And that's the entire problem. And send or constraining
+is how you break it. So here's the idea, and it's a clean one. The token gets bound to a key that
+the client holds, a private key that never leaves the client. And once it's bound, presenting the
+token is no longer sufficient on its own. You also have to prove on each request that you hold the
+key. Watch what that does to the attacker's problem. Before, the question the server was
+really asking was, does this request carry a valid token string? Now the question becomes,
+can whoever sent this actually sign for it? The question moves from who holds this to who can
+sign for it. And a stolen string can't sign. Signing needs the private key, and the key
+never traveled with the token. That's the whole mechanism. To illustrate this a little better,
+let's head over to the board. Let's troll out what it looks like when a bearer token is stolen
+by an attacker and how we start defending against that. Because essentially, when a client logs in,
+they are given a bearer token. And let's say, for instance, that bearer token ends up in a log file
+somewhere and or somehow gets put in some places not not being protected. And let's say an attacker
+gets that token and now both the client and the attacker have the same token.
+And what happens is that it's a bearer token. It's just basically a token that can be passed
+in the header to a resource server. And the resource server has no way to know that the
+token came from the client or the attacker. All it knows is that it's a valid token that was sent
+to it. And so the resource server accepts that token with no understanding or no knowledge of
+or doesn't care, should say, you know, whether it came from the client or the attacker or,
+you know, a legitimate user or an attacker. And so what we've done to combat that is require the
+signature of that token. It's a proof, essentially. And I'll talk more about that here in a bit. But
+essentially, a proof is required that is signed by the client key, the client private key.
+And that creates a signed token
+that is sent to the resource server. And it's called a proof, which means can you prove
+that you have ownership of the private key? And once that gets sent to the resource server,
+the resource server can validate that that proof actually came from the client. And the reason for
+that is that the attacker does not have that client private key, is not able to sign that token,
+meaning that the client can prove that they are in ownership of that private key.
+The resource server with the public key is able to validate that that token proof is,
+or the proof of that token has been tied back to this particular client, and that checks out.
+There are two places you can do this binding, and the difference between them shapes everything
+that follows. The first is at the transport layer. The client presents a certificate to establish
+the connection itself, mutual TLS. A thumbprint of that certificate gets stamped into the token,
+and the resource server reads the binding straight off the connection it's already sitting on.
+The proof of possession is the TLS connection. There's nothing extra to send per request.
+The second is at the application layer. Here the client holds a key pair
+and never presents a certificate at all. A thumbprint of its public key gets stamped into
+the token, and then, on every single request, the client signs a fresh little proof with its
+private key and sends it along. This is the approach known as DPOP. The same objective in both.
+Bind the token to a key, prove possession, but a different layer, a different cost,
+and a different reach, and those differences are exactly what decides which one you pick.
+Let's open up the application layer version and look at the actual fields because five short
+claims carry the whole mechanism, and they split into two groups. One that's set once and four
+that are signed fresh on every request. The one that's set once lives in the token and it's called
+CNF, short for confirmation. Inside it is a value called JKT, and that's a thumbprint of the client's
+public key. This is the binding itself. The token is stamped permanently with the holder must prove
+they own this key. It's issued once and it rides in the token for the token's whole life.
+The other four live in the proof, that fresh little jot the client signs and attaches to every
+request. First, ATH, a hash of the access token. This ties the proof to this token. It says this
+proof is for this specific token, so you can't lift a proof and pair it with a different token.
+Then HTM, the HTTP method. This proof is good for this method, a get or a post. Capture it and you
+can't replay it against a different one. HTU, the request URI. This proof is good for this URL. Same
+idea. It can't be replayed against a different endpoint. And JTI, a unique identifier for this
+one proof. The server remembers the ones it's seen, so a proof can be used once.
+Replay the identical proof and the server recognizes it and rejects it.
+Put the four together and the proof says this token, this method, this URL, one time only.
+And here's the reassuring part. The server just recomputes both sides and compares. There's no
+new cryptography here. It's a signature and a couple of hashes. The same primitives
+arranged so that a proof is worthless anywhere except the exact request it was minted for.
+So how do you choose between transport and application? Four questions decided.
+Per request work. Transport, none. The connection carries the binding, so there's no extra work
+once TLS is up. Application, assign proof. Every single time. Real cost, paid on every call.
+Does it survive a proxy? For the transport, no. The moment something terminates TLS in the middle,
+a load balancer, a gateway, the connection the binding wrote on is gone and the binding breaks.
+On the application, yes, because the proof lives up in the request itself.
+Above the transport, so it passes through proxies untouched. Does it need certificate infrastructure?
+Transport layer, yes. Certificates that have to be issued and rotated. A whole PKI to run.
+For the application, no. Just a key pair the client generates. Does it work for public client,
+a browser app, mobile app? For transport, no. Client certificates are impractical here.
+For the application, yes, which is exactly why it exists.
+So the rule of thumb falls out of the table. Server to server, where there's already a PKI running,
+use transport and get it for free on the connection. Everything else, public clients,
+anything through a proxy, anywhere you don't want to run certificates, the application layer.
+In practice, that everything else is most of the modern web, which is why the app layer approach
+is the one you'll meet most. Nothing is free, so let's be honest about the bill before you commit.
+So four line items. There is a key to manage, generated, stored safely, and eventually rotated.
+The moment you have a key, you have a key lifecycle. A signature per request, computed on
+the client every time. It's cheap individually, but it's real and it's constant. Replay tracking
+on the server, those proof identifiers, the JTI values, held for a window so the server
+can catch a repeat. That state you have to keep. In library support, you actually have to check,
+because the specification is newer than most of your dependencies. This is the line item that
+catches you by surprise. The design is sound, but your framework may not implement it yet,
+so you verify it before you promise it. So none of this is hard, but all of it is work,
+and every line is work somebody on the team has to own. Sender constraining is in a checkbox,
+it's a small system. So the key has to live somewhere the client can reach it. That's the
+whole point, the client signs with it. But that means the key lives where the client's code runs.
+So picture an attacker who's managed to run code on the client itself. Malware, a malicious
+dependency, a compromised extension. That attacker can ask the key to sign proofs, whether or not
+they can ever read the key's bytes. The key stays secret and the attacker still gets valid proofs,
+because they're operating from inside the place that's allowed to use it.
+And the specification says exactly this about itself. Its own answer is that you have to
+prevent the code from running in the first place, because once it's running, the binding can't save
+you. So be clear-eyed about what you bought. The bar moved from stealing a string, which is easy
+and happens constantly, to holding code execution on the client, which is much harder. Sender
+constraining defeats the leaked token, but it doesn't defeat the compromised client.
+All right, let's test your knowledge. An access token is bound to a key the client holds,
+and attacker exfiltrates the token from an application log file. What can they do with it?
+Take a moment to review the options and lock in your answer. The answer is A, they can do nothing
+because they can't produce a proof since they don't have the key. So the token leaked, yes,
+and with a plain bearer token, that would be the end of the story. They just use it. But this token
+is sender constrained. To use it, the attacker has to present a fresh proof signed with the
+client's private key. And that key never went anywhere near the log file. It stayed on the
+client. So the attacker holds a perfectly valid unexpired token and can't do a single thing with
+it because they can't sign for it. So this is the first time in the whole section that a leaked
+credential is not a compromised one. Everywhere before, stealing the value was winning, off the
+wire, out of a log, or out of a script. Bind the token to a key and the leaked token becomes a
+dead string. That's the payoff. Just remember where it stops. It protects the token in transit
+and at rest, not the client the key lives on. All right, I'll see you in the next lecture.

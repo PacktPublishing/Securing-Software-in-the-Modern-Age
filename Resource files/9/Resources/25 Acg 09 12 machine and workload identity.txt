@@ -1,0 +1,125 @@
+Everything in this section so far has quietly assumed a person. Someone typing a password,
+tapping a prompt, clicking consent, proving they are them. This last lecture is about identity,
+where there is no person at all, a service, a container, a job that starts on its own.
+No password, no prompt, nobody to ask. And it turns out that removing the human changes the
+whole problem. So let's finish this section here. Start with what actually breaks when a human leaves.
+Every mechanism we've built this whole section has a person behind it and leans on that person
+at the hard moments. Prompt them for a password, make them re-authenticate, ask for their consent,
+step up to stronger authentication when the stakes rise. Every one of those is a request
+directed at a human who can answer. Now picture a service that spins up at three in the morning to
+run a batch job. There's no one at the keyboard, nobody to prompt, nobody to re-authenticate,
+no consent screen, anyone will ever see. And you can't fall back on, well, it knows the secret,
+because whatever secret you handed it, you'd have to store somewhere it can reach, which just
+moves the problem. The blunt version here is that you cannot ask a container to prove it's a container.
+So we need a completely different way to establish who something is. Here's a different way,
+and it's the key idea. Attestation. Instead of the workload proving itself by knowing a secret,
+the platform it runs on vouches for it. Think about what the platform can already see without
+asking anyone. It knows which image this container was started from, which namespace it's running in,
+which service account it was assigned, which node it landed on. Those are facts the platform
+observes directly. The workload doesn't assert them, the platform knows them. So the platform
+vouches for those facts, and the identity gets issued against them. The workload is who the
+platform says it is, based on what the platform can see about how it's running. And the payoff is
+the thing that was impossible a moment ago. Nothing has to be handed a secret in order to
+get an identity. There's no bootstrap credential to store, to leak, to rotate. The running context
+itself is the proof. Attestation replaces the prompt. So what does one of these identities
+actually look like? It's a name with a shape. Here's the form. It starts spiff, then a trust
+domain, then a path. The trust domain, something like acme.example, is one organization or one
+security boundary. It's the whose world is this part? The path, here a namespace and a service
+account, says which workload and it's usually derived straight from where the thing runs.
+So the whole name reads as this specific workload inside this specific boundary. And that's
+deliberately all it is. A name and a boundary. It's meaningful inside. Nothing more. It doesn't
+encode permissions. It doesn't encode secrets. It's an identity in the purest sense we've used
+all section. A stable, verifiable answer to who is this and nothing else. The identity comes in
+two formats. And if you've been with me this whole section, the difference is going to sound very
+familiar. The first is a certificate, an X509 certificate. The identity lives in the cert,
+and it's used for mutual TLS between workloads. And the crucial property, presenting it requires
+the matching private key. You can't use the certificate without holding the key that goes
+with it. That should ring a bell. It's sender constrained, exactly like the bound tokens we
+talked about before. The credential is useless to anyone who can't prove they hold the key.
+The second is a token, the same identity as a signed token. For the places where mutual TLS is
+impractical. And here's the catch. Whoever obtains the token can replay it. It's a bearer token.
+Hold it. Use it. So the specification's own advice is to prefer the certificate wherever
+you possibly can, which is the exact same lesson we reached for human sessions now issued to
+machines. A credential bound to a key beats a credential anyone can carry. To illustrate
+this better, let's head over to the board. So how does a workload identity come about? Well,
+we can start with a workload coming up on a node. This is a brand new
+workload. And that workload starts up. There's going to be a platform agent on here.
+And that platform agent is going to gather information such as the image, the namespace,
+and the service account. And it's going to use this information to then generate a key pair.
+And a CSR. And that CSR, all this again is within that node. That CSR goes out to the issuing
+authority. Which will sign that CSR send back the certificate. And so the CSR comes here.
+Certificate comes back. And that certificate has the public key in it as well. And so now
+that workload is able to then identify itself to other, let's say this is workload A.
+It's now able to identify itself through mutual TLS to any other workload that also
+trust this issuing authority. Now again, this is all based on trust and PKI in the sense that
+the workload A is able to use mutual TLS to prove its identity to other workloads,
+even though they have never been connected to each other before. And again, all that bootstrapping
+that occurs to create that key pair happens within the node. So there's no exchange of a private key
+over the network. It all happens within the node. The CSR goes to the issuing authority. No exchange
+of the private key. But this whole trust domain allows for different workloads that have never
+been connected to each other and never have seen each other before to be able to trust each other
+based on the issuing authority. Now something that quietly changes the whole security posture.
+How long these identities last. They're issued short, think hours, not months,
+and renewed automatically at about half their life before they ever expire. And critically,
+no human schedules that. No ticket to rotate a credential. No calendar reminder that someone
+misses. No outage at 2 a.m. because a certificate nobody was watching finally lapsed. So follow
+what that does to an attacker. An exfiltrated credential used to be good until somebody noticed
+and revoked it, which realistically could be a long time. Here it's good for an hour because
+that's all it lasts before it rolled over to a fresh one the attacker doesn't have.
+And here's the shift worth naming because it's the machine world version of everything we've
+said about short lifetimes. Rotation stopped being a project and became a property.
+For human systems, rotating credentials is a program somebody has to run and keep running.
+Here's just how the system behaves all the time with nobody attending it. That's what you get
+when you take the human out. Not just less prompting, but automation you couldn't safely
+do when a person was in the loop. One more capability because workloads don't stay inside
+one organization. Say a workload in your world needs to verify a workload in someone else's,
+a partner, an acquisition, another cloud. Inside a single trust domain, verification needs nothing
+arranged in advance. Everything was issued by the same authority so everything can check
+everything. Across two domains, it's a clean exchange. Each side publishes the key that
+verifies its own identities. You swap those sets of keys once. And from then on, workloads in
+either domain can verify the others because each now holds what it needs to check the other
+signatures. So two organizations and there's no shared secret between them and neither one
+has to create accounts in the other systems. Nobody provisions a service account for the
+partner. Nobody emails a credential. You exchanged verifying keys and identity now works across the
+boundary. That's the same federation idea from earlier. Trust between separate parties,
+but for machines and without a human directory in the middle. So here's a situation that gets
+subtle fast. A service is handling a request for a user. And to finish the job, it needs to call a
+third service downstream. It's holding the user's token. What should it send onward?
+The easy move is to just forward the user's token. And that's exactly the wrong move because it
+hands the downstream service to the user's full access. Everything the user could do now
+exercisable by a service two hops away for a job that needed a sliver of it. That's the old over
+broad delegation problem back again. The right mechanism is to exchange it. Trade the user's
+token for a narrower one. Scope down to exactly what this downstream call actually needs. And
+stamped with the calling services own identity. Now the downstream service can see both things at
+once. Which service is calling and on whose authority. And that's the line to carry out of
+this. The service has an identity. The user has authority. And this exchange is where the two
+meet. The machines, who I am, carrying the users, what I'm allowed to do, narrow the task. Keep them
+distinct and you can reason about both. Collapse them by forwarding the raw token and you've lost
+track of who's really acting. A compromised workload has a perfectly valid identity.
+Attestation described what the workload was when it started. Which image? Which namespace? It said
+nothing about what that workload does once it's running. Break in and you're inside something the
+platform already vouched for. Identity is not authorization. You've set it for humans all
+section. And it's just as true here. A name says who something is and nothing about what it's
+allowed to reach. The identity gets the workload in the door. Your authorization rules still decide
+what's behind it. And the new one, specific to this model, the platform becomes the root of trust.
+Whatever does the attesting can vouch for anything. So if the platform itself is compromised,
+it can mint identities for workloads that shouldn't exist. You concentrate a trust into
+the attester, which is powerful and is also a very valuable thing to protect. So the whole model,
+honestly stated, it answers which service this is. It does not answer whether that service should be
+doing what it's doing, which is exactly the question that gets sharper the moment the thing
+holding the identity can decide on its own what to do next. All right, let's test your knowledge.
+An attacker achieves code execution inside a running service. That service holds a short-lived
+platform-attested workload identity. What does the attacker actually have? Take a moment to
+review the options. Pick your answer. The answer is B. They have the service's identity for as
+long as they're inside, and it renews itself. So attestation bound the identity to the workload,
+to that running service, not to any human, and not to a legitimate code versus the attacker's code.
+The platform vouched for what the workload is, and from the inside the attacker is the workload.
+So they can use its identity, authenticate as it to other services, and reach whatever it could
+reach. And the short lifetime, which we praised a moment ago, doesn't save you here. The identity
+auto-renews, and it renews for whoever's inside. The attacker gets the fresh one too, for as long
+as they hold execution. So we spent several lectures making identity harder and harder to steal.
+No shared secret, bound to a key, short-lived, attested by the platform, and it worked. But
+every one of those protections is about proving who something is, and none of them ask whether
+it should be doing what it's doing. The moment an attacker is executing as a legitimate, well-attested
+identity, all that machinery is working perfectly on their behalf. Identity was always the first
+question, nevertheless. All right, I'll see you in the next lecture.

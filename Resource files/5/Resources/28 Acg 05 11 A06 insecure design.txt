@@ -1,0 +1,283 @@
+Hey folks, welcome back.
+This one, we're going to talk about insecure design.
+This one can seem like an odd one out
+because the rest of the categories we covered,
+there's something wrong with your code.
+This one is that the code is correct,
+but it's still insecure.
+So let's talk about how that works.
+Let me start with some examples rather than a definition,
+because the definition only makes sense
+after you've seen the shape.
+Password recovery by security question.
+Plenty of people know your first pet or your mother's maiden name
+or the street you grew up on.
+So that information is on your social media
+or it's in a breach dump
+from a company you forgot you had an account with.
+File uploads accepted without checking size,
+type or content.
+Nobody said to check, so nobody checked.
+Business logic with no rate limit.
+It works exactly as specified at scale.
+This one's worth pausing on.
+Nothing is broken.
+The feature does precisely what the ticket asked for.
+It just does it 10,000 times a second
+because nobody wrote down that it shouldn't.
+Error messages that explain the system
+to whoever is probing it.
+This is helpful for your users
+and equally helpful for someone mapping your application.
+So now let's look at those four and ask yourself,
+which line of code would you fix?
+For the rate limit one especially, where's the bug?
+Well, there isn't one
+and that's the whole lecture right here.
+An implementation bug,
+the code does something other than what it was intended.
+You can find it and you can patch it.
+That's every other category on this list.
+Something is wrong and there's a fix.
+But a design fall
+where the code does exactly what was intended,
+there's nothing to patch.
+That intent was wrong.
+One is a defect.
+The other is a decision.
+Think about what this means for every tool you own.
+A scanner works by matching patterns of known banned code.
+There's no bad pattern here.
+The code is clean.
+So code review.
+Well, the reviewer reads the function
+and the function is correct.
+It does what the ticket said.
+Unit test, they pass
+because they test the specification
+and the specification is the thing that's wrong.
+So the only place a design flaw can be caught
+is before the code exists,
+which is uncomfortable
+because it means the answer to this category
+isn't a tool you can buy or a scan you can run.
+It's a conversation you have earlier.
+To illustrate this a little better,
+let's head over to the board.
+So insecure design sort of,
+it's not as easy to really pinpoint
+like a specific issue that leads to insecure design.
+It really comes down to a lot of different parts
+sort of working together to create a product
+or a piece of software that is insecure from the start.
+And that's really what insecure design comes down to.
+So it really starts at the requirements
+and the resources that are pulled in at the beginning.
+So when you're building your product,
+you wanna think about the CIA to start with.
+What are the issues that could impact confidentiality,
+integrity and availability
+of this product that you're building?
+And just even focusing on just that simple part
+at the very beginning
+when you're building your requirements
+can go a long way to really start developing
+secure practices within the product at the very start.
+And you wanna understand what is the exposure
+of this product to the outside.
+And this really comes down to what we talk about frequently
+as attack surface.
+If my product has a very broad attack surface
+where there's dozens or hundreds or thousands
+of possible API connections and third-party connections
+that I'm making and libraries that I'm pulling in
+from third-party sources and so forth,
+it really starts building that attack surface large.
+And each one of those openings allows an attacker to get in.
+So when we look at just focusing on just those two things
+to start with when you're building your requirements,
+what am I exposing and is it really required
+for me to expose all that?
+And what is the impact of confidentiality,
+integrity and availability when I create this product
+and expose it to the end users?
+And you take that information,
+you start building that secure design.
+And so it sounds simple, just don't do things
+that are gonna compromise the CIA of your product
+or expose it excessively to end users or third parties.
+But in reality, your product has to do certain things
+in order to function.
+And so secure design really requires the organization
+to continuously assess the threats that are possible.
+So we wanna do some level of threat modeling
+to understand what are the things that can go wrong?
+What can we do about that?
+And we're gonna talk more about threat modeling
+in the future, but it really comes down
+to asking some basic questions about what are we building?
+What can go wrong?
+What are we gonna do about it?
+And that helps you develop a better secure design
+that's more resilient to the possible security issues
+that might exist out there.
+And you wanna integrate that threat modeling
+into the overall design practices.
+Obviously, when we talk about secure design,
+this is done before you should be doing this
+before you even write a line of code.
+Now in reality, that isn't really how
+a lot of engineering organizations function.
+There's proof of concepts that get built
+and then the product gets built
+off of that proof of concept and so forth.
+And so doing that threat modeling
+and building that secure design early in the process
+is not as easy as saying,
+we're not gonna write a single line of code
+until a threat model is done.
+You might be in an organization that does that.
+That's great.
+The vast majority of organizations don't.
+But you wanna make sure that at the very least,
+you're taking into consideration
+what the outputs are from that threat model
+and you're making alterations and changes to the product
+and the design as you're going along
+to address any of the security issues that come up there.
+And you also wanna analyze those user stories.
+And this isn't a course on developing software,
+but user stories are there to sort of say,
+what is it that the user wants to do in this product?
+And from that, you're building out the features
+to meet that user story.
+Well, you can create abuse and misuse cases
+to understand how can an abuser take advantage
+of some of the features within this product
+and maybe even not a malicious activity,
+but what are some of the bad things that can happen?
+Let's build user stories around that.
+Let's develop and test around those user stories.
+And the most important part is to make sure
+that this is sort of an iterative process.
+So as you're identifying things,
+you're constantly updating that design
+until you have a secure design that you feel comfortable with,
+that you're addressing all the threats
+that have been identified, you've built user stories,
+you understand your attack surface,
+you understand how each one of these user stories
+could be impacted in terms of the CIA.
+And then it really comes down to the secure SDLC,
+as we've been, well, as this entire course is about,
+is really building in that secure development practice.
+So the secure SDLC that takes into consideration
+building in those user stories,
+making sure that you're collaborating with security experts
+throughout the development process,
+that you're integrating testing in the process,
+whether that's application security testing,
+AST, such as SAS and DAST,
+that you have a supply chain security built in,
+so open source security,
+that you're doing penetration testing,
+and that you're ensuring
+that you have the proper protections in place,
+runtime protection.
+And the whole point here is to build that
+development pipeline based on this information
+that you're getting out of these early processes
+around requirements and resources and secure design,
+and you're integrating that
+into a software development lifecycle
+that ultimately comes down to a more secure application
+or product when it actually reaches your end users.
+And we can utilize things like maturity models
+such as SAM and BSIM
+to really understand like, hey,
+where are we in terms of maturing our secure SDLC?
+How do we measure up to the other organizations
+that are out there that are in our industry?
+But again, the insecure design
+really comes down to the lack of implementing any of this.
+And that's why it's a little bit of a tricky one
+in terms of the OWASP top 10,
+because it's not something like broken authentication
+where it's clear that, okay, users are able to compromise
+or be able to log in and impersonate some other user.
+That's a little bit more tangible than insecure design
+where it's like, well, your entire design
+isn't meeting secure standards.
+It's a much broader type of defense
+that we need to put in place.
+So this entire course is about how to properly put
+in those security guardrails around the design
+and around the product, but this is a good starting point.
+So if you take one line out this lecture, take this.
+Perfect implementation of a bad design is still insecure.
+You can write flawless code, every function correct,
+every test passing, every scan are clean.
+And the thing you were asked to build was wrong.
+None of that helps you.
+You cannot test your way out of a decision
+that was made wrong.
+And this is also the answer to the objection people raise
+about shifting security left,
+that it feels like process for its own sake,
+such as meetings instead of engineering, but it isn't.
+For this category specifically, the design conversation
+is the only point in the entire life cycle
+where the problem can be addressed at all.
+Everything after that is too late by construction.
+Now something genuinely useful.
+Almost every movement on the top 10 is bad news.
+Something climbed because it got worse.
+Misconfiguration went up three places
+because there's more configuration to get wrong.
+Supply chain arrived at number three
+because attacks are increasing.
+This one actually went down.
+So threat modeling move from a specialist activity
+toward normal practice.
+Something teams do in refinement,
+not something you hire a consultant for.
+Design patterns where teams are increasingly starting
+to vet building blocks instead of a blank file.
+Security in the room, reviews happen
+while the design is still cheap to change.
+The result, this category moved from fourth to sixth.
+And OWASP says this directly.
+They attribute the drop to noticeable industry improvement
+in threat modeling and a greater emphasis on secure design.
+And that's a good thing.
+That is about as close as this list ever comes
+to telling you the advice worked.
+So when someone tells you shifting left is just a slogan,
+this is the data point.
+A whole category got measurably less prevalent
+because the industry started having the conversation earlier.
+All right, time for a knowledge check.
+A checkout applies a discount code,
+recalculates the total and applies the code again
+each time the page is refreshed.
+Code runs exactly as written.
+Customer refreshes 20 times and pays nothing.
+What is this?
+Hit pause here, review the answers and choose.
+The answer is D, a design flaw.
+Nobody specified that a code could be used only once.
+Read that function line by line and every line is correct.
+It applies a discount.
+That's what this is asked to do.
+It does it accurately every time, exactly as written.
+The requirement that would have prevented this
+was never written down.
+So there's no code to fix.
+There's only a rule to add that nobody thought of.
+And I wanna be clear about how invisible this is.
+No scanner reports this, no code reviewer flags it.
+Every test passes because the tests were written
+against the specification
+and the specification is the thing that's wrong.
+Okay, next up, let's talk about authentication failures.
+I'll see you in the next lesson.

@@ -1,0 +1,109 @@
+Every attack we looked at in this section has the same shape underneath it.
+There's one secret value that has to travel, the session identifier, the cookie,
+and the entire game is stopping someone from stealing it in transit, out of a log, out of a script.
+Here's what happens when you change the shape of the problem itself, a secret that never moves.
+We're going to talk about that here.
+It's the idea behind passkeys and the standards under them, WebAuthn and FIDO2.
+So let's see how it works.
+Here's the mechanism, and it turns on a split between two keys, one that stays, one that goes.
+The private key stays on your device.
+It's unlocked by your fingerprint, your face, or your PIN.
+And it's never sent, never shown, never typed. It does not travel.
+That's the whole departure from everything we've done so far.
+What goes to the server is the other half, the public key, once, at registration.
+And then a signature on every login after that.
+The device signs a challenge to prove it holds the private key,
+and the server checks that signature against the public key it stored.
+So what does that do in a server breach?
+An attacker who breaks into the server walks away with the public keys,
+and a public key is useless to them.
+It can verify a signature, but it can't produce one.
+A breach of the server yields public keys, and that's exactly what public keys are for.
+Compare that to everything we've protected until now.
+A stolen session identifier is the session. A stolen public key is nothing.
+We didn't defend the secret better. We stopped putting a stealable secret on the server at all.
+So this is the property that makes pass keys matter, and it's worth being precise about it,
+because it defeats an attack that beats almost everything else, phishing.
+Let's look at the three steps.
+First, the phishing page looks right. Pixel perfect.
+The user believes it completely, and nothing about their judgment saves them here.
+Assume they're fooled.
+Two, when they go to sign in, the browser checks which relying party the credential belongs to.
+The pass key is bound to the real site's identity, and the browser enforces that binding.
+The user can't override it, and neither can the page.
+Three, it doesn't match.
+The phishing site isn't the site the credential was made for, so no signature is produced.
+There's nothing to send, nothing to steal, nothing to replay.
+And here's the result. The user was completely fooled, and the attacker still failed.
+Every phishing defense that relies on the user noticing something eventually loses,
+because eventually the page is good enough.
+This one doesn't ask the user to notice anything.
+The binding to the real site is checked by the browser, not the human,
+and that's why it holds when the human doesn't.
+So pass keys come in two kinds,
+and choosing between them is a genuine decision with a real trade-off.
+Convenience against assurance.
+Synced pass keys are multi-device.
+They're backed up to your cloud account and available on every device you own.
+It was a phone, and the pass key is already on your laptop.
+Convenient.
+The cost? No device provenance, because the credential can live in many places.
+The server can't tell what actually created it or where it's been.
+That meets the common assurance level most applications need, and not the highest one.
+Device-bound pass keys are the opposite.
+The credential lives on one authenticator, often a hardware security key, and it cannot leave it.
+Now the server can verify what the authenticator actually is,
+and that provenance is what lets it reach the highest assurance level.
+The cost is the mirror image.
+No convenient backup, because the whole point is that it can't leave the device.
+And you don't pick one for the whole company.
+Most real environments run both.
+Synced for the broad population, where convenience wins.
+Device-bound for the privileged accounts where the server needs to know exactly what it's trusting.
+Now the honest part.
+The part that's harder than the cryptography.
+Recovery.
+When the private key never leaves the device, losing the device becomes a real problem,
+and there are four shapes it takes.
+First, a device is lost.
+That's the manageable one.
+If you plan for it, another registered credential or a hardware backup gets the user back in.
+Next, a cloud account is lost.
+And this one's bigger, because for synced pass keys, every credential went with it.
+The backup that made them convenient is also a single thing that can fail.
+Then, a user changes ecosystems.
+In other words, moving from one platform to another, and there's no finished standard for carrying pass keys across.
+Today, that migration is rough.
+And in the worst case, nothing was set up in advance.
+Then recovery falls to a help desk, a human making a judgment call, and that human is now the weakest link in a system that was otherwise unfishable.
+The attacker stops attacking the cryptography and starts calling support.
+Recovery is where pass key security is won or lost, and it has to be designed before the first credential is ever issued.
+Pass keys are a genuine step change.
+So it matters to be clear about the edges and the things a pass key does and does not do, no matter how good it is.
+First, it doesn't solve authorization.
+It proves who you are.
+It says nothing about what you're allowed to do.
+Authentication and authorization are different questions, and this only answers the first.
+Then, it doesn't solve this session afterward.
+And this is the callback to everything we just spent the section on.
+Once the pass key login succeeds, what you get back is an ordinary session, a fair credential exactly like before.
+Whoever holds it uses it.
+Every hijacking and fixation concern we covered still applies to that session.
+And it doesn't solve a compromised device.
+The private key lives on that device and unlocks it with user biometric.
+So if the attacker already controls the device, they're on the right side of the lock.
+So keep in mind, a perfect login still hands you an ordinary session.
+Pass keys fix how you prove who you are.
+They do not fix what happens in the hour after.
+That's still on you.
+All right, let's test your knowledge.
+A user with pass keys enabled receives a convincing phishing page and completes the prompt.
+Biometric and all.
+What does the attacker obtain?
+Take a moment to review the options and lock in your answer.
+The answer is C.
+The attacker obtains nothing because the browser wouldn't sign for the wrong relying party.
+So the pass key is bound to the real site's identity and the browser checks that binding before it will produce a signature.
+The phishing site is in that site, so no signature is ever made.
+There's nothing for the attacker to walk away with.
+All right, I'll see you in the next lecture.

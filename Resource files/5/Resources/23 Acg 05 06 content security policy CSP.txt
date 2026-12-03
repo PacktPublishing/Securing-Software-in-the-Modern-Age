@@ -1,0 +1,82 @@
+This lecture is a bit different from the others in this section. Everything else we've covered in
+this category is a class of failure. This is a single control, and I think it's worth its own
+lecture because it's widely deployed, widely misunderstood, and most of the policies out in
+the wild don't actually work. Content security policy, telling the browser what it's allowed
+to run. Mechanically, this is simple, and I want to get it out of the way fast so we can spend
+time on the interesting part. Content security policy is a response header. In that header,
+you name which sources are allowed to load and run things on your page. Anything not on that
+list gets blocked before it executes. It covers scripts, styles, images, fonts, frames, most of
+what a page can pull in. And that's it. You send a header, the browser obeys it. But look at the
+line at the bottom because it's doing more work than it looks like. You write the policy, the
+browser is what enforces it. Think about what that means. This is one of very few controls you have
+that doesn't run on your server, which means it keeps working even when your server has already
+been convinced to serve something it shouldn't have. The enforcement point is on the other side
+of the wire, in the software you don't control, on a machine you've never seen. That property is the
+whole reason this control is valuable, and it leads straight into the next slide. A content
+security policy assumes your first line of defense already failed. That's what it's for. It's not a
+tool for preventing cross-site scripting. It does not stop injection. What it does is limit what
+injected code can do once injection has already happened. And people get this wrong constantly.
+A team deploys CSP, feels good about it, then a scanner reports in cross-site scripting finding
+and they feel cheated, like the control didn't work. The control worked exactly as designed.
+It was never the thing standing between you and the injection. Output encoding is what prevents
+the script from existing. CSP is what stands behind the output encoding and decides how bad
+the day is when your encoding has a gap you haven't found yet. That's the defense in depth.
+This is a layer built on the explicit assumption that the layer above it will eventually fail.
+And I'd add, a control designed for the day your other controls fail is worth having even when
+you're confident your other controls are fine. Especially then, honestly, because confidence is
+when people stop looking. There are a lot of directives available. These four carry the most
+weight. Script source, where executable code may come from. This is the one that matters most,
+by a mile. Restricting where your images load from is fine, but an attacker who can already run code
+doesn't care about your images. Object source, plugins and embedded content. Set this one to
+none. There's essentially no modern reason for it to be anything else and it closes off a category
+of bypass. Base URI. This stops an injected base tag from rewriting all of your relative URLs.
+That's a subtle one. If an attacker can inject a base tag, every relative script path on your page
+now points at their server. Setting this closes it. Frame ancestors. Who may frame your page?
+That's your clickjacking control. And if you've been setting an older header for that,
+this is the modern replacement. And down at the bottom, that's a complete strict policy,
+recommended by OWASP. I want you to notice how short it is. Three directives. CSP doesn't have
+to be a sprawling configuration exercise. The version that actually works fits on one line.
+Here's what it looks like in practice in a real header. The thing to look at is the knots,
+that random value that's generated fresh per request. Every time your page loads,
+it's a different value. Your own scripts get tagged with it. Anything injected doesn't have
+it because the attacker had no way to know what it would be. And strict dynamic is doing something
+clever. It says any script that a trusted script loads is also trusted, which means you don't have
+to enumerate every third party script your own code pulls in. Trust propagates down the chain from
+a route you nonced yourself. That combination is what the next slide is about. On the left,
+we have an allow list. This is what most CSPs in the wild will look like. And it's what you'll
+find if you go read your own applications policy right now. You name the origins you trust. This
+CDN, that analytics provider, or your own domain. It feels completely right. Enumerate who you trust,
+block everyone else. Here's why it fails. One exploitable file on a trusted origin undoes the
+entire policy. Not a compromised origin, an exploitable file on a legitimate one.
+A lot of big CDNs host libraries with callback style endpoints that will happily execute an
+arbitrary function you name in a parameter. If that CDN is on your allow list, and it is
+because you put it there on purpose, an attacker has a way to execute through an origin your policy
+explicitly approves. And it gets worse over time, not better. Every third party script somebody adds
+makes the list longer and the policy weaker. On the right, the strict policy. Instead of trusting
+a location, you trust a value. A fresh random nonce generated per request. Your scripts carry
+it. Injected script doesn't because there was nothing to copy from. It's different every time.
+And strict dynamic extends that trust down to whatever your trusted scripts loaded.
+The line at the bottom is Google's research, and it's the finding that moved the whole industry.
+They looked at real world allow list policies and found that overwhelming majority could be bypassed.
+Not some, but the majority. So if you take one practical thing from this lecture,
+if your policy is a list of domains, it probably isn't doing what you think it's doing.
+So there might be some concerns about if I deploy a policy, I'll break the site. And that's a
+completely fair worry. And there's a built-in answer for it. Report only. You send the policy
+in a report only header. The browser evaluates it and blocks nothing. It just tells you what it
+would have blocked. Collect. You read those reports from real traffic, from real users,
+on real pages. Not from a test plan somebody wrote. Fix. Nonce your own scripts. Drop the things
+you don't actually need and you will find things you don't need. Because every site has scripts
+nobody remembers adding. Enforce. Switch the header. Now it blocks. That's the whole reason
+CSP is less scary than its reputation. You ship it, it breaks nothing, and let production tell you
+what's actually on your pages. Most of what comes back isn't a tax. It's your own code doing things
+nobody documented. All right, so let's test our knowledge here. A team has thorough output encoding
+and no known cross-site scripting issues. Their security lead still wants a content security
+policy. What's the argument for adding one? Take a moment here. Pause and pick your answer.
+The answer is D. It limits the damage if an encoding gap is ever missed.
+And notice this. The premise of that question is true. Their encoding is good. They have no
+known issues. That's not a trick. It's the actual situation. And the answer is still yes. Add the
+policy. Just because our encoding is good today says nothing about the template somebody adds
+next quarter or the contractor who ships a feature in a hurry or the framework upgrade
+that changes an escaping default. This is the layer that exists for the failure you haven't had
+yet. Next up, software supply chain failures. Brand new category this cycle and one of the
+most interesting additions to the list. See you there.

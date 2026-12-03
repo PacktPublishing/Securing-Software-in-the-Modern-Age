@@ -1,0 +1,78 @@
+Welcome back. In previous lectures, I mentioned how SSRF didn't disappear from the OWASP top 10 list.
+It simply got reclassified. So here I want to cover broken access control and why SSRF lives in here
+now. So with that, let's dig in a little bit on SSRF. First, let's make sure we all know what SSRF
+actually is because the name is unhelpful. Server-side request forgery means that there's
+four nodes left to right. One, the attacker supplies a URL that your application is going to
+fetch. And this is a normal feature. Things like link previews, importing from a URL, generating
+a PDF from a web page, avatar fetching, web hooks. Your app was built to fetch things people give it.
+Two, your server makes the request from inside the network. And this is the whole ball game,
+which is why it's highlighted. Think about what just happened. The attacker cannot reach your
+internal admin panel. There's no route from the internet, but your server can because your
+server's inside. The attacker can't reach the cloud metadata endpoint, but your server can
+because it's running on the instance. Your server has network position the attacker doesn't have,
+and the attacker just borrowed it. Three, the internal target replies because as far as it
+can tell, the caller is trusted. It's coming from inside. Four, the response comes back to the
+attacker straight through your application's normal response. So look at the label on the ends here.
+Everything on the left is attacker controlled. Everything on the right is inside your trust
+boundary. And the attacker never crossed that boundary. They found something already standing
+on the other side and asked it politely. So what's actually reachable from in there?
+Three big things. Cloud metadata, where every cloud instance can call a credential endpoint
+on a fixed local address. It's how instances get their credentials. It's supposed to be there,
+and it will happily hand those credentials to anything on the box that asks.
+Internal services, admin panels, internal APIs, management interfaces with no route from the
+outside. And here's the thing about those. They're very often completely unauthenticated,
+not because anyone was careless, but because someone reasoned it's internal. Nothing outside
+can reach it. So what would authentication be protecting against? And then loopback. These are
+services bound to a local host. Debug endpoints, admin consoles, database interfaces, assumed
+unreachable, therefore assumed safe. And that line at the bottom is the whole point. Each of these
+trust the caller because the caller is coming from the inside. None of these three things is
+barely built. They're all built correctly for a threat model where being inside the network
+meant being authorized. So SSRF is what happens when that assumption breaks.
+So why did OWASP fold this into broken access control? Because look at what actually failed.
+The attacker never touched the internal target. Not once. No packet from them ever reached it.
+They borrowed a server that was already trusted. So where's the vulnerability? It's not the URL.
+The URL was perfectly formed. It's not the network. The network did exactly what it was
+configured to do. It's not even really the internal service. It answered a request that came from a
+legitimate internal source. The failure is that nobody ever established what destinations that
+server was allowed to reach. There wasn't a rule. The server had authority and nothing governed how
+the authority could be used. That's an authorization failure, not a network failure, not an input
+failure, which is exactly what broken access control is. OWASP didn't delete SSRF. They
+recognized that SSRF has always been part of an authorization issue. And this connects back to
+the trust boundaries from defense in depth. We said the interesting attacks are the ones that
+cross a boundary. This one doesn't cross. It finds something already across and asks.
+Let me show you what this looks like when it actually happens. In 2019, Capital One had a
+misconfigured firewall that let an attacker aim the server at the cloud metadata endpoint.
+That's step one and two of our diagram. Attacker supplies the destination. Server goes and fetches
+it. The endpoint did what it's designed to do. It returned credentials from the IAM role attached
+to that machine. And those credentials could read customer data across storage. But that's not the
+part I want you to focus on. Look at the second half of that line. No privilege escalation required.
+Nothing was escalated. No second vulnerability was chained. Nobody broke out of anything.
+The credentials that server was already carrying were sufficient to do all that damage. So think
+about where this incident was really decided. The SSRF opened the door, sure. But the size of what
+came through it was determined long before. When somebody attached a role to that machine and never
+asked how far that role could reach. And that's a question nobody was in the room to ask. Three
+defenses and they're at three different layers. First, validate the destination. Allow lists where
+the server is permitted to go and reject redirects that leave the list. That redirect part matters.
+If you check the URL and then follow a 302 somewhere else, you validated nothing. This is the one
+everybody reaches for first and it's the most direct fix. It's also the most brittle because
+you're maintaining a list. Next, harden the metadata service. Require session tokens instead
+of plain requests and set a hop limit so proxies can't forward the call. And here's the interesting
+bit. The cloud providers ship this specifically in response to the incident on the last slide.
+This is a platform level fix that exists because of that breach.
+Last, you want to shrink what it reaches. Least privilege on the role your server carries.
+Put internal services behind their own authentication even though they're internal.
+That third one is the one that decides whether an incident is embarrassing or catastrophic
+because the first two try to stop the SSRF from happening. The third one accepts that someday
+it will and limits what it's worth. All right, so let's test our knowledge here. An application
+fetches a user supplied URL to generate a link preview and attackers supplies the cloud metadata
+address and receives credentials. Which control addresses the root cause? Pause here and pick your
+answer. The answer is B. Restrict the destinations the server is permitted to request. That's the
+only option on the board that adds an authorization check. Everything else treats the symptom.
+For instance, C. Validate that the submitted URL is properly formed. But the URL was properly
+formed. It was completely valid. Well structured URL. That's exactly the problem. Validation asks
+whether the input is well formed. Authorization asks whether this request should happen at all.
+Two different questions. With A. Encrypt the credentials the metadata service returns.
+That treats a missing authorization check as a confidentiality problem. The server would still
+decrypt them and hand them over. And D. Rate limit the feature. One request was enough.
+All right, so next up we're going to move on to A02 security misconfiguration.
+Which jumped three places in this edition. And there's a good reason why. I'll see you there.

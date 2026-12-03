@@ -1,0 +1,131 @@
+All right, so under broken access control,
+there's the first lesson here called hijacking a session.
+So the concept here is that application developers
+who develop their own session IDs frequently forget
+to incorporate the complexity
+and randomness necessary for security.
+If the user specific session ID is not complex and random,
+then the application is highly susceptible
+to session-based brute force attacks.
+So we're gonna attempt that here.
+So in this lesson, we're gonna try to predict
+what the cookie value is for an authenticated
+versus anonymous user here in web code.
+So to do this, I'm gonna bring up my handy
+little developer tool here.
+Gonna clear the screen, pause.
+So I'm just gonna basically create a phony login here.
+Start the recording.
+We got, here you can see a hijack cookie.
+And the value here for that hijack cookie
+looks something like this.
+And it's going to have a random set of characters here
+followed by dash.
+And this last set here is actually a epoch value.
+Just gonna show here.
+For epoch converter.
+You can see here that it basically works out to the time
+that I just issued that request.
+So we know that this is a random string here,
+that this is an epoch value.
+And what we wanna try to do here is guess what the next,
+or guess a session ID, a valid one.
+So the way we're gonna try to guess that
+is through a PowerShell script.
+And what I wanna try to do is test a few requests
+to the web code to see what happens.
+And I can do that by copying this request here
+and saying copy, copy as PowerShell.
+When I paste in here, you'll see that it has some header values
+setting the cookies and then the payload
+that's being sent across.
+One thing we notice here is this hijack cookie is set.
+What I'm gonna do is not set that.
+Let's see if I can execute this and see what happens.
+Okay, so we get a 200 back.
+So it worked, but it says, sorry,
+the solution is not correct, please try again.
+Less than complete is equal to false.
+So let's see if we can run that again.
+See what we get.
+So what it's actually doing here, you can see,
+is that it's setting the hijack cookie value.
+And we'll see here that the epoch value
+is a few seconds apart.
+But one thing we can see here is that
+this initial value here looks identical
+except for the last two numbers.
+So we have 09, we have 10.
+I'm gonna assume the next one is going to be 11.
+Sure enough, it's 11.
+So what I wanna try to do here is try to iterate
+over a couple different requests and see what happens.
+So the way I'm gonna do that is I'm gonna create
+a little bit of a script here.
+Say, let's send five requests through.
+And what I'm gonna do is update this request
+that we're going to make
+with our HTTP request that we've been testing here.
+So you can see here that the hijack cookie,
+I've taken that out.
+This should run five times, but fairly quickly.
+Okay, so what we have here is it ran five times.
+And we're seeing here that the epoch value
+is pretty close together.
+Got about 14 millisecond difference between.
+So that's helpful.
+But let's take a look at the actual ID that's being created.
+So we have, it ends in 12, ends in 13,
+ends in 14, 15, and then 17.
+So 16 here is actually missing.
+If we followed this, we got 12, 13, 14,
+and even if we go back to our original request here,
+we had 10, 11, 12, 13, 14, 15, and then it jumps to 17.
+So 16's missing here.
+So what I'm going to assume here
+is that an authenticated session was created
+with the value that ends in 16.
+Now in order to hijack that session,
+we're gonna need a epoch value that matches.
+So if we're saying between 15 and 17,
+a authenticated session was created,
+the epoch value is somewhere between what ends in 11
+and what ends in 22.
+So there's an 11 millisecond difference between.
+So what I'd like to try to do here is take this cookie.
+Take this cookie value here.
+We're gonna change this to 16,
+because that's the missing one.
+And then what we can do is start with 12
+and process this request and see if we get a good one.
+Nope.
+Oh, sorry, I accidentally, I don't wanna do this.
+So we tried 12, I don't think that worked, right?
+So 12 went through, not correct.
+So let's try, let's do this again, but try 13.
+Okay.
+I gotta fix up my request here.
+All right, so to try to ease this a little bit,
+what I've done is written a quick little PowerShell,
+well, quick little PowerShell that,
+actually I'm going to,
+rather than try to brute force this manually,
+what I did here was write a quick little script here
+that just creates that epoch number
+and iterates over it 11 times.
+We know that the distance between those epochs
+was around 11 milliseconds.
+So what I'm doing here is passing in that epoch value
+that's just basically appending the last two characters.
+We're gonna iterate over that a few times.
+So if I go back and take a look here,
+this one didn't work, the epoch of ending in 21,
+ending in 20 didn't work, ending in 19 didn't work,
+18, no, 17, no, 16, no, 15, 14, 13, 12.
+Oh, looks like we got a hit.
+So it looks like 11 was the winning cookie value here
+for the epoch, lesson complete true.
+Congratulations, you have successfully
+completed the assignment.
+With that, I hope you enjoyed trying to get through this.
+And hope you learned something, thank you.

@@ -1,0 +1,104 @@
+Welcome back. We opened this section by drawing the line between you and your provider.
+Everything since, the problem types, the standards, the neutral guidance,
+has been building towards one practical skill, designing your system around that line.
+And here's the catch that makes it hard, and makes it interesting as well.
+The line isn't fixed. It moves with every service you buy.
+Your design has to know where it is.
+So here's the failure mode shared responsibility is prone to.
+There's a familiar diagram, the neat colored bands showing provider versus customer.
+And it's easy to learn that one picture and then apply it to everything you build.
+And that's where it goes wrong.
+Because the responsibility line moves with every service you buy,
+the picture you learned for a virtual machine is not the picture for a managed database,
+which is not the picture for a serverless function.
+One diagram, memorized once and stamped onto everything,
+will be wrong about where your responsibilities end for most of your services you actually buy.
+And the gap between where you think the line is and where it actually is,
+is exactly where things fall through.
+So for this lecture, set the static picture aside.
+We're going to draw the line once and then watch it move.
+And here's the line drawn cleanly, the way the opening lecture left it.
+On their side, the physical layer, the network, the hypervisor, the host operating system,
+service availability, that's the machinery underneath.
+And then on your side, your data, your identity, your configuration,
+everything you put on top, and then the big one, who can reach it.
+So this is the baseline. This is the line at its most familiar.
+And I want you to fix this picture in your mind right now,
+because the whole rest of this lecture is going to take this exact line and move it.
+And you'll only see the movement if you're holding the starting position, drawn once.
+So four different purchases. You buy a virtual machine.
+You're still responsible for the guest operating system.
+It's patching and everything on it.
+You buy a managed database.
+The provider took the OS patching, but you still own its network exposure,
+its credentials, and what you put in it.
+You buy a serverless function, smaller still,
+but you own its permissions, its dependencies, and its code.
+You buy a finished software platform.
+Now you own the data, your users, and every sharing decision made inside of it.
+And then the line at the bottom, it ties it all together.
+Buy anything at all, and you're already responsible for who can reach it
+and what they can do when they get there.
+So look at the shape of the list.
+Your responsibility shrinks as you move down toward managed services.
+They shrink, but they never empty.
+And access, that last row, is yours no matter what.
+That's the design insight.
+So if the line keeps moving, is there anything stable to design around it?
+Sure, four moves that hold no matter where the boundary falls,
+no matter which provider, no matter which service.
+And these are your constants.
+Establish identity, a strong foundation,
+least privileged, no long-lived credentials.
+Defend in layers, at the edge, in the network, on the host, in the application.
+Never one wall.
+Protect the data, classified, encrypted, in transit and in rest.
+Access restricted.
+And assume it will happen.
+Build in traceability, automation, and a rehearsed response because
+if is the wrong word, plan for when.
+Notice these are provider-neutral on purpose.
+I'm not telling you which button to press on which cloud.
+I'm telling you the four things that are true on every cloud.
+The specific buttons change.
+These four moves don't.
+Design from these, and you're building on the part of the ground that doesn't shift.
+And here's where the rest of this section comes from.
+Because those four moves have to land somewhere concrete,
+they land in five places.
+Identity, who can do what, and for how long.
+Infrastructure, what can reach what, at what network layer.
+Data, classification, encryption, and key control.
+Detection, knowing something happened.
+And response, doing something about it.
+So keep this in your mind because it's the map of everything ahead.
+Each of these five get its own treatment in the future.
+We're going to go deep on identity, then infrastructure, then data,
+then detection and response, one at a time, comparing the major providers as we go.
+So this is the skeleton.
+The coming lectures are the muscle.
+We're looking at the plan for the whole rest of the cloud security here in this view.
+So let me compress the whole design philosophy into three habits.
+The way you actually think when you're building under a line that moves.
+First, establish where the boundary sits for each service before you build on it.
+Not once, globally, every time, per service.
+That's the antidote to the one diagram mistake.
+Second, design as though the provider's side will occasionally fail.
+They're good, but inherited availability is not guaranteed availability.
+Build for the day their side has a bad afternoon.
+And third, verify your side continuously because configuration does not hold still.
+And here's what captures all three, the one to carry out of this lecture.
+The boundary is a design input, not a diagram on a slide.
+It's something you look up and design against.
+Fresh every time you build, not a poster you glance at once and file away.
+OK, let's test your knowledge.
+The team moves from self-managed databases on virtual machines to a fully managed database service.
+Which responsibility did not transfer to the provider?
+Take a moment to review the options, lock in your answer.
+The answer is C, deciding which networks and identities can reach the database.
+That one never transfers, no matter how managed the service gets.
+And that's the whole section's opening arc, complete.
+The line moves, your side shrinks, but access is forever yours.
+So design for it, per service every time.
+Next we take the first of those five places, identity, and go deep.
+I'll see you there.

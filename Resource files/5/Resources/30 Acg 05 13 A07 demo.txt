@@ -1,0 +1,49 @@
+All right, so we're going to talk a little bit here about bypassing authentication.
+And authentication bypasses happen in many ways, but usually take advantage of some
+flaw in the configuration or logic, tampering to achieve the right conditions.
+Some things we can look at is hidden inputs, removing parameters, or forced browsing.
+So let's go to a quick little lab here. And here we're going to try to bypass
+authentication using a two-factor password reset flaw. So an excellent example of authentication
+bypass is a recent, well, not so much recent anymore, but example in 2016. So this individual
+was not able to receive an SMS code, so he opted for an alternate solution, which involves security
+questions. Using a proxy, he removed the parameters entirely and got through the authentication.
+So in this scenario, our password has been reset, but in order to complete the password reset,
+we need to answer some security questions. So we don't have the security questions at hand,
+the answers to those. And so therefore, we're going to try to bypass this.
+So the first thing I want to do is open up the browser developer tools. And in this,
+you can see that it's capturing. If you go to your network tab, it'll start capturing
+traffic that's occurring on this website. So just as an example here, I'm going to do test one,
+test two, as I've done this previously here, but go ahead and submit. I'm going to pause
+the recording here. And you can see here that you can see the two security questions that I've
+punched in here, test one and test two. It's part of the security questions verification method.
+So these are a list of the parameters that are expected on the request that's coming in.
+So one of the tricks here is that we want to see if we can tamper with the parameters
+that are coming from this request. So what I'd like to do here is copy this as a
+PowerShell command. I'm going to go ahead and open up PowerShell.
+I'm going to paste in the content here. And you'll see that we have the web request coming in.
+It's making a call to this verify account. It's a post, meaning that there's a form that's
+associated with it. And you can see here the security questions of test one, test two.
+The verification method is security questions. Here's my user ID. And so if I go ahead and play
+this request, this curl command, it'll come back with a status code of 200, meaning that it
+succeeded. However, less than complete equals false. We were not able to circumvent the
+authentication or the verification of the parameters here. So I'm going to go ahead and see
+if I'm just going to delete the parameters. See if that works. Still the same. Less than complete
+false. Not quite. So let's see if I can just get rid of those parameters altogether.
+Still nothing.
+I'm going to rename the parameters because maybe it's expecting a certain count.
+Okay. So I was able to rename the parameters just so you can see this again. I was able to
+rename the parameters. I just want to show the full thing here so you can see it.
+So the original parameters were the original expected parameters
+were security question zero, security question one with my input as test one, test two. That
+didn't work. When I removed those parameters, that didn't work. So I added them back and just
+renamed them but didn't add any kind of value for those parameters. That worked. And the reason for
+that is that the expectation here is that it's looking for a certain number of parameters to
+come in. So we have one, two, three, four, five. So it's expecting five parameters to come in
+but it's not really checking to see whether these are empty parameters.
+So by keeping the parameter count the same and just renaming these parameters to something else
+with no value associated with it, we're able to get the lesson completed
+with the message of Congrats, you successfully verified the account without actually verifying it.
+You can now change your password. So with that, I hope that was helpful to see how you can manage
+changing some parameters in a request, HTTP request in order to
+trick the application into allowing you to do something you shouldn't.
+With that, I hope you enjoyed that. Talk to you later.

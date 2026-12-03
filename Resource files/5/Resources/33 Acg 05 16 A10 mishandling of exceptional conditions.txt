@@ -1,0 +1,55 @@
+Hey folks, welcome back. And in this section, we're going to talk about mishandling of exceptional conditions.
+This is brand new in this cycle, and it's the last category on the list.
+So here's the premise. Every application has a path nobody designed.
+Think about where your effort actually goes. The happy path gets requirements, it gets design review, it gets tested. Probably several tests.
+Somebody wrote a user story for it, somebody estimated it, somebody signed off on it. The failure path gets whatever the code happened to do.
+What happens when a dependency times out, when a disk fails, when a parse fails halfway, when a value arrives that nobody anticipated.
+Usually that's decided by accident, by whichever branch the code fell into. Nobody made a decision, the runtime made one.
+An attacker will find the second one first, because they're not using your application the way you designed it. They're deliberately breaking things to see what happens.
+Malformed input, truncated requests, concurrent operations, resource exhaustion. The entire methodology is reach the state nobody planned for.
+And this connects back to insecure design.
+An unhandled state is almost always an unspecified state. Nobody wrote down what should happen, so nothing correct happens, which makes this a design gap wearing the costume of a coding error.
+So we have three failure modes and they're in sequence. Each one is what happens when the previous one didn't catch it.
+First, not prevented. The condition was never anticipated. No checks exist for the state nobody imagined. Fair enough, you can't check for everything.
+Next, not detected. The failure happens quietly. The system believes it actually succeeded. This is the worst of the three.
+Because a failure your system doesn't recognize can't be logged. It can't be alerted on. It can't be responded to. Everything we just covered previously in logging and alerting failures.
+And here, nothing noticed. Your dashboards are clean because the failure never registered as a failure.
+Last, not handled. The error is caught and discarded. Execution continues as though nothing occurred.
+The signature of this one is the empty catch block. Somebody wrapped a call in a try catch to make a warning go away. Left the catch empty and moved on.
+And now the program continues running on an assumption that is no longer true. It thinks it got a value and it didn't. Each one leaves the application running in a state nobody defined.
+That's the common thread. Not crashed, running. Doing things. Serving customers in a configuration that appears in no design document.
+So what does this actually cost you? Well, four things escalating. First, stack traces. File paths, library versions, internal structure.
+You just handed an attacker your architecture and your dependency list. Next, error text, database engine, query shape, table and column names. Now they know what they're talking to and how it's laid out.
+Every one of those details narrows their search. Timing and wording. Which of two guesses was closer to correct?
+This one's subtler and is worth a beat. If your error message differs depending on whether the account existed,
+that's an oracle. An attacker with a list and some patience can enumerate your entire user base without ever logging in.
+Same with timing. If a wrong password takes 200 milliseconds and a non-existent user takes 20, you've told them which is which without saying a word.
+Last, state. A transaction half applied with nothing rolled back. That last one's marked because it's the most damaging and the least discussed.
+Everything above it leaks information. That one leaves your data wrong. Money moved out of one account and never into the other.
+An order shipped and never charged. A permission granted and never recorded. And no amount of subsequent care repairs it because there's no error to investigate. The system doesn't know anything went wrong.
+So here we have the same event on both sides. The authorization service times out. It's down or slow or the network hiccuped.
+Fail open. The catch returns true. The request proceeds. And here's the phrase I want you to sit with. The control reports success and provides nothing.
+With fail closed, the catch denies and alerts. The request stops. The failure is visible. Now, the line at the bottom is the one
+worth spending time on. A control that fails open is worse than no control. You believed it was working.
+Think about the comparison because it's counterintuitive at first. If you have no authorization control, that's a known gap. It's on somebody's risk register. People plan around it. They compensate elsewhere.
+And they are appropriately nervous. A control that fails open is an unknown gap that everybody believes is covered. The architecture diagram shows it. Compliance evidence includes it.
+Your team is confident. And during the window it's failing, it is providing exactly zero protection while everyone acts as though it's providing full protection.
+The belief is what makes it worse. And here's the thing. Fail open is almost never a decision anybody made. Nobody sat in a meeting and chose it.
+It's what a default branch produces or a permissive catch. It's what you get when nobody specified otherwise, which is the deepest connection in this entire section.
+Previously, when we talked about defense in depth, we said the absence of a decision has to mean no fail safe defaults.
+This whole category is what happens when a failure turns that absence into a yes. Same principle met from the opposite direction.
+So how do we design around this? Well, one, we decide what failure means for each control before writing it, not after. This is a five minute conversation during design that prevents the entire category.
+Next, deny when the answer is unavailable. No answer is not a yes. If you can't determine authorization, that's not permission. That's an unanswered question, an unanswered question's default to no.
+Three, separate what the user sees from what you record. Generic outside, detailed inside. This is the practical resolution of the previous slide.
+The instinct, after seeing all those leaks, is to suppress error detail entirely, which is wrong because now you can't debug anything either.
+The move isn't to delete the detail, it's to relocate it. Generic messages to the user, full context to your logs.
+And last, unwind cleanly. A partial operation is either completed or reversed, never left halfway. If you can't finish, put it back. Those four in this category mostly goes away.
+Alright, let's test your knowledge.
+An authorization service becomes unreachable. The calling application catches the timeout and allows the request to proceed so the customers are not disrupted. Monitoring shows no errors. What is the state of the system? Take a moment to pause here and pick your answer.
+The answer is B. Every request is now unauthorized and nothing indicates it. So walk through why nothing indicates it.
+The exception was caught, so it doesn't appear in your error rate. The requests are succeeding, so they don't appear in your failure rate. Latency is fine. Throughput is fine. Every dashboard is green.
+Any authorization control has been completely absent for however long the service stays down. Could be four minutes, could be the weekend.
+Somebody chose availability over an outage. That's a real trade-off. Engineers make it every day and it's often the right call. The problem is where the choice got made.
+It was made in a catch block by one developer under deadline pressure and it silently became company policy for what happens when authorization is unavailable.
+Alright, and that's the 10th category. We've walked the whole list of the OWASP Top 10.
+Next, we'll pull it all together and talk about what the whole thing actually adds up to. See you there.

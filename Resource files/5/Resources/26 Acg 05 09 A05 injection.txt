@@ -1,0 +1,88 @@
+Hey folks, welcome back. In this one, we're going to start talking about
+injection. It's down from third in 2021 to fifth now and we're not going to walk through all the
+different injection types one at a time. I'm going to show you that there's only one flaw here and it
+just keeps wearing different costumes. So let's get into it. So here it is, four steps and this
+describes every injection vulnerability that has ever existed. Input arrives, text supplied by
+somebody you don't control. It reaches an interpreter such as a database, a shell, a browser,
+a template engine, something whose job is to receive text and act on it. The interpreter
+can't tell your instructions from their data and that's the crux. So let me be precise about it.
+When you hand an interpreter a single assembled string, it has no way of knowing which parts you
+wrote and which parts came from a stranger. Not because it's barely built, because you never told
+it. You hand it over one string, that's all the information it has. Their text becomes command,
+running with your application's privileges. That last part is what turns an inconvenience into an
+incident. The injected code doesn't run as the attacker, it runs as you, with your database
+credentials, your file permissions, and your network position. That's the whole vulnerability.
+Everything else in this lecture is variations of that. So we have the same flaw, different
+interpreters. Let's take a look at these two columns here. On the left is the interpreter,
+on the right is what the attacker actually sends to that interpreter. So we start with SQL database.
+The attacker supplies a query fragments that change what gets selected. For NoSQL database,
+the attacker sends objects and operators the query never expected. People assume NoSQL is immune
+because there's no SQL syntax. It isn't. The injection just looks different. Next we have
+operating system shell. The attacker sends extra commands chained onto yours. With directory
+service, the attacker can filter syntax that widens the search. With template engines,
+the attacker can send expressions that the engine evaluates. And template injection is often the
+worst of these because template engines are frequently full programming languages. And then
+the last row, the browser. Most people's mental list of injection types ends somewhere around
+shells and databases. The browser belongs in this column in exactly the same sense as everything
+else above. It receives a document, it parses it, and it executes what looks executable. It's an
+interpreter. Which means cross-site scripting isn't a separate topic that lives next to injection. It
+is injection. Same flaw, different interpreter. That's why OWASP files them in the same category.
+Now, OWASP explicitly frames this category as a range, not a single severity. And that
+matters for how you prioritize. On one end, cross-site scripting. The most common by wide
+margin and usually scoped to one user session. Real, worth fixing, and generally not the end
+of your company. On the other hand, SQL injection reported far less often. And when it lands,
+you can lose the whole database. And in between, command injection and template injection. Less
+common and often the whole host. Now, let me put a number on the two ends because it explains
+something interesting. Cross-site scripting has somewhere north of 30,000 CVEs associated with it
+and SQL injection around 14,000. So cross-site scripting is roughly twice as reported.
+And here's the consequence. This category carries more CVEs than any other in the top 10.
+And it's the sheer volume of cross-site scripting entries, mostly lower impact ones,
+that drags the category average impact score down. That's a big part of why injection fell
+from third to fit. So think of it this way. Injection didn't get safer. The arithmetic changed.
+Since it's the most common member of the category, let's break it apart.
+Three flavors. Reflected. The payload rides in on the request and comes straight back
+in the response. Somebody clicks a crafted link. The payload bounces off your server
+and it executes in their browser. Needs a victim to actually take action.
+With stored, the payload is saved by the application and served to everyone who visits
+afterwards. And this is the one to worry about because reflected cross-site scripting needs
+somebody to follow a link. Stored cross-site scripting just waits. Put in a comment field,
+a profile bio, a support ticket, and every person who loads that page runs it, including your admins
+on their admin session. With DOM-based, the payload never reaches the server at all. The page does it
+to itself in the browser, usually JavaScript reading something out of the URL fragment and
+writing it to the page. That third one surprises engineers, and it should, because every server
+side control you've built is simply not in the path. Your input validation never sees it. Your
+output encoding never sees it. Your WAF never sees it. The request never went to your server.
+And the line at the bottom, the browser is the interpreter. Your page is the privilege.
+This means injected script runs with everything your page has. The session, the cookies, the DOM,
+the user's authenticated context. So remember when we talked about content security policy?
+It assumes your first line of defense has already failed. This is that first line.
+Encoding is what stops the script from existing. CSP is what stops it from mattering when encoding
+has a gap. So we have one flaw, one fix. And it's easy to see this in the database case because it's
+typically the clearest. On the left, we have assembled. The query is built by gluing together
+text. Your SQL and their name become one string, and the interpreter parses all of it.
+It can't do anything else. You handed it one string. On the right, it's separated. The
+instruction and the data travel apart. The query goes with a placeholder. The value gets
+bound separately, and now the data is never parsed as instructions because it never entered the
+parser. That's the whole principle, and I want you to hold on to that principle rather than the
+syntax. Wherever you hand text to an interpreter, the fix is to stop handing it one string and
+start handing it a structure that says which part is instruction and which part is data.
+The bottom line? Generalize it. Encode for the browser. Allow list for the shell.
+Different mechanics, identical idea. One point here about validation. Input validation is a
+good idea. Do it. It narrows down what gets through and catches a lot, but it's not what
+closes this hole. Separation is. Validation is you trying to protect every bad input in advance.
+Separation means it doesn't matter what the input is because it's never going to be read as code,
+and that's a good distinction. Here, validation actually does help, which is exactly why it's
+worth being precise about what it's doing. It reduces risk. It doesn't remove the flaw.
+All right, let's test your knowledge. A team parameterizes every single database query.
+Their application still has a cross-site scripting vulnerability. Why did parameterization
+not prevent it? Take a moment to pause here and pick your answer. The answer is A. The browser
+is a different interpreter and output has to be encoded for it. They fixed one interpreter,
+but there are others. Parameterization protects the conversation between your application and
+your database. It does absolutely nothing about the conversation between your application and
+the browser because that's a completely separate handoff with completely separate rules.
+Different interpreter, different fix. If we think back to the table, one flaw, six interpreters,
+and each one needs the separation expressed in its own terms. Parameterized queries for the database,
+contextual output encoding for the browser, argument arrays instead of a shell string,
+same principles, three different implementations, and doing one doesn't do the others.
+Next up, we'll show a demo of injection where we'll actually get our hands on this,
+and then we'll move on to insecure design. See you shortly.
